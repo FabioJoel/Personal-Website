@@ -366,6 +366,21 @@
         );
       }
 
+      function Reveal({ children }){   // fades in when scrolled into view, like the chart
+        const [visible, setVisible] = React.useState(false);
+        const ref = React.useRef(null);
+        React.useEffect(()=>{
+          const el = ref.current;
+          if (!el) return;
+          const io = new IntersectionObserver((entries)=>{
+            entries.forEach(e=>{ if(e.isIntersecting){ setVisible(true); }});
+          }, { rootMargin: '0px 0px -10% 0px', threshold: 0.35 });
+          io.observe(el);
+          return ()=> io.disconnect();
+        }, []);
+        return <div ref={ref} className={`reveal ${visible ? 'visible' : ''}`}>{children}</div>;
+      }
+
       function Home(){
         const [visible, setVisible] = React.useState(false);
         const chartRef = React.useRef(null);
@@ -398,11 +413,13 @@
                 </span>
               </div>
             </main>
-            <section className="wrap main">
-              <h2>projects</h2>
-              <p className="dim" style={{marginTop: -4, marginBottom: 24}}>small things i build for fun.</p>
-              <ProjectList />
-            </section>
+            <Reveal>
+              <section className="wrap main">
+                <h2>projects</h2>
+                <p className="dim" style={{marginTop: -4, marginBottom: 24}}>small things i build for fun.</p>
+                <ProjectList />
+              </section>
+            </Reveal>
             <div ref={chartRef} className={`reveal ${visible ? 'visible' : ''}`} style={{marginTop: 0}}>
               <LandTaxChartDemo />
             </div>
