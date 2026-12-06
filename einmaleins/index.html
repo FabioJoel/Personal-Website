@@ -31,10 +31,10 @@ h1 span{color:var(--mint)}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 .noscan .fig::after{display:none}
 .row.dim{opacity:.35}
-.fig::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
-body.capk .hud{display:none}   /* k steht schon im Bild (k in picture): Anzeige oben links ausblenden */
+.fig::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}   /* dunkle Streifen, multipliziert: nur auf den Linien sichtbar, Schwarz bleibt schwarz */
+body.capk .hud{visibility:hidden}   /* k steht schon im Bild (k in picture): Anzeige oben links ausblenden, aber weiter messbar */
 .capedit{position:absolute;z-index:3;margin:0;padding:0;border:0;border-bottom:2px solid currentColor;border-radius:0;outline:none;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.hud{position:absolute;left:12px;top:10px;font-size:12px;color:var(--mute);pointer-events:none;z-index:1}
+.hud{position:absolute;left:12px;top:10px;font-size:12px;color:var(--mute);pointer-events:none;z-index:2}
 #hudLabel{pointer-events:auto;cursor:pointer;color:var(--ink);opacity:.8;text-underline-offset:3px}#hudLabel:hover{opacity:1;text-decoration:underline}#kfLab:hover{color:var(--ink)}#kfLab{cursor:pointer}
 .hud .hudk{all:unset;display:block;width:5ch;min-width:1ch;field-sizing:content;pointer-events:auto;cursor:text;border-bottom:2px solid transparent;font-size:clamp(28px,4vw,44px);line-height:1.05;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
 .hud .hudk:focus{outline:none;border-bottom-color:var(--ink)}
@@ -261,7 +261,7 @@ body.bare .go::before,body.bare .go::after{color:var(--ink)}
       <div class="btns" id="styles"><button type="button" class="rad" data-s="night">gradient</button><button type="button" class="rad" data-s="mono">one colour</button><button type="button" class="rad" data-s="rainbow">rainbow</button></div>
       <div class="row"><label for="lw">line</label><input type="range" id="lw" min="0.5" max="2" step="0.1"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="lwNum" min="0.5" max="2" step="0.1"></div>
       <div class="colors" id="nightCols"><span><input type="color" id="cEdge" aria-label="Colour at the edge">edge</span><span><input type="color" id="cMid" aria-label="Colour in between">middle</span><span><input type="color" id="cCenter" aria-label="Colour in the centre">centre</span></div>
-      <div class="opt" style="margin-top:12px"><span>effects</span><div class="btns"><button type="button" id="glow" class="tog" aria-pressed="false" title="Lines leave a fading trail while moving (screen only)">afterglow</button><button type="button" id="scan" class="tog" aria-pressed="true" title="Fine horizontal lines like an old monitor (screen only)">scanlines</button></div></div>
+      <div class="opt" style="margin-top:12px"><span>effects</span><div class="btns"><button type="button" id="glow" class="tog" aria-pressed="false" title="Lines leave a fading trail while moving (screen only)">afterglow</button><button type="button" id="scan" class="tog" aria-pressed="false" title="Fine horizontal lines like an old monitor (screen only)">scanlines</button></div></div>
       <div class="opt"><span>picture</span><div class="btns"><button type="button" id="ring" class="tog" aria-pressed="false" title="The circle the points sit on">circle</button><button type="button" id="nums" class="tog" aria-pressed="false" title="Label the points 0 to n−1">numbers</button></div></div>
       <div class="row" id="rwRow" hidden><label for="rw">circle line</label><input type="range" id="rw" min="0.5" max="10" step="0.1"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="rwNum" min="0.5" max="10" step="0.1"></div>
       <div class="opt"><span>text</span><div class="btns"><button type="button" id="capK" class="tog" aria-pressed="false" title="Write the k value into the picture, PNG, SVG and GIF">k</button><button type="button" id="capN" class="tog" aria-pressed="false" title="Write the number of points into the picture, PNG, SVG and GIF">n</button></div></div>
@@ -288,9 +288,10 @@ body.bare .go::before,body.bare .go::after{color:var(--ink)}
 {
 const $ = id => document.getElementById(id);
 const DEF = {kf:67.6,n:200,lw:1,style:'night',edge:'#78f5a5',mid:'#23a0d7',center:'#2d5fd2',ink:'#ffffff',paper:'#000000',
-  a0:67.0,a1:68.2,du:9,au:6,vLo:64,vHi:71,regs:[],ch:['open','par'],brakeBy:'open',follow:true,scaleK:true,glow:false,scan:true,ring:false,rw:1,nums:false,capK:false,capN:false,capPos:'top',anim:false,autoDu:true};
+  a0:67.0,a1:68.2,du:9,au:6,vLo:64,vHi:71,regs:[],ch:['open','par'],brakeBy:'open',follow:true,scaleK:true,glow:false,scan:false,ring:false,rw:1,nums:false,capK:false,capN:false,capPos:'top',anim:false,autoDu:true};
 let st = JSON.parse(JSON.stringify(DEF));
 try { Object.assign(st, JSON.parse(localStorage.getItem('einmaleins3') || '{}')); } catch (e) {}
+try { if (!localStorage.getItem('einmaleins-scanoff')) { st.scan = false; localStorage.setItem('einmaleins-scanoff', '1'); } } catch (e) {}   /* neuer Standard: scanlines aus */
 try { if (!localStorage.getItem('einmaleins-captop')) { st.capPos = 'top'; localStorage.setItem('einmaleins-captop', '1'); } } catch (e) {}   /* neuer Standard: k und n oben */
 st.lw = Math.min(2, st.lw);   /* Linienstärke höchstens 2 */
 st.ch = (st.ch || []).filter(c => c !== 'sym'); if (st.brakeBy === 'sym') st.brakeBy = 'open';   /* Symmetrie gibt es nicht mehr */
@@ -359,14 +360,31 @@ function draw(g, S, k, o = st, fade = 1) {   /* fade < 1: altes Bild nur abdunke
 /* k / n ins Bild schreiben (unten links), auch in PNG, SVG und GIF; nicht in den kleinen Vorschaubildern */
 /* wie die Anzeige oben links: kleine Beschriftung, darunter die Zahl groß und fett; k unten links, n unten rechts */
 const CAPFONT = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+/* Lage und Größe der Anzeige oben links, gemessen in Anteilen der Bildbreite: daraus wird k/n im Bild gesetzt,
+   damit es genau dort sitzt, wo die Anzeige stand (und in Exporten im selben Verhältnis) */
+let CAPL = {x: 0.04, yL: 0.0576, yV: 0.121, fsL: 0.022, fsV: 0.062};
+function measureHud() {
+  const cv = $('cv'), fig = $('fig'); if (fig.classList.contains('max')) return;   /* im Vollbild steht die Anzeige neben dem Bild */
+  const r = cv.getBoundingClientRect(), D = r.width; if (!D) return;
+  const base = (el, inline) => {   /* Grundlinie eines Textes wie der Browser sie setzt (halber Zeilenabstand oben) */
+    const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), b = el.getBoundingClientRect();
+    const g = document.createElement('canvas').getContext('2d'); g.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const m = g.measureText('0'), A = m.fontBoundingBoxAscent, De = m.fontBoundingBoxDescent;
+    if (inline) return {y: b.top + A, fs, left: b.left};
+    const lh = cs.lineHeight === 'normal' ? A + De : parseFloat(cs.lineHeight);
+    return {y: b.top + parseFloat(cs.paddingTop) + (lh - A - De) / 2 + A, fs, left: b.left + parseFloat(cs.paddingLeft)};
+  };
+  const L = base($('hudLabel'), true), V = base($('hudK'), false);
+  CAPL = {x: (L.left - r.left) / D, yL: (L.y - r.top) / D, yV: (V.y - r.top) / D, fsL: L.fs / D, fsV: V.fs / D};
+}
 function caps(o, k, S) { if (o.thin) return [];
-  const fsV = S * 0.062, fsL = S * 0.022, m = S * 0.04, out = [];
-  let yV = S * 0.962, yL = yV - fsV * 1.02;                       /* unten: Zahl auf der Grundlinie nahe dem Rand */
-  if (o.capPos === 'top') { yL = m + fsL * 0.8; yV = yL + fsV * 1.02; }   /* oben: wie die Anzeige oben links */
+  const fsV = S * CAPL.fsV, fsL = S * CAPL.fsL, m = S * CAPL.x, out = [];
+  let yL = S * CAPL.yL, yV = S * CAPL.yV;                         /* oben: genau wie die Anzeige oben links */
+  if (o.capPos !== 'top') { const d = yV - yL; yV = S - m; yL = yV - d; }   /* unten: gleich weit vom Rand wie links */
   if (o.capK) out.push({label: 'k', value: fmt(k), x: m, align: 'left', fsV, fsL, yV, yL});
   if (o.capN) out.push({label: 'n', value: String(o.n), x: S - m, align: 'right', fsV, fsL, yV, yL});
   return out; }
-const capCol = (o, h) => o.style === 'rainbow' ? `hsl(${h},100%,75%)` : o.style === 'night' ? o.center : o.ink;
+const capCol = (o, h) => o.style === 'rainbow' ? `hsl(${h},100%,75%)` : o.style === 'night' ? o.edge : o.ink;
 /* Vorschaubild scharf in Bildschirmauflösung zeichnen, mit der eingestellten Linienstärke */
 function drawThumb(cnv, k) {
   const S = cnv.clientWidth ? Math.max(48, Math.round(cnv.clientWidth * Math.min(2, devicePixelRatio || 1))) : 200;
@@ -1081,8 +1099,9 @@ const fit = new ResizeObserver(() => {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = cv.height = Math.round(cv.clientWidth * dpr);
   sc.width = Math.round(sc.clientWidth * dpr); sc.height = Math.round(sc.clientHeight * dpr);
-  paint(); refreshCurve();
+  measureHud(); paint(); refreshCurve();
 });
+if (document.fonts) document.fonts.ready.then(() => { measureHud(); paint(); });
 fit.observe(cv); fit.observe(sc);
 
 /* Alle Kästen lassen sich über ihre Überschrift ein- und ausklappen; der Zustand bleibt gespeichert. Ohne gespeicherten Zustand sind alle zu. */
