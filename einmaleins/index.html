@@ -287,7 +287,7 @@ body.bare .go::before,body.bare .go::after{color:var(--ink)}
 <script>
 {
 const $ = id => document.getElementById(id);
-const DEF = {kf:67.6,n:200,lw:1,style:'mono',edge:'#78f5a5',mid:'#23a0d7',center:'#2d5fd2',ink:'#ffffff',paper:'#000000',
+const DEF = {kf:67.6,n:200,lw:1,style:'night',edge:'#78f5a5',mid:'#23a0d7',center:'#2d5fd2',ink:'#ffffff',paper:'#000000',
   a0:67.0,a1:68.2,du:9,au:6,vLo:64,vHi:71,regs:[],ch:['open','par'],brakeBy:'open',follow:true,scaleK:true,glow:false,scan:true,ring:false,rw:1,nums:false,capK:false,capN:false,capPos:'top',anim:false,autoDu:true};
 let st = JSON.parse(JSON.stringify(DEF));
 try { Object.assign(st, JSON.parse(localStorage.getItem('einmaleins3') || '{}')); } catch (e) {}
@@ -1085,13 +1085,14 @@ const fit = new ResizeObserver(() => {
 });
 fit.observe(cv); fit.observe(sc);
 
-/* Alle Kästen lassen sich über ihre Überschrift ein- und ausklappen; der Zustand bleibt gespeichert */
+/* Alle Kästen lassen sich über ihre Überschrift ein- und ausklappen; der Zustand bleibt gespeichert. Ohne gespeicherten Zustand sind alle zu. */
 let shut = {}; try { shut = JSON.parse(localStorage.getItem('einmaleins-shut') || '{}'); } catch (e) {}
 document.querySelectorAll('.box > h2').forEach(h => {
   const box = h.parentElement, key = h.textContent.trim();
   h.tabIndex = 0; h.setAttribute('role', 'button');
-  const apply = () => { box.classList.toggle('shut', !!shut[key]); h.setAttribute('aria-expanded', !shut[key]); };
-  const toggle = () => { shut[key] = !shut[key]; apply(); try { localStorage.setItem('einmaleins-shut', JSON.stringify(shut)); } catch (e) {} };
+  const isShut = () => shut[key] ?? true;
+  const apply = () => { box.classList.toggle('shut', isShut()); h.setAttribute('aria-expanded', !isShut()); };
+  const toggle = () => { shut[key] = !isShut(); apply(); try { localStorage.setItem('einmaleins-shut', JSON.stringify(shut)); } catch (e) {} };
   h.addEventListener('click', toggle);
   h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   apply();
