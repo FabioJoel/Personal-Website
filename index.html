@@ -355,7 +355,7 @@
 
             {route === 'home' && <Home />}
             {route === 'reading' && <Reading />}
-            {route === 'writings' && (reader ? <ReaderView data={reader} content={content} onClose={()=>setReader(null)} onOpen={openReader} /> : <Writings onOpen={openReader} content={content} />)}
+            {route === 'writings' && <Writings />}
             {route === 'projects' && <Projects />}
             {route === 'about' && <About />}
 
@@ -398,6 +398,11 @@
                 </span>
               </div>
             </main>
+            <section className="wrap main">
+              <h2>projects</h2>
+              <p className="dim" style={{marginTop: -4, marginBottom: 24}}>small things i build for fun.</p>
+              <ProjectList />
+            </section>
             <div ref={chartRef} className={`reveal ${visible ? 'visible' : ''}`} style={{marginTop: 0}}>
               <LandTaxChartDemo />
             </div>
@@ -573,120 +578,24 @@
         );
       }
 
-      function Writings({ onOpen, content }){
-        const [openSeries, setOpenSeries] = React.useState({});
-        const [showIndex, setShowIndex] = React.useState(false);
-        const toggleSeries = (i) => setOpenSeries(prev => ({ ...prev, [i]: !prev[i] }));
-
-        const { series, singles } = content;
-
-        const allItems = React.useMemo(() => {
-          const items = [];
-          series.forEach((s, si) => {
-            s.parts.forEach((p, pi) => {
-              items.push({ kind:'series', seriesIndex: si, partIndex: pi, title: p.t, date: p.d });
-            });
-          });
-          singles.forEach((p, i) => items.push({ kind:'single', index: i, title: p.t, date: p.d }));
-          return items.sort((a,b)=> +new Date(b.date) - +new Date(a.date));
-        }, [series, singles]);
-
-        const Chevron = ({open}) => (
-          <svg width="16" height="16" viewBox="0 0 24 24" style={{transform: open?'rotate(90deg)':'rotate(0deg)', transition:'transform .15s ease'}} aria-hidden="true"><path d="M8 5l8 7-8 7" fill="none" stroke="var(--supply-tax)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      function Writings(){
+        const slot = (label, i) => (
+          <div key={i} style={{border:'1px dashed var(--border)',borderRadius:10,padding:'10px 12px',background:'var(--card-bg)'}}>
+            <span style={{opacity:.9}}>{label} #{i+1}</span>
+          </div>
         );
-
-        const Stats = () => {
-          const total = allItems.length;
-          const last = allItems[0]?.date || '—';
-          const byYear = allItems.reduce((acc,it)=>{ const y = (it.date||'').slice(0,4); acc[y]=(acc[y]||0)+1; return acc; },{});
-          const currentYear = new Date().getFullYear().toString();
-          return (
-            <div style={{display:'flex',gap:12,alignItems:'baseline',flexWrap:'wrap'}}>
-              <span className="mono dim" style={{fontSize:12}}>total: {total}</span>
-              <span className="mono dim" style={{fontSize:12}}>{currentYear}: {byYear[currentYear] || 0}</span>
-              <span className="mono dim" style={{fontSize:12}}>last: {last}</span>
-            </div>
-          );
-        };
-
         return (
           <main className="wrap main">
-            <h2 style={{margin:0}}>writings</h2>
-            <div style={{marginTop:8}}><Stats/></div>
-
-            {!showIndex ? (
-              <div className="list" style={{marginTop:12}}>
-                <div className="card">
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
-                    <div style={{fontWeight:600}}>series</div>
-                  </div>
-                  <div className="list" style={{marginTop:8}}>
-                    {series.map((s,i)=> (
-                      <div key={i} style={{border:'1px solid var(--border)',borderRadius:10,background:'var(--card-bg)'}}>
-                        <button onClick={()=>toggleSeries(i)} aria-expanded={!!openSeries[i]} style={{width:'100%',textAlign:'left',padding:'12px 12px',background:'transparent',border:'none',display:'flex',alignItems:'center',justifyContent:'space-between',cursor:'pointer'}}>
-                          <div>
-                            <div style={{fontWeight:600}}>{s.title}</div>
-                            <div className="dim" style={{marginTop:4,fontSize:14}}>{s.blurb}</div>
-                          </div>
-                          <Chevron open={!!openSeries[i]} />
-                        </button>
-                        {openSeries[i] && (
-                          <div className="list" style={{padding:'0 12px 12px 12px'}}>
-                            {s.parts.map((p,j)=> (
-                              <div key={j} style={{border:'1px solid var(--border)',borderRadius:8}}>
-                                <button onClick={()=>onOpen({ type: 'series', seriesIndex: i, partIndex: j })} style={{width:'100%',textAlign:'left',padding:'10px 10px',background:'transparent',border:'none',display:'grid',gridTemplateColumns:'auto 1fr auto',columnGap:8,alignItems:'baseline',cursor:'pointer'}}>
-                                  <span className="mono dim" style={{fontSize:12,width:20,textAlign:'right'}}>{j+1}.</span>
-                                  <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.t}</span>
-                                  <span className="mono dim" style={{fontSize:12}}>{p.d}</span>
-                                </button>
-                                <div className="dim" style={{padding:'0 10px 10px 38px',fontSize:12}}>{p.s}</div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="card">
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
-                    <div style={{fontWeight:600}}>single essays</div>
-                  </div>
-                  <div className="list" style={{marginTop:8}}>
-                    {singles.map((p,i)=> (
-                      <div key={i} style={{border:'1px solid var(--border)',borderRadius:8}}>
-                        <button onClick={()=>onOpen({ type: 'single', index: i })} style={{width:'100%',textAlign:'left',padding:'10px 10px',background:'transparent',border:'none',display:'grid',gridTemplateColumns:'1fr auto',columnGap:8,alignItems:'baseline',cursor:'pointer'}}>
-                          <span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{p.t}</span>
-                          <span className="mono dim" style={{fontSize:12}}>{p.d}</span>
-                        </button>
-                        <div className="dim" style={{padding:'0 10px 10px 10px',fontSize:12}}>{p.s}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+            <h2>writings</h2>
+            <p className="dim" style={{marginTop: -4, marginBottom: 24}}>nothing here yet. writings will show up here soon.</p>
+            <div className="list">
+              <div className="card">
+                <div style={{fontWeight:600}}>series</div>
+                <div className="list" style={{marginTop:8}}>{[0,1].map(i => slot('series', i))}</div>
               </div>
-            ) : (
-              <div className="card" style={{marginTop:12}}>
-                <div style={{display:'grid',gridTemplateColumns:'100px 1fr auto',gap:'8px 12px',alignItems:'center'}}>
-                  <div className="mono dim" style={{fontSize:12}}>date</div>
-                  <div className="mono dim" style={{fontSize:12}}>title</div>
-                  <div className="mono dim" style={{fontSize:12,textAlign:'right'}}>type</div>
-                  {allItems.map((it,idx)=> (
-                    <React.Fragment key={idx}>
-                      <div className="mono dim" style={{fontSize:12}}>{it.date}</div>
-                      <button onClick={()=> onOpen(it.kind==='series' ? { type:'series', seriesIndex: it.seriesIndex, partIndex: it.partIndex } : { type:'single', index: it.index })} style={{textAlign:'left',background:'transparent',border:'none',padding:'6px 0',cursor:'pointer',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{it.title}</button>
-                      <div className="mono dim" style={{fontSize:12,textAlign:'right'}}>{it.kind==='series' ? 'series' : 'single'}</div>
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div style={{display:'flex',justifyContent:'flex-end',marginTop:16}}>
-              <div style={{display:'inline-flex',border:'1px solid var(--border)',borderRadius:10,overflow:'hidden'}}>
-                <button onClick={()=>setShowIndex(false)} className="mono" style={{fontSize:12,padding:'6px 10px',background: showIndex ? 'transparent' : 'var(--toggle-active)',color:'var(--text)',cursor:'pointer'}}>series</button>
-                <button onClick={()=>setShowIndex(true)} className="mono" style={{fontSize:12,padding:'6px 10px',background: showIndex ? 'var(--toggle-active)' : 'transparent',color:'var(--text)',cursor:'pointer'}}>index</button>
+              <div className="card">
+                <div style={{fontWeight:600}}>single essays</div>
+                <div className="list" style={{marginTop:8}}>{[0,1,2].map(i => slot('essay', i))}</div>
               </div>
             </div>
           </main>
@@ -739,29 +648,36 @@
         );
       }
 
+      const PROJECTS = [
+        { title: 'einmaleins', href: '/einmaleins/', img: '/einmaleins/preview.png', year: '2026',
+          blurb: 'the times table on a circle: connect i to i·k mod n and watch patterns appear as k changes. explore, animate, export.' }
+      ];
+
+      function ProjectList(){
+        return (
+          <div className="list">
+            {PROJECTS.map(p => (
+              <a key={p.title} className="card" href={p.href} style={{display:'flex',gap:16,alignItems:'center',textDecoration:'none',color:'inherit'}}>
+                <img src={p.img} alt="" width="72" height="72" style={{borderRadius:8,flex:'none',background:'#000'}} />
+                <div style={{minWidth:0}}>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8}}>
+                    <span style={{fontWeight:600}}>{p.title}</span>
+                    <span className="dim" style={{fontSize:'.85em'}}>{p.year}</span>
+                  </div>
+                  <div className="dim" style={{marginTop:4}}>{p.blurb}</div>
+                </div>
+              </a>
+            ))}
+          </div>
+        );
+      }
+
       function Projects(){
-        const projects = [
-          { title: 'einmaleins', href: '/einmaleins/', img: '/einmaleins/preview.png', year: '2026',
-            blurb: 'the times table on a circle: connect i to i·k mod n and watch patterns appear as k changes. explore, animate, export.' }
-        ];
         return (
           <main className="wrap main">
             <h2>projects</h2>
             <p className="dim" style={{marginTop: -4, marginBottom: 24}}>small things i build for fun.</p>
-            <div className="list">
-              {projects.map(p => (
-                <a key={p.title} className="card" href={p.href} style={{display:'flex',gap:16,alignItems:'center',textDecoration:'none',color:'inherit'}}>
-                  <img src={p.img} alt="" width="72" height="72" style={{borderRadius:8,flex:'none',background:'#000'}} />
-                  <div style={{minWidth:0}}>
-                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8}}>
-                      <span style={{fontWeight:600}}>{p.title}</span>
-                      <span className="dim" style={{fontSize:'.85em'}}>{p.year}</span>
-                    </div>
-                    <div className="dim" style={{marginTop:4}}>{p.blurb}</div>
-                  </div>
-                </a>
-              ))}
-            </div>
+            <ProjectList />
           </main>
         );
       }
