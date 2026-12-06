@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einmaleins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* VOICE clean terminal studio: modern spacing, retro phosphor details
+   IDEA an oscilloscope bench: a CRT board showing the thread pattern, a spectrum strip below to tune k
+   PICTURE the live string-art board, large, plus the openness spectrum you scrub, select and mark
+   COLOUR strictly black and white: black ground, near-black panels, white ink and accents, greys for quiet text
+   TYPE JetBrains Mono throughout, one large numeral for k
+   LAYOUT laptop: board + spectrum left, control rack right; phone: title, board, spectrum, rack */
+:root{color-scheme:dark;--bg:#000;--panel:#0b0b0b;--line:#1f1f1f;--line2:#363636;--ink:#f2f2f2;--mute:#8c8c8c;--mint:#ffffff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:14px/1.55 "JetBrains Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;padding:20px max(3vw,16px) 8px;border-bottom:1px solid var(--line)}
+h1{font:700 clamp(24px,3vw,32px)/1.05 "JetBrains Mono",monospace;letter-spacing:-.03em;margin:0}
+h1 span{color:var(--mint)}
+.cmd{flex:1 1 360px;font-size:13px;color:var(--mute);white-space:nowrap;overflow-x:auto;padding:6px 0}
+.cmd b{color:var(--mint);font-weight:500}
+.cmd .cin{all:unset;color:var(--mint);font-weight:500;cursor:text;field-sizing:content;min-width:1ch;border-bottom:1px solid transparent}
+.cmd .cin:focus{outline:none;border-bottom-color:var(--mint)}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:20px;padding:20px max(3vw,16px) 40px;max-width:1360px;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:14px}
+.fig{position:relative;aspect-ratio:1;width:100%;border:1px solid var(--line2);border-radius:6px;background:#000;overflow:hidden}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.noscan .fig::after{display:none}
+.row.dim{opacity:.35}
+.fig::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+body.capk .hud{display:none}   /* k steht schon im Bild (k in picture): Anzeige oben links ausblenden */
+.capedit{position:absolute;z-index:3;margin:0;padding:0;border:0;border-bottom:2px solid currentColor;border-radius:0;outline:none;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.hud{position:absolute;left:12px;top:10px;font-size:12px;color:var(--mute);pointer-events:none;z-index:1}
+#hudLabel{pointer-events:auto;cursor:pointer;color:var(--ink);opacity:.8;text-underline-offset:3px}#hudLabel:hover{opacity:1;text-decoration:underline}#kfLab:hover{color:var(--ink)}#kfLab{cursor:pointer}
+.hud .hudk{all:unset;display:block;width:5ch;min-width:1ch;field-sizing:content;pointer-events:auto;cursor:text;border-bottom:2px solid transparent;font-size:clamp(28px,4vw,44px);line-height:1.05;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.hud .hudk:focus{outline:none;border-bottom-color:var(--ink)}
+.hud b{display:block;font-size:clamp(28px,4vw,44px);line-height:1.05;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.status{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;gap:0 16px;font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;scrollbar-width:none}
+.status b{display:inline-block;text-align:right;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.status .rin{all:unset;width:5.5ch;text-align:right;color:var(--ink);font:inherit;font-weight:500;font-variant-numeric:tabular-nums;border-bottom:1px solid transparent;cursor:text}
+.status{align-items:center;flex-wrap:wrap;row-gap:6px}
+.status .splay{min-height:0;padding:0 4px;font-size:12px;line-height:18px;width:7ch;flex:none;text-align:center;font-variant-emoji:text}
+.status .splay,.status .splay[aria-pressed=true]{background:none;border:0;border-radius:0;color:var(--ink)}
+.status .splay::before,.status .splay::after,.status .splay[aria-pressed=true]::before,.status .splay[aria-pressed=true]::after{color:var(--mute)}
+.status .splay:hover{color:var(--mint)}
+.status .pbtns{display:flex;flex:none;gap:0}
+.status #sStop{width:5ch}.status #sFull{width:auto;margin-left:auto}
+/* Vollbild: nur das Bild, quadratisch und mittig auf Schwarz */
+#leftCol .fig.max{position:fixed;inset:0;z-index:100;max-width:none;width:100vw;height:100vh;aspect-ratio:auto;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;margin:0}
+.fig.max #cv{position:static;width:min(100vw,100vh);height:min(100vw,100vh)}
+.fig.max::after{inset:auto;left:50%;top:50%;width:min(100vw,100vh);height:min(100vw,100vh);transform:translate(-50%,-50%)}   /* Scanlines nur über dem Bild, nicht über dem schwarzen Rand */
+.fig .fexit{display:none;position:absolute;top:10px;right:12px;z-index:2;background:none;border:0;color:var(--mute);font-size:12px;padding:4px}
+.fig.max .fexit{display:block}.fig .fexit:hover{color:var(--ink)}
+body.maxed{overflow:hidden}body.maxed #leftCol{z-index:1000;position:relative}
+.status #rHi{text-align:left}
+.status .rin:focus{border-bottom-color:var(--ink);text-align:left}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.box h2{font:700 13px "JetBrains Mono",monospace;margin:0 0 10px;color:var(--mint)}
+.box h2::before{content:">";color:var(--mute);display:inline-block;width:1.4em;transition:transform .15s;transform:rotate(90deg) translateX(1px)}
+.box h2{cursor:pointer;user-select:none}
+.box h2:hover::before,.box h2:focus-visible::before{color:var(--ink)}
+.box.shut h2{margin:0}
+.box.shut h2::before{transform:none}
+.box.shut>:not(h2){display:none!important}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tools label{color:var(--mute);font-size:12px;display:flex;gap:6px;align-items:center}
+.tools input[type=number]{width:6.5em}
+.saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;margin-bottom:8px}
+.saved .sv{position:relative;display:flex;flex-direction:column;gap:3px;background:none;border:0;padding:0;font-size:11px;color:var(--mute);text-align:left;cursor:pointer}
+.saved .sv::before,.saved .sv::after{content:none}
+.saved .hint{grid-column:1/-1;margin:0}
+.saved .sv canvas{width:100%;aspect-ratio:1;display:block}
+.saved .sv:hover{color:var(--ink)}
+.saved .del{position:absolute;top:0;right:4px;padding:2px 4px;margin:0;min-height:0;width:auto;height:auto;background:none;border:0;border-radius:0;box-shadow:none;color:#aaa;font:400 14px/1 "JetBrains Mono",monospace;display:none;cursor:pointer}.saved .del:hover{color:var(--ink);background:none}
+.saved .del::before,.saved .del::after{content:none}
+.saved .sv span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved .sv:hover .del,.saved .sv:focus-within .del{display:block}
+.thumbs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.thumbs button{padding:0;min-height:0;aspect-ratio:1;border-radius:4px;background:#000;position:relative;overflow:hidden}
+.thumbs canvas{width:100%;height:100%;display:block}
+.thumbs span{position:absolute;left:3px;bottom:2px;font-size:10px;color:var(--mute);background:#000a;padding:0 2px}
+.strip{position:relative;height:192px;border:1px solid var(--line2);border-radius:6px;background:#000;touch-action:none;cursor:crosshair}
+.strip canvas{position:absolute;inset:0;width:100%;height:100%}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.regs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.reg{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em auto;gap:10px;align-items:center;font-size:12px}
+.reg code{color:var(--ink);white-space:nowrap}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.6em;align-items:center;gap:10px;margin:6px 0}
+.row label{font-size:12px;color:var(--mute)}
+.opt{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:10px;margin:6px 0}.opt>span{font-size:12px;color:var(--mute)}.opt .btns{gap:4px 14px}
+.speed{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);margin:-2px 0 8px;white-space:nowrap}
+.speed .lab{width:7.5em;flex:none}
+.speed b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.speed .bar{display:inline-flex;gap:2px;align-items:center;height:10px;margin:0;background:none}.speed .bar i{width:6px;height:10px;background:#2a2a2a;display:block}
+.speed .bar i.on{background:#bbb}.speed.too .bar i.on{background:#c0392b}
+.speed .word{color:var(--ink)}.speed.too .word{color:#e0574a}
+.msg:empty{display:none}
+.gifest{text-align:right;white-space:nowrap}
+.speed .warn{position:relative;font-weight:700;font-size:15px;line-height:1;padding:0 4px;cursor:help;color:#bbb}
+.speed.too .warn{color:#e0574a}
+.speed .warn::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 8px);width:30ch;white-space:normal;background:#111;border:1px solid #333;color:#ddd;padding:8px 10px;font-weight:400;font-size:12px;line-height:1.45;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .12s;z-index:30}
+.speed .warn:hover::after,.speed .warn:focus::after{opacity:1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,#fff 0 var(--p),#2e2e2e var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:18px;margin-top:-8px;background:#fff;border:0;border-radius:0;transition:width .12s,height .12s,margin .12s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{width:6px;height:24px;margin-top:-11px}
+input[type=range]::-moz-range-track{height:2px;background:#2e2e2e;border:0}
+input[type=range]::-moz-range-progress{height:2px;background:#fff}
+input[type=range]::-moz-range-thumb{width:4px;height:18px;background:#fff;border:0;border-radius:0}
+input[type=range]:hover::-moz-range-thumb,input[type=range]:active::-moz-range-thumb{width:6px;height:24px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number],input.num,select{width:100%;font:500 15px "JetBrains Mono",monospace;background:#000;color:var(--ink);border:1px solid var(--line2);border-radius:4px;padding:4px 6px;height:36px;font-variant-numeric:tabular-nums}
+input[type=color]{width:40px;height:32px;border:1px solid var(--line2);border-radius:4px;background:none;padding:2px}
+button{font:500 13px "JetBrains Mono",monospace;color:var(--ink);background:#111;border:1px solid var(--line2);border-radius:4px;min-height:40px;padding:6px 12px;cursor:pointer}
+button::before{content:"[ ";color:var(--mute)}
+button::after{content:" ]";color:var(--mute)}
+.thumbs button::before,.thumbs button::after{content:none}
+button:hover{border-color:var(--mint)}
+button:focus-visible,input:focus-visible,select:focus-visible,.strip:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button[aria-pressed=true]{background:#fff;border-color:#fff;color:#000}
+button[aria-pressed=true]::before,button[aria-pressed=true]::after{color:#000}
+.go{background:#fff;color:#000;border-color:#fff}
+.go::before,.go::after{color:#000}
+.btns,.chips,.colors{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips button{min-height:34px;padding:4px 8px}
+.colors{font-size:12px;color:var(--mute);margin-top:10px}
+.colors span{display:flex;align-items:center;gap:6px}
+.bar{height:6px;background:#000;border:1px solid var(--line2);margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--mint)}
+.msg{font-size:12px;color:var(--mute);margin:8px 0 0;min-height:1.4em}
+.msg.err{color:#fff;text-decoration:underline}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 10px;font-size:12px;color:var(--mute)}
+.pair input{width:6.5em}
+.zlab{font-size:12px;color:var(--mute);align-self:center;margin-left:6px}
+/* Spektrum-Werkzeuge: darüber view + − all range, darunter play ▶ ■ + slow range, remove range, Zeit */
+.tools.tgrid{display:grid;grid-template-columns:repeat(6,max-content);justify-content:space-between;column-gap:10px;row-gap:8px}
+.tplay{font-variant-emoji:text}
+/* Werkzeuge direkt über (select, view) und unter (play) dem Spektrum */
+.tools.sgrid{display:grid;grid-template-columns:max-content repeat(4,minmax(max-content,1fr));gap:10px 6px;align-items:center;margin:6px 0 10px}.sgrid button{justify-self:start;padding-left:6px;padding-right:6px}.sgrid .zlab{margin-left:0;margin-right:10px}.sgrid #zoomAll,.sgrid #zoomRange{justify-self:end}.sgrid .zpm{display:flex;gap:6px;justify-self:start}   /* rechte Hälfte bündig zum rechten Rand des Spektrums */
+.tools.srow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;margin:6px 0}.srow .grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.srow .zlab{margin-left:0}.srow button{padding-left:6px;padding-right:6px}
+.regh{display:flex;align-items:center;justify-content:space-between}.regh button{font-weight:400}
+.srow .noanim{font-size:12px;color:var(--mute);min-height:0;background:none;border:0;padding:0 4px;margin-right:10px;text-decoration:none}.srow .noanim::before,.srow .noanim::after{content:none}.srow #addSlow[aria-pressed=true]{background:none;border:0;color:var(--mute)}.srow #addSlow[aria-pressed=true]::before,.srow #addSlow[aria-pressed=true]::after{content:none}.strip.arm{cursor:crosshair}.srow .noanim:hover{color:var(--ink)}
+body.kfm .pb{opacity:.4}
+.ttime{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.ttime b{color:var(--ink);font-weight:500}
+.tools.tgrid>*{white-space:nowrap}
+.tools.tgrid button{padding-left:4px;padding-right:4px}
+@media (max-width:480px){.tools.tgrid{column-gap:5px}.tools.tgrid .zlab{margin-left:0}}
+/* wenig Platz: range rutscht in die zweite Zeile unter all */
+.box{container-type:inline-size}
+@container (max-width:470px){.tools.tgrid{grid-template-columns:repeat(5,max-content)}#zoomRange{grid-column:5;grid-row:2}}
+.selbtns{margin:0;gap:2px 16px;flex-wrap:wrap}
+.selbtns button{padding:2px 0;min-height:0;white-space:nowrap}
+.row:has(.selbtns){grid-template-columns:7.5em minmax(0,1fr) auto}
+.strip.grab{cursor:grabbing}
+.chans{display:flex;flex-wrap:wrap;gap:4px 20px;margin:22px 0 22px}
+.chans button{min-height:30px;padding:2px 0;display:inline-flex;align-items:center;gap:8px}
+.chans button::before,.chans button::after{content:none}
+.chans svg{width:22px;height:8px;flex:none}
+.chans button[aria-pressed=false]{color:var(--mute)}
+.chans button[aria-pressed=false] svg{opacity:.35}
+.chans button[aria-pressed=true]{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px}
+.sub{font:700 12px "JetBrains Mono",monospace;color:var(--mute);margin:18px 0 8px}
+.finds{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.finds button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:0;min-height:0;background:none;border:0;text-align:left;font-size:11px;color:var(--mute)}
+.finds button::before,.finds button::after{content:none}
+.finds canvas{width:100%;aspect-ratio:1;display:block;background:#000}
+.finds b{color:var(--ink);font-weight:500;white-space:nowrap}
+/* "bare": no frames, no panels, everything floats in the black space; remove the class on <body> to bring them back */
+body.bare .top{border-bottom:0}
+body.bare .wrap{gap:clamp(28px,4vw,56px)}
+body.bare .col{gap:clamp(28px,3vw,44px)}
+body.bare .fig,body.bare .strip{border:0;border-radius:0}
+body.bare .status{border-top:0;padding-top:0}
+body.bare .box{background:none;border:0;border-radius:0;padding:0}
+body.bare input[type=number],body.bare input.num,body.bare select{border:0;background:none;padding-left:0}
+body.bare input[type=color]{border:1px solid #3a3a3a;padding:0}
+body.bare button{background:none;border:0}
+body.bare button:hover,body.bare button:hover::before,body.bare button:hover::after{color:#fff}
+body.bare button[aria-pressed=true],body.bare .go{background:#fff;color:#000}
+body.bare .thumbs button{border-radius:0}
+body.bare .chans button[aria-pressed=true]{background:none;color:#fff}
+body.bare .bar{border:0;background:#1a1a1a}
+/* kleiner Umschalter im Terminal-Stil: [x] an, [ ] aus, ohne weiße Fläche */
+body.bare button.tog,body.bare button.tog[aria-pressed=true]{background:none;color:var(--mute);min-height:32px;padding:2px 0;font-size:12px;font-weight:400}
+body.bare button.tog::before{content:"[ ] ";color:var(--mute)}
+body.bare button.tog::after{content:none}
+body.bare button.tog[aria-pressed=true]{color:var(--ink)}
+body.bare button.tog[aria-pressed=true]::before{content:"[x] ";color:var(--ink)}
+/* Auswahl aus mehreren (Modus, Stil): (•) gewählt, ( ) nicht gewählt, ohne weiße Fläche */
+body.bare button.rad,body.bare button.rad[aria-pressed=true]{background:none;color:var(--mute);font-weight:400}
+body.bare button.rad::before{content:"( ) ";color:var(--mute)}
+body.bare button.rad::after{content:none}
+body.bare button.rad[aria-pressed=true]{color:var(--ink)}
+body.bare button.rad[aria-pressed=true]::before{content:"(•) ";color:var(--ink)}
+/* Hauptaktionen (play, make gif): keine Fläche, sondern fett und mit hellen Klammern */
+body.bare .go{background:none;color:var(--ink);font-weight:700}
+body.bare .go::before,body.bare .go::after{color:var(--ink)}
+#leftCol{position:sticky;top:12px;align-self:start}
+#leftCol .fig{max-width:calc(100vh - 70px);margin:0 auto}
+@media(max-width:860px){.status{flex-wrap:wrap;gap:6px 16px}.status>*{flex:none}.wrap{grid-template-columns:minmax(0,1fr)}#leftCol{position:static}#leftCol .fig{max-width:none}}
+@media(max-width:520px){.thumbs{grid-template-columns:repeat(5,minmax(0,1fr))}.thumbs button:nth-child(n+6){display:none}.strip{height:156px}}
+
+</style>
+</head>
+<body class="bare">
+<header class="top">
+  <h1>einmaleins</h1>
+  <div class="cmd" id="cmd" aria-live="off"></div>
+</header>
+<main class="wrap">
+  <section class="col" aria-label="Preview" id="leftCol">
+    <div class="fig" id="fig">
+      <div class="hud"><span id="hudLabel" title="Back to start k">start k</span><input id="hudK" class="hudk" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Start k" title="Click to type a k" value="67.60"></div>
+      <canvas id="cv" aria-label="Times-table circle preview"></canvas><input id="capEdit" class="capedit" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Start k" hidden>
+      <button type="button" class="fexit" id="fExit" aria-label="Exit full screen">exit (esc)</button>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="col" aria-label="Spectrum and settings">
+    <div class="box">
+      <h2>pattern</h2>
+      <div class="row"><label for="kf" id="kfLab" title="Back to start k">start k</label><input type="range" id="kf" min="1" max="100" step="0.01"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="kfNum" min="1" max="100" step="0.001"></div>
+      <div class="chips" id="presets"></div>
+      <div class="row"><label for="n">points n</label><input type="range" id="n" min="5" max="600" step="1"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="nNum" min="5" max="600" step="1"></div>
+      <div class="btns" style="margin:2px 0 6px"><button type="button" id="scaleK" class="tog" aria-pressed="true">scale k with points</button></div>
+    </div>
+    <div class="box">
+      <h2>animation</h2>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="chans" id="chans" aria-label="Spectrum channels"></div>
+      <div class="tools sgrid">
+        <span class="zlab">view</span><span class="zpm" style="grid-column:2/4"><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomOut" aria-label="Zoom out">−</button></span><button type="button" id="zoomAll">all</button><button type="button" id="zoomRange" title="Show the animation range with 10 % margin on each side; the view then follows the range">range</button>
+      </div>
+      <div class="strip" id="strip" tabindex="0" aria-label="Spectrum of k values"><canvas id="sc"></canvas></div>
+      <div class="tools srow">
+        <span class="grp"><span class="zlab">play</span><button type="button" id="tPlay" class="tplay" aria-label="Play" title="Play">▶︎</button><button type="button" id="tStop" class="tplay" aria-label="Stop" title="Stop: back to start k">■</button></span>
+        <span class="grp"><button type="button" id="addSlow" class="noanim" aria-pressed="false" title="Then drag across the spectrum to mark a range where the animation slows down (shortcut: Alt/Option-drag). Esc cancels." hidden>+ slow range</button><button type="button" id="tNoAnim" class="noanim" title="Back to a single picture: no animation range" hidden>remove range</button><span id="tTime" class="ttime" aria-label="Animation time" title="Time in the animation / total duration"></span></span>
+      </div>
+      <h3 class="sub">finds in view</h3>
+      <div class="finds" id="finds"></div>
+      <h3 class="sub" style="margin-top:34px">playback</h3>
+      <div class="pair" hidden><label for="a0Num">start</label><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="a0Num" min="1" max="100" step="0.01"><label for="a1Num">end</label><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="a1Num" min="1" max="100" step="0.01"><span>or drag the handles [ ] in the spectrum</span></div>
+      <div class="pb row"><label for="sp">speed °/frame</label><input type="range" id="sp" min="0.1" max="10" step="0.1"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="spNum"></div>
+      <div class="pb speed" id="speed" aria-live="polite"></div>
+      <div class="pb row"><label for="du">duration s</label><input type="range" id="du" min="2" max="600" step="0.5"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="duNum" min="2" max="36000" step="0.5"></div>
+      <div class="pb btns" style="margin:2px 0 4px"><button type="button" id="duAuto" class="tog" aria-pressed="true">auto duration</button></div>
+      <div class="pb row" id="auRow"><label for="au">auto brake</label><input type="range" id="au" min="0" max="60" step="1"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="auNum" min="0" max="60" step="1"></div>
+      <div class="pb row"><label for="brakeBy">brake on</label><select id="brakeBy"><option value="none">nothing</option><option value="open">openness</option><option value="par">parallelism</option><option value="caus">envelopes</option></select><span></span></div>
+      <h3 class="sub regh">slow ranges <button type="button" id="regClr" hidden>remove all</button></h3>
+      <div class="regs" id="regs"></div>
+      <div class="btns"><button type="button" id="play" class="go" hidden>play</button></div>
+      <p class="msg">The spectrum is the timeline: the animation swings between the handles [ ] and begins at the I (start k). The auto brake slows down where the chosen feature is strong, slow ranges add to it. Arrow keys ← → step frame by frame (hold to go a bit faster, Shift: 5 frames), space plays and pauses. Click in the spectrum to lock the preview there (Esc or stop releases it), double-click moves the start picture I. Without a range it is a single picture: drag in the spectrum to scrub through k; shift-click sets the range ends (right of the I = upper end, left = lower end); play makes a range around start k, remove range goes back.</p>
+    </div>
+    <div class="box">
+      <h2>style</h2>
+      <div class="btns" id="styles"><button type="button" class="rad" data-s="night">gradient</button><button type="button" class="rad" data-s="mono">one colour</button><button type="button" class="rad" data-s="rainbow">rainbow</button></div>
+      <div class="row"><label for="lw">line</label><input type="range" id="lw" min="0.5" max="2" step="0.1"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="lwNum" min="0.5" max="2" step="0.1"></div>
+      <div class="colors" id="nightCols"><span><input type="color" id="cEdge" aria-label="Colour at the edge">edge</span><span><input type="color" id="cMid" aria-label="Colour in between">middle</span><span><input type="color" id="cCenter" aria-label="Colour in the centre">centre</span></div>
+      <div class="opt" style="margin-top:12px"><span>effects</span><div class="btns"><button type="button" id="glow" class="tog" aria-pressed="false" title="Lines leave a fading trail while moving (screen only)">afterglow</button><button type="button" id="scan" class="tog" aria-pressed="true" title="Fine horizontal lines like an old monitor (screen only)">scanlines</button></div></div>
+      <div class="opt"><span>picture</span><div class="btns"><button type="button" id="ring" class="tog" aria-pressed="false" title="The circle the points sit on">circle</button><button type="button" id="nums" class="tog" aria-pressed="false" title="Label the points 0 to n−1">numbers</button></div></div>
+      <div class="row" id="rwRow" hidden><label for="rw">circle line</label><input type="range" id="rw" min="0.5" max="10" step="0.1"><input type="text" inputmode="decimal" class="num" autocomplete="off" spellcheck="false" id="rwNum" min="0.5" max="10" step="0.1"></div>
+      <div class="opt"><span>text</span><div class="btns"><button type="button" id="capK" class="tog" aria-pressed="false" title="Write the k value into the picture, PNG, SVG and GIF">k</button><button type="button" id="capN" class="tog" aria-pressed="false" title="Write the number of points into the picture, PNG, SVG and GIF">n</button></div></div>
+      <div class="opt" id="capPosRow" hidden><span>text at</span><div class="btns"><button type="button" class="rad" data-cp="top">top</button><button type="button" class="rad" data-cp="bottom">bottom</button></div></div>
+      <div class="colors" id="monoCols"><span><input type="color" id="cInk" aria-label="Line colour">lines</span><span><input type="color" id="cPaper" aria-label="Background colour">background</span></div>
+    </div>
+    <div class="box">
+      <h2>saved</h2>
+      <div class="saved" id="saved"></div>
+      <div class="btns"><button type="button" id="saveNow">+ save current</button></div>
+    </div>
+    <div class="box">
+      <h2>export</h2>
+      <div class="row"><label for="pngSize">image px</label><select id="pngSize"><option>1024</option><option selected>2048</option><option>4096</option></select><span></span></div>
+      <div class="btns"><button type="button" id="savePng">png</button><button type="button" id="saveSvg">svg</button><button type="button" id="copySvg">copy svg</button></div>
+      <div class="row" style="margin-top:12px"><label for="gifSize">gif px</label><select id="gifSize"><option>320</option><option selected>360</option><option>480</option><option>600</option></select><span class="msg gifest" id="gifEst" style="margin:0"></span></div>
+      <div class="btns"><button type="button" id="makeGif" class="go">make gif</button><button type="button" id="saveGif" hidden>save gif</button></div>
+      <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+      <p class="msg" id="msg"></p>
+    </div>
+  </section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEF = {kf:67.6,n:200,lw:1,style:'mono',edge:'#78f5a5',mid:'#23a0d7',center:'#2d5fd2',ink:'#ffffff',paper:'#000000',
+  a0:67.0,a1:68.2,du:9,au:6,vLo:64,vHi:71,regs:[],ch:['open','par'],brakeBy:'open',follow:true,scaleK:true,glow:false,scan:true,ring:false,rw:1,nums:false,capK:false,capN:false,capPos:'top',anim:false,autoDu:true};
+let st = JSON.parse(JSON.stringify(DEF));
+try { Object.assign(st, JSON.parse(localStorage.getItem('einmaleins3') || '{}')); } catch (e) {}
+try { if (!localStorage.getItem('einmaleins-captop')) { st.capPos = 'top'; localStorage.setItem('einmaleins-captop', '1'); } } catch (e) {}   /* neuer Standard: k und n oben */
+st.lw = Math.min(2, st.lw);   /* Linienstärke höchstens 2 */
+st.ch = (st.ch || []).filter(c => c !== 'sym'); if (st.brakeBy === 'sym') st.brakeBy = 'open';   /* Symmetrie gibt es nicht mehr */
+const store = () => { try { localStorage.setItem('einmaleins3', JSON.stringify(st)); } catch (e) {} };
+const fmt = (v, d = 2) => Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const VMIN = 0, KMIN = 1, NMIN = 5;   /* Spektrum-Ansicht ab k = 0; k ab 1 (k = 1: jede Linie bleibt auf ihrem Punkt); n ab 5 */
+const kMax = () => st.n / 2;   /* größtes sinnvolles k: darüber wiederholen sich die Muster gespiegelt */
+/* Slider: der gefüllte Teil links vom Regler wird über --p gezeichnet */
+const fill = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+const fillAll = () => document.querySelectorAll('input[type=range]').forEach(fill);
+document.addEventListener('input', e => { if (e.target.type === 'range') fill(e.target); });
+
+/* rainbow: die Grundfarbe wandert langsam einmal durch den Farbkreis (alle RB_CYCLE Sekunden),
+   die Linien sind darum herum über RB_SPREAD Grad verteilt (Linie 0 bis n-1), mit leichtem Leuchten */
+const STYLE_NAME = {night: 'gradient', mono: 'mono', rainbow: 'rainbow'};
+const RB_CYCLE = 20, RB_SPREAD = 90, RB_BUCKETS = 24;
+const rainbowHue = () => (performance.now() / 1000 * 360 / RB_CYCLE) % 360;
+const rbColor = (h, i, n) => `hsl(${(h + RB_SPREAD * i / n) % 360},100%,60%)`;
+/* numbers: Punkte am Kreis beschriften. Dafür wird der Kreis etwas kleiner, damit die Zahlen außen Platz haben.
+   Bei vielen Punkten nur jede 2./5./10./… Zahl, sodass die Beschriftungen sich nicht überlappen. */
+const showNums = o => !!o.nums && !o.thin;
+const radiusOf = (S, o) => S / 2 - S * (showNums(o) ? 0.075 : 0.04);
+function numMarks(S, n, r) {
+  const fs = Math.max(9, S * 0.02), w = String(n - 1).length * 0.62 * fs + fs * 0.6, arc = 2 * Math.PI * r / n;
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200].find(m => arc * m >= w) || 500, R = r + fs * 1.15, out = [];
+  for (let i = 0; i < n; i += step) { const a = 2 * Math.PI * i / n - Math.PI / 2;
+    out.push({i, x: S / 2 + R * Math.cos(a), y: S / 2 + R * Math.sin(a), dx: S / 2 + r * Math.cos(a), dy: S / 2 + r * Math.sin(a)}); }
+  return {fs, dot: Math.max(1.2, S * 0.0025), marks: out};
+}
+const numCol = (o, h, i, n) => o.style === 'rainbow' ? rbColor(h, i, n) : o.style === 'night' ? o.edge : o.ink;
+const bgOf = (o, h) => (o.style === "night" || o.style === "rainbow") ? "#000" : o.paper;
+function draw(g, S, k, o = st, fade = 1) {   /* fade < 1: altes Bild nur abdunkeln statt löschen (Nachleuchten) */
+  const c = S / 2, r = radiusOf(S, o), n = o.n, rb = o.style === 'rainbow', h0 = rb ? (o.hue ?? rainbowHue()) : 0;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = fade; g.fillStyle = bgOf(o, h0); g.fillRect(0, 0, S, S); g.globalAlpha = 1;
+  let stroke, ring;
+  if (rb) { stroke = null; ring = `hsl(${h0},100%,60%)`; }
+  else if (o.style === 'night') { stroke = g.createRadialGradient(c, c, 0, c, c, S / 2 * 0.96);
+    stroke.addColorStop(0, o.center); stroke.addColorStop(0.55, o.mid); stroke.addColorStop(1, o.edge); ring = stroke; }
+  else { stroke = o.ink; ring = o.ink; }
+  /* thin (Vorschaubilder): Linien, die dünner als 0,8 px wären, mit weniger Deckkraft statt dicker zeichnen,
+     damit kleine Bilder so dicht wirken wie das große Muster */
+  const lwPx = o.lw * S / 1000; g.lineWidth = Math.max(0.8, lwPx); g.lineCap = 'round';
+  if (o.thin && lwPx < 0.8) g.globalAlpha = Math.max(o.bold ? 0.6 : 0.22, lwPx / 0.8);
+  if (o.ring !== false) { const lw0 = g.lineWidth; g.lineWidth = Math.max(0.8, (o.rw ?? 1) * S / 1000); g.strokeStyle = ring; g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.stroke(); g.lineWidth = lw0; }
+  const seg = (i0, i1) => { for (let i = i0; i < i1; i++) { const a = 2 * Math.PI * i / n - Math.PI / 2, b = 2 * Math.PI * ((i * k) % n) / n - Math.PI / 2;
+    g.moveTo(c + r * Math.cos(a), c + r * Math.sin(a)); g.lineTo(c + r * Math.cos(b), c + r * Math.sin(b)); } };
+  if (rb) {   /* Linien in Farbgruppen zeichnen: so viele Farben wie nötig, aber nur RB_BUCKETS Striche */
+    /* Leuchten ohne Weichzeichner (der wäre 4-mal langsamer): jede Farbgruppe erst breit und fast durchsichtig, dann scharf */
+    const B = Math.min(RB_BUCKETS, n), lw = g.lineWidth, a0 = g.globalAlpha;
+    for (let j = 0; j < B; j++) { const col = rbColor(h0, (j + 0.5) * n / B, n); g.strokeStyle = col; g.beginPath(); seg(Math.round(j * n / B), Math.round((j + 1) * n / B));
+      if (!o.thin) { g.lineWidth = lw * 4; g.globalAlpha = a0 * 0.12; g.stroke(); g.lineWidth = lw; g.globalAlpha = a0; }
+      g.stroke(); }
+  } else { g.strokeStyle = stroke; g.beginPath(); seg(0, n); g.stroke(); }
+  g.globalAlpha = 1;
+  if (showNums(o)) { const m = numMarks(S, n, r);
+    g.font = `${m.fs}px ui-monospace, SFMono-Regular, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const p of m.marks) { const col = numCol(o, h0, p.i, n); g.fillStyle = col;
+      g.globalAlpha = 0.85; g.fillText(p.i, p.x, p.y); g.globalAlpha = 1; g.beginPath(); g.arc(p.dx, p.dy, m.dot, 0, Math.PI * 2); g.fill(); } }
+  for (const c of caps(o, k, S)) { g.fillStyle = capCol(o, h0); g.textAlign = c.align; g.textBaseline = 'alphabetic';
+    g.font = `400 ${c.fsL}px ${CAPFONT}`; g.globalAlpha = 0.8; g.fillText(c.label, c.x, c.yL);
+    g.font = `700 ${c.fsV}px ${CAPFONT}`; g.globalAlpha = 1; if ('letterSpacing' in g) g.letterSpacing = `${-0.03 * c.fsV}px`;
+    g.fillText(c.value, c.x, c.yV); if ('letterSpacing' in g) g.letterSpacing = '0px'; }
+}
+/* k / n ins Bild schreiben (unten links), auch in PNG, SVG und GIF; nicht in den kleinen Vorschaubildern */
+/* wie die Anzeige oben links: kleine Beschriftung, darunter die Zahl groß und fett; k unten links, n unten rechts */
+const CAPFONT = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+function caps(o, k, S) { if (o.thin) return [];
+  const fsV = S * 0.062, fsL = S * 0.022, m = S * 0.04, out = [];
+  let yV = S * 0.962, yL = yV - fsV * 1.02;                       /* unten: Zahl auf der Grundlinie nahe dem Rand */
+  if (o.capPos === 'top') { yL = m + fsL * 0.8; yV = yL + fsV * 1.02; }   /* oben: wie die Anzeige oben links */
+  if (o.capK) out.push({label: 'k', value: fmt(k), x: m, align: 'left', fsV, fsL, yV, yL});
+  if (o.capN) out.push({label: 'n', value: String(o.n), x: S - m, align: 'right', fsV, fsL, yV, yL});
+  return out; }
+const capCol = (o, h) => o.style === 'rainbow' ? `hsl(${h},100%,75%)` : o.style === 'night' ? o.center : o.ink;
+/* Vorschaubild scharf in Bildschirmauflösung zeichnen, mit der eingestellten Linienstärke */
+function drawThumb(cnv, k) {
+  const S = cnv.clientWidth ? Math.max(48, Math.round(cnv.clientWidth * Math.min(2, devicePixelRatio || 1))) : 200;
+  if (cnv.width !== S) cnv.width = cnv.height = S;
+  /* Vorschaubilder immer auf Schwarz, damit das Muster gut sichtbar ist; zu dunkle Linien werden in der
+     Hintergrundfarbe gezeichnet (oder weiss, wenn auch die zu dunkel ist) */
+  const lum = c => { const h = /^#[0-9a-f]{6}/i.test(c) ? c : '#ffffff'; return (parseInt(h.slice(1, 3), 16) * 0.3 + parseInt(h.slice(3, 5), 16) * 0.59 + parseInt(h.slice(5, 7), 16) * 0.11) / 255; };
+  const ink = lum(st.ink) > 0.3 ? st.ink : lum(st.paper) > 0.3 ? st.paper : '#ffffff';
+  draw(cnv.getContext('2d'), S, k, {...st, thin: true, bold: true, paper: '#000', ink});
+}
+
+const OS = 128, oc = document.createElement('canvas'); oc.width = oc.height = OS;
+const og = oc.getContext('2d', {willReadFrequently: true});
+const inC = (() => { const m = new Uint8Array(OS * OS), c = OS / 2, r = (OS / 2 - 1) * 0.92; let n = 0;
+  for (let y = 0; y < OS; y++) for (let x = 0; x < OS; x++) if (Math.hypot(x + .5 - c, y + .5 - c) < r) { m[y * OS + x] = 1; n++; } m.n = n; return m; })();
+function blur(src, R) {
+  const t = new Float32Array(src.length), out = new Float32Array(src.length), w = 2 * R + 1, at = (a, i) => a[i];
+  for (let y = 0; y < OS; y++) { let s = 0; for (let x = -R; x <= R; x++) s += src[y * OS + clamp(x, 0, OS - 1)];
+    for (let x = 0; x < OS; x++) { t[y * OS + x] = s / w; s += src[y * OS + Math.min(OS - 1, x + R + 1)] - src[y * OS + Math.max(0, x - R)]; } }
+  for (let x = 0; x < OS; x++) { let s = 0; for (let y = -R; y <= R; y++) s += t[clamp(y, 0, OS - 1) * OS + x];
+    for (let y = 0; y < OS; y++) { out[y * OS + x] = s / w; s += t[Math.min(OS - 1, y + R + 1) * OS + x] - t[Math.max(0, y - R) * OS + x]; } }
+  return out;
+}
+/* Merkmale eines Musters, alle aus einer kleinen 128-px-Zeichnung (weichgezeichnet = Liniendichte):
+   open  Offenheit: Anteil der Kreisfläche fast ohne Linien
+   par   Parallelität: Anteil der Linienlänge in den 4 häufigsten Richtungen (rechnerisch, ohne Zeichnen)
+   sym   Drehsymmetrie: beste Korrelation des Dichtebilds mit sich selbst, um 360°/m gedreht (m = 2..12)
+   caus  Hüllkurven: wie stark die hellsten Stellen (wo sich viele Linien berühren) über dem Mittel liegen
+   P     Dichte auf einem Polarraster, für "ruhe" (wie stark sich das Bild zwischen Nachbar-k ändert) */
+const PR = 16, PA = 180;
+const polarIdx = (() => { const idx = new Int32Array(PR * PA), c = OS / 2, r = OS / 2 - 1;
+  for (let i = 0; i < PR; i++) { const rr = r * (0.12 + 0.78 * i / (PR - 1));
+    for (let j = 0; j < PA; j++) { const a = 2 * Math.PI * j / PA; idx[i * PA + j] = Math.round(c + rr * Math.sin(a)) * OS + Math.round(c + rr * Math.cos(a)); } }
+  return idx; })();
+function parallelism(k, n) {
+  const bins = new Float64Array(90); let tot = 0;
+  for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n, b = 2 * Math.PI * ((i * k) % n) / n;
+    let phi = ((a + b) / 2 + Math.PI / 2) % Math.PI; const w = Math.abs(Math.sin((b - a) / 2));
+    bins[Math.min(89, Math.floor(phi / Math.PI * 90))] += w; tot += w; }
+  const top = Array.from(bins).sort((x, y) => y - x); return tot ? (top[0] + top[1] + top[2] + top[3]) / tot : 0;
+}
+const oCache = new Map();
+function features(k) {
+  const key = st.n + '|' + k.toFixed(3); if (oCache.has(key)) return oCache.get(key);
+  const c = OS / 2, r = OS / 2 - 1, n = st.n;
+  og.fillStyle = '#000'; og.fillRect(0, 0, OS, OS); og.strokeStyle = '#fff'; og.lineWidth = 1; og.beginPath();
+  for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n - Math.PI / 2, b = 2 * Math.PI * ((i * k) % n) / n - Math.PI / 2;
+    og.moveTo(c + r * Math.cos(a), c + r * Math.sin(a)); og.lineTo(c + r * Math.cos(b), c + r * Math.sin(b)); }
+  og.stroke();
+  const d = og.getImageData(0, 0, OS, OS).data; let f = new Float32Array(OS * OS);
+  for (let i = 0; i < f.length; i++) f[i] = d[i * 4] / 255;
+  f = blur(blur(f, 3), 3);
+  let open = 0, sum = 0; const vals = new Float32Array(inC.n); let vi = 0;
+  for (let i = 0; i < f.length; i++) if (inC[i]) { if (f[i] < 0.1) open++; vals[vi++] = f[i]; sum += f[i]; }
+  vals.sort(); const mean = sum / inC.n, p98 = vals[Math.floor(inC.n * 0.98)];
+  const P = new Float32Array(PR * PA); let pm = 0;
+  for (let i = 0; i < P.length; i++) { P[i] = f[polarIdx[i]]; pm += P[i]; } pm /= P.length;
+  let pv = 0; for (let i = 0; i < P.length; i++) pv += (P[i] - pm) ** 2; pv /= P.length;
+  /* echte m-fache Symmetrie: Bild passt zu sich selbst um 360°/m gedreht, aber NICHT um die halbe Drehung (360°/2m);
+     sonst würde jede glatte, gleichmäßige Fläche als symmetrisch zählen */
+  const rot = sh => { let cv = 0; for (let i = 0; i < PR; i++) for (let j = 0; j < PA; j++) cv += (P[i * PA + j] - pm) * (P[i * PA + (j + sh) % PA] - pm); return cv / P.length / pv; };
+  let sym = 0, symM = 0;
+  if (pv > 1e-5) for (let m = 2; m <= 10; m++) { const s = rot(Math.round(PA / m)) - rot(Math.round(PA / (2 * m))); if (s > sym) { sym = s; symM = m; } }
+  const v = {open: open / inC.n, par: parallelism(k, n), sym, symM, caus: (p98 - mean) / (mean + 1e-6), P, pm};
+  if (oCache.size > 6000) oCache.clear(); oCache.set(key, v); return v;
+}
+const openness = k => features(k).open;
+/* Wert eines Kanals für die Auto-Bremse und die Kurven (0 = nichts, größer = stärker) */
+const chanVal = (ch, fv) => ch === 'open' ? fv.open : ch === 'par' ? Math.max(0, fv.par - 0.05) : ch === 'sym' ? Math.max(0, fv.sym) : ch === 'caus' ? fv.caus : 0;
+
+/* animation path: smoothed ping-pong between start and end, phase-shifted so frame 0 is the start frame */
+const SH = 0.97, AS = Math.asin(SH), M = 241;
+let path = null;
+const lohi = () => [Math.min(st.a0, st.a1), Math.max(st.a0, st.a1)];
+const tri = s => (Math.asin(SH * Math.sin(2 * Math.PI * (s - 0.25))) / AS + 1) / 2;
+function regWeight(k) { let w = 0; for (const r of st.regs) { const a = Math.min(r.a, r.b), b = Math.max(r.a, r.b), e = Math.max((b - a) * 0.12, 0.005);
+  if (k > a - e && k < b + e) w += r.w * (k < a ? (k - a + e) / e : k > b ? (b + e - k) / e : 1); } return w; }
+function buildPath() {
+  const [lo, hi] = lohi(), f = clamp((clamp(st.kf, lo, hi) - lo) / Math.max(hi - lo, 1e-9), 0, 1);
+  const s0 = 0.25 + Math.asin(clamp(Math.sin(AS * (2 * f - 1)) / SH, -1, 1)) / (2 * Math.PI);
+  const kAtS = s => lo + (hi - lo) * tri(s0 + s);
+  const ks = [], os = [], T = [0];
+  for (let j = 0; j < M; j++) { const k = kAtS(j / (M - 1)); ks.push(k); os.push(st.brakeBy === 'none' ? 0 : chanVal(st.brakeBy, features(k))); }   /* none: gleichmäßiges Tempo, nur slow ranges bremsen */
+  const om = Math.max(...os, 1e-9);
+  const cost = ks.map((k, j) => 1 + st.au * Math.pow(os[j] / om, 0.6) + regWeight(k));
+  for (let j = 1; j < M; j++) T.push(T[j - 1] + (cost[j] + cost[j - 1]) / 2 / (M - 1));
+  path = {kAtS, T};
+}
+function kAt(u) {
+  if (!path) buildPath(); const {T, kAtS} = path, t = (((u % 1) + 1) % 1) * T[M - 1];
+  let lo = 0, hi = M - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; }
+  const f = T[hi] > T[lo] ? (t - T[lo]) / (T[hi] - T[lo]) : 0;
+  return kAtS((lo + f) / (M - 1));
+}
+
+/* Tempo: wie weit springen die Linien pro GIF-Bild (20 fps)? Linie i endet bei i·k; ändert sich k um Δk,
+   wandert das Ende um i·Δk Punktabstände, am meisten bei i ≈ n. Unter 1 Punktabstand pro Bild wirkt es fließend,
+   über 3 springen die Linien weiter als der Abstand zweier Punkte und es flimmert. Bremsen ist eingerechnet. */
+let speedT = 0, lastP90 = 0;
+/* auto duration: Dauer so wählen, dass die Linien höchstens AUTO Punktabstände pro Bild springen (ab 2 s, praktisch ohne Obergrenze: DUMAX = 10 Stunden; der Regler reicht bis 600 s, das Zahlenfeld weiter).
+   Sobald man die Dauer selbst ändert, schaltet es sich aus. */
+const AUTO = 2, TOO = 4, DUMAX = 36000;   /* bis 2 Punktabstände pro Bild wirkt es noch flüssig, ab 4 flackert es */
+/* Bei wenigen Punkten ist ein Punktabstand riesig (n = 10: 36°). Gemessen wird deshalb mit mindestens 200 Punkten,
+   also nie gröber als 1,8° pro Abstand: wenige Punkte machen die Animation nicht schneller. Angezeigt wird der Winkel,
+   um den sich die schnellsten Linienenden pro Bild bewegen. */
+const nEff = () => Math.max(st.n, 200);
+function speedInfo() {
+  /* Tempo von k über die Animation (u = 0..1), unabhängig von der Dauer; pro Bild = n · dk/du / (Dauer · 20 fps) */
+  const G = 1200, der = []; let prev = kAt(0);
+  for (let f = 1; f <= G; f++) { const k = kAt(f / G); der.push(Math.abs(k - prev) * G); prev = k; }
+  const dmax = Math.max(...der, 0);
+  /* auto richtet sich nach dem 90-%-Wert: kurze schnelle Übergänge zwischen gebremsten Stellen sind erlaubt,
+     sonst würde starkes Bremsen die Dauer immer auf das Maximum treiben */
+  const p90 = [...der].sort((a, b) => a - b)[Math.floor(G * 0.9)] || dmax; lastP90 = p90;
+  if (st.autoDu) { const want = clamp(Math.ceil(p90 * nEff() / (AUTO * 20) * 2) / 2, 2, DUMAX);
+    if (want !== st.du) { st.du = want; $('du').value = want; $('duNum').value = want; fill($('du')); store(); status(dispK); } }
+  const mx = dmax / (st.du * 20), bad = der.filter(d => d * nEff() / (st.du * 20) >= TOO).length;
+  const share = Math.round(bad / G * 100), braked = (st.au > 0 && st.brakeBy !== 'none') || st.regs.length > 0;
+  const why = braked ? ' The auto brake and slow ranges slow some parts down, so the parts in between run faster.' : '';
+  /* Bewertung nach dem 90-%-Wert (wie auto), der Höchstwert steht im Hinweis */
+  const peak = mx * nEff(), jump = p90 * nEff() / (st.du * 20), deg = v => v * 360 / nEff(), level = jump <= AUTO + 0.05 ? 0 : jump < TOO ? 1 : 2;
+  const need = Math.ceil(st.du * jump / AUTO * 2) / 2, cells = clamp(Math.ceil(jump), 1, 5);
+  /* GIF-Größe schätzen: gemessen etwa 0,28 Byte pro Pixel und Bild (one colour), 0,34 (gradient) */
+  const S = +$('gifSize').value, mb = Math.round(st.du * 20) * S * S * ({night: 0.34, mono: 0.28, rainbow: 0.42}[st.style] || 0.3) / 1e6;
+  $('gifEst').textContent = `≈ ${fmt(mb, mb < 10 ? 1 : 0)} MB`; $('gifEst').title = `Estimated size: ${Math.round(st.du * 20)} frames at ${S} px, 20 fps`;
+  /* Tempo-Regler zeigt das tatsächliche Tempo (°/Bild) zur aktuellen Dauer */
+  const dv = deg(jump), sv = dv < 1 ? Math.round(dv * 100) / 100 : Math.round(dv * 10) / 10; $('sp').value = sv; fill($('sp')); if (document.activeElement !== $('spNum')) $('spNum').value = fmt(sv, dv < 1 ? 2 : 1);   /* langsam: 2 Nachkommastellen */
+  showTime();
+  const el = $('speed'); el.className = 'speed' + (level === 2 ? ' too' : '');
+  const word = ['smooth', 'fast', 'too fast'][level];
+  const tip = level === 2
+    ? `Duration too short: in most frames the fastest line ends move ${fmt(deg(jump), 1)}° or more (up to ${fmt(deg(peak), 1)}°), so the motion flickers in ${share}% of the frames.${why} For smooth motion it needs ${fmt(need, 1)} s, or a smaller range.`
+    : `A bit fast: in most frames the fastest line ends move up to ${fmt(deg(jump), 1)}° (peaks ${fmt(deg(peak), 1)}°).${why} From ${fmt(need, 1)} s it runs smoothly.`;
+  /* nur Elemente als Kinder, keine losen Textstücke: so sitzt in der Flex-Zeile alles auf einer Linie */
+  el.innerHTML = `<span class="lab"></span><span class="bar">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= cells ? 'on' : ''}"></i>`).join('')}</span><span class="word">${word}</span>`
+    + (level ? `<span class="warn" tabindex="0" data-tip="${tip}" aria-label="${tip}">!</span>` : '');
+}
+
+/* main board */
+const cv = $('cv'), g = cv.getContext('2d');
+let ret = null;   /* laufende Rückfahrt zum Startbild: {from, t0, dur} */
+let shownK = st.kf, hoverK = null, pinK = null, playing = false, t0 = 0, pausedAt = 0;   /* pinK: per Klick im Spektrum festgehaltene Vorschau */   /* pausedAt: Stelle im Durchlauf (0–1), an der pausiert wurde */
+/* Zeichnen höchstens einmal pro Bildschirmbild. Das angezeigte k läuft dem Ziel (Zeiger, Regler) weich hinterher,
+   mit Zwischenschritten statt Sprüngen; beim Abspielen ohne Verzögerung. Die teure Messung für die Statuszeile
+   läuft während der Bewegung höchstens alle 150 ms und am Ende einmal genau. */
+const SMOOTH = 100;
+let dispK = st.kf, raf = 0, lastT = 0, statusAt = 0, glowLeft = 0;
+function paint() { if (!raf) raf = requestAnimationFrame(tick); }
+function tick(t) {
+  raf = 0; const target = playing ? shownK : hoverK ?? pinK ?? (pausedAt ? shownK : st.kf);
+  const dt = lastT ? Math.min(64, t - lastT) : 16; lastT = t;
+  dispK = playing ? target : dispK + (target - dispK) * (1 - Math.exp(-dt / SMOOTH));   /* weiches Nachlaufen, Zeitkonstante 100 ms */
+  if (Math.abs(target - dispK) < 2e-4) dispK = target;
+  if (ret && !playing) { const p = Math.min(1, (t - ret.t0) / ret.dur), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   /* zurück zum Start: sanft anfahren und abbremsen */
+    dispK = ret.from + (st.kf - ret.from) * e; if (p >= 1) { ret = null; dispK = st.kf; } drawStrip(); } else ret = null;
+  const moving = dispK !== target || !!ret;
+  if (st.glow && (moving || playing)) glowLeft = 40;
+  if (cv.width) draw(g, cv.width, dispK, st, glowLeft > 0 ? 0.14 : 1);
+  if (document.activeElement !== $('hudK')) { $('hudK').value = fmt(dispK); fitHud(); } $('hudLabel').textContent = playing ? 'animation k' : hoverK != null ? 'preview k' : pinK != null ? 'locked k' : pausedAt ? 'paused k' : 'start k';
+  if (!moving || t >= statusAt) { status(dispK); statusAt = t + 150; }
+  if (moving || glowLeft > 0 || st.style === 'rainbow') { if (!moving && glowLeft > 0) glowLeft--; raf = requestAnimationFrame(tick); } else lastT = 0;
+}
+function status(k) {
+  const fr = Math.round(st.du * 20), [lo, hi] = lohi();
+  const fv = features(k);
+  /* feste Breiten (Monospace: 1ch = 1 Zeichen), damit nichts springt, wenn sich Werte ändern */
+  /* Aufbau einmal, danach nur Werte setzen: so bleiben die Eingabefelder für den Bereich bedienbar */
+  if (!$('sOpen')) {
+    const cell = (label, id, w) => `<span><i id="${id}L" style="font-style:normal">${label}</i> <b id="${id}" style="width:${w}ch"></b></span>`;
+    $('status').innerHTML = cell('open', 'sOpen', 4) + cell('parallel', 'sPar', 4)
+      + cell('frames', 'sFrames', 4);
+    $('status').insertAdjacentHTML('beforeend', `<span class="pbtns"><button type="button" id="sPlay" class="splay" aria-pressed="${playing}" aria-label="${playing ? 'Pause' : 'Play'}" title="${playing ? 'Pause' : 'Play'}">${playing ? '\u275A\u275A' : '\u25B6\uFE0E'}</button><button type="button" id="sStop" class="splay" aria-label="Stop" title="Stop: back to start k">\u25A0</button></span><button type="button" id="sFull" class="splay" aria-label="Full screen" title="Full screen (F, or double-click the picture)">full</button>`);
+    $('sPlay').addEventListener('click', () => $('play').click());
+    $('sStop').addEventListener('click', stopToStart);
+    $('sFull').addEventListener('click', toggleFull);
+  }
+  $('sOpen').textContent = Math.round(fv.open * 100) + '%'; $('sPar').textContent = Math.round(fv.par * 100) + '%';
+  /* Abseits vom Startbild (beim Abspielen oder pausiert): welches Bild der Animation gerade zu sehen ist */
+  const at = playing ? (((performance.now() - t0) / 1000 / st.du) % 1 + 1) % 1 : pausedAt, cur = Math.round(at * fr) % fr;
+  $('sFrames').parentElement.hidden = !st.anim;
+  if (cur > 0 && hoverK == null) { $('sFramesL').textContent = 'frame'; $('sFrames').textContent = `${cur} / ${fr}`; $('sFrames').style.width = (String(fr).length * 2 + 3) + 'ch'; }
+  else { $('sFramesL').textContent = 'frames'; $('sFrames').textContent = fr; $('sFrames').style.width = '4ch'; }
+  if (!$('cmdK')) {                                         /* einmal aufbauen: k und n sind Eingabefelder */
+    $('cmd').innerHTML = `k <input id="cmdK" class="cin" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Start k"> n <input id="cmdN" class="cin" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="Points n"><span id="cmdR"> range <input id="cmdLo" class="cin" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Range start">-<input id="cmdHi" class="cin" inputmode="decimal" spellcheck="false" autocomplete="off" aria-label="Range end"></span> style <b id="cmdS"></b>`;
+    inlineEdit($('cmdK'), () => fmt(st.kf), v => setKf(v));
+    inlineEdit($('cmdN'), () => String(st.n), v => setN(clamp(Math.round(v), NMIN, 600)));
+    const setEnd = (isLo, v) => { const id = (isLo === (st.a0 <= st.a1)) ? 'a0Num' : 'a1Num'; $(id).value = v; $(id).dispatchEvent(new Event('change')); };
+    inlineEdit($('cmdLo'), () => lohi()[0].toFixed(2), v => setEnd(true, v));
+    inlineEdit($('cmdHi'), () => lohi()[1].toFixed(2), v => setEnd(false, v));
+  }
+  /* range oben nur zeigen, wenn die Animation im Spiel ist (läuft oder steht abseits vom Startbild); am Startbild ist es nur ein Bild */
+  const rEl = $('cmdR'), showR = !!st.anim; if (rEl.hidden === showR && !rEl.contains(document.activeElement)) rEl.hidden = !showR;
+  for (const [el, v] of [[$('cmdK'), st.kf.toFixed(2)], [$('cmdN'), String(st.n)], [$('cmdLo'), lo.toFixed(2)], [$('cmdHi'), hi.toFixed(2)]]) if (document.activeElement !== el) { el.value = v; fitIn(el); }
+  $('cmdS').textContent = STYLE_NAME[st.style];
+}
+
+/* spectrum strip */
+const strip = $('strip'), sc = $('sc'), sg = sc.getContext('2d');
+let curve = [], curveTok = 0, mode = 'sel', drag = null;
+const PAD = 14;
+const X = k => PAD + (k - st.vLo) / (st.vHi - st.vLo) * (sc.clientWidth - 2 * PAD);
+const K = x => clamp(st.vLo + (x - PAD) / (sc.clientWidth - 2 * PAD) * (st.vHi - st.vLo), KMIN, kMax());
+/* Kanäle im Spektrum: schlichte durchgezogene Linien in blassen, dunklen Farben, die Fläche darunter noch blasser.
+   Offenheit bleibt weiß. Gezeichnet wird Offenheit zuletzt, damit sie obenauf liegt. */
+const CH = [
+  {id: 'open', label: 'openness', line: 'rgba(255,255,255,.85)', area: 'rgba(255,255,255,.10)'},
+  {id: 'par', label: 'parallelism', line: 'rgba(170,45,45,.65)', area: 'rgba(170,45,45,.12)'},
+  {id: 'caus', label: 'envelopes', line: 'rgba(45,125,80,.65)', area: 'rgba(45,125,80,.12)'},
+  {id: 'calm', label: 'calm', line: 'rgba(160,115,40,.6)', area: 'rgba(160,115,40,.10)'},
+];
+function renderChans() {
+  $('chans').innerHTML = CH.map(c => `<button type="button" data-ch="${c.id}" aria-pressed="${st.ch.includes(c.id)}"><svg viewBox="0 0 26 8" aria-hidden="true"><rect x="1" y="3" width="24" height="5" fill="${c.area}"/><line x1="1" y1="3" x2="25" y2="3" stroke="${c.line}" stroke-width="2"/></svg>${c.label}</button>`).join('');
+}
+$('chans').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.ch;
+  st.ch = st.ch.includes(id) ? st.ch.filter(x => x !== id) : [...st.ch, id]; store(); renderChans(); drawStrip(); });
+function refreshCurve() {
+  const tok = ++curveTok, N = Math.max(60, Math.min(320, Math.round(sc.clientWidth / 2)));
+  curve = new Array(N).fill(null); let i = 0;
+  const step = () => { if (tok !== curveTok) return; const end = Math.min(N, i + 24);
+    for (; i < end; i++) { const k = st.vLo + (st.vHi - st.vLo) * i / (N - 1); curve[i] = {k, f: features(k)}; }
+    if (i >= N) {   /* ruhe: wie wenig sich das Dichtebild zum Nachbarn ändert, relativ im Ausschnitt */
+      const ch = curve.map((p, j) => { const q = curve[Math.min(N - 1, j + 1)], a = p.f.P, b = q.f.P; let s = 0;
+        for (let t = 0; t < a.length; t++) s += Math.abs(a[t] - b[t]); return s / a.length / (p.f.pm + 1e-6); });
+      ch.forEach((_, j) => { if (curve[j].k < KMIN) ch[j] = 0; });
+      const mx = Math.max(...ch, 1e-9); curve.forEach((p, j) => { p.calm = 1 - ch[j] / mx; });
+      renderFinds();
+    }
+    drawStrip(); if (i < N) setTimeout(step, 0); };
+  step();
+}
+/* Stellen, die die Theorie vorhersagt: Öffnungen bei k = 1 + n·p/q (q ungerade), parallele Scharen bei k = n·p/q − 1 */
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function fractionMarks(lo, hi) {
+  const out = [], n = st.n;
+  for (let q = 2; q <= 9; q++) for (let p = 1; p < q * kMax() / n + 2; p++) { if (gcd(p, q) !== 1) continue;
+    const ko = 1 + n * p / q, kp = n * p / q - 1;
+    const fr = `${p === 1 ? '' : p}n/${q}`;   /* genau: Öffnung bei k = n·p/q + 1, Parallelen bei k = n·p/q − 1 */
+    if (q % 2 && ko >= lo && ko <= hi && ko >= KMIN && ko <= kMax()) out.push({k: ko, kind: 'open', q, label: fr + '+1', short: fr + '+1'});
+    if (kp >= lo && kp <= hi && kp >= KMIN && kp <= kMax()) out.push({k: kp, kind: 'par', q, label: fr + '−1', short: fr + '−1'}); }
+  return out.sort((a, b) => a.q - b.q || a.k - b.k);
+}
+function renderFinds() {
+  /* bis zu 9 Stellen aus der Theorie (einfachste Brüche zuerst) + die 3 stärksten gemessenen Spitzen von Symmetrie und Hüllkurven */
+  const pts = curve.filter(p => p && p.k >= KMIN), finds = fractionMarks(st.vLo, st.vHi).slice(0, 9).map(m => ({k: m.k, label: m.label}));
+  const meas = [];
+  const peaks = (key, min, lab) => { const v = pts.map(p => key === 'sym' ? p.f.sym : p.f.caus), mx = Math.max(...v, 1e-9);
+    pts.forEach((p, j) => { if (j && j < pts.length - 1 && v[j] >= v[j - 1] && v[j] > v[j + 1] && v[j] >= Math.max(min, mx * 0.7)) meas.push({k: p.k, label: lab(p), s: v[j] / mx}); }); };
+  peaks('caus', 0, () => 'envelope');
+  meas.sort((a, b) => b.s - a.s);
+  const uniq = []; for (const f of [...finds, ...meas.slice(0, 3)]) if (uniq.length < 12 && !uniq.some(u => Math.abs(u.k - f.k) < (st.vHi - st.vLo) / 200)) uniq.push(f);
+  const list = uniq.sort((a, b) => a.k - b.k);
+  $('finds').innerHTML = list.map(f => `<button type="button" data-k="${f.k.toFixed(3)}"><canvas width="88" height="88"></canvas><span><b>${fmt(f.k)}</b> ${f.label}</span></button>`).join('')
+    || '<p class="hint">No notable spots in this view. Zoom out, for example with “all”.</p>';
+  $('finds').querySelectorAll('button').forEach(b => drawThumb(b.querySelector('canvas'), +b.dataset.k));
+}
+function pinPreview(k) { if (playing) setPlaying(false); pinK = clamp(k, KMIN, kMax()); paint(); drawStrip(); }   /* Klick auf Vorschaubild: nur festhalten, Doppelklick setzt start k */
+$('finds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pinPreview(+b.dataset.k); });
+$('finds').addEventListener('dblclick', e => { const b = e.target.closest('button'); if (b) { pinK = null; setKf(+b.dataset.k); } });
+$('finds').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && !playing) { hoverK = +b.dataset.k; paint(); drawStrip(); } });
+$('finds').addEventListener('pointerleave', () => { hoverK = null; paint(); drawStrip(); });
+function drawStrip() {
+  const dpr = sc.width / (sc.clientWidth || 1), W = sc.clientWidth, H = sc.clientHeight;
+  sg.setTransform(dpr, 0, 0, dpr, 0, 0); sg.clearRect(0, 0, W, H);
+  const top = 32, bot = H - 44, [lo, hi] = lohi();   /* unter dem Diagramm: Zeile mit Bruch-Marken, darunter die k-Achse */
+  sg.strokeStyle = '#1f1f1f'; sg.lineWidth = 1;
+  for (let j = 0; j <= 4; j++) { const y = top + (bot - top) * j / 4; sg.beginPath(); sg.moveTo(PAD, y); sg.lineTo(W - PAD, y); sg.stroke(); }
+  if (st.vLo < KMIN) { sg.fillStyle = 'rgba(255,255,255,.025)'; sg.fillRect(X(st.vLo), top, X(KMIN) - X(st.vLo), bot - top); }   /* k unter 1: kein Muster */
+  if (st.anim) { sg.fillStyle = 'rgba(255,255,255,.05)'; sg.fillRect(X(lo), top, X(hi) - X(lo), bot - top); }
+  for (const r of st.regs) { const a = X(Math.min(r.a, r.b)), b = X(Math.max(r.a, r.b));
+    sg.fillStyle = `rgba(255,255,255,${0.08 + Math.min(r.w, 60) / 60 * 0.2})`; sg.fillRect(a, top, Math.max(2, b - a), bot - top); }
+  const pts = curve.filter(p => p && p.k >= KMIN);   /* unter k = 2 gibt es keine echten Muster */
+  const floor = {open: 0.05, par: 0.3, sym: 0.3, caus: 0.5, calm: 1};
+  for (const c of [...CH.slice(1), CH[0]]) { if (!st.ch.includes(c.id) || pts.length < 2) continue;
+    const v = pts.map(p => c.id === 'calm' ? (p.calm ?? 0) : chanVal(c.id, p.f)), mx = Math.max(floor[c.id], ...v);
+    const y = j => bot - v[j] / mx * (bot - top);
+    sg.beginPath(); sg.moveTo(X(pts[0].k), bot); pts.forEach((p, j) => sg.lineTo(X(p.k), y(j))); sg.lineTo(X(pts[pts.length - 1].k), bot); sg.closePath();
+    sg.fillStyle = c.area; sg.fill();
+    sg.beginPath(); pts.forEach((p, j) => j ? sg.lineTo(X(p.k), y(j)) : sg.moveTo(X(p.k), y(j)));
+    sg.strokeStyle = c.line; sg.lineWidth = 1.3; sg.stroke(); }
+  sg.font = '11px "JetBrains Mono", monospace';
+  let lastX = -99; sg.textBaseline = 'bottom';
+  /* Bruch-Marken nur für eingeschaltete Kanäle, in der Farbe des Kanals: weiß = Öffnung, rot = Parallelen */
+  for (const m of fractionMarks(st.vLo, st.vHi).filter(m => st.ch.includes(m.kind)).sort((a, b) => a.k - b.k)) { const x = X(m.k), col = CH.find(c => c.id === m.kind).line;
+    sg.strokeStyle = col; sg.lineWidth = 1; sg.beginPath(); sg.moveTo(x, bot); sg.lineTo(x, bot - 6); sg.stroke();
+    const tw = sg.measureText(m.short).width;
+    if (x - lastX > tw + 10 && x > PAD + 10 && x < W - PAD - 10) { sg.fillStyle = col; sg.fillText(m.short, x - tw / 2, bot + 17); lastX = x; } }
+  /* k-Achse: runde Werte (1, 2, 5 × 10^n), etwa alle 50 px einer */
+  const span = st.vHi - st.vLo, raw = span / Math.max(2, Math.floor((W - 2 * PAD) / 50)), mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map(s => s * mag).find(s => s >= raw), dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+  sg.strokeStyle = '#363636'; sg.beginPath(); sg.moveTo(PAD, H - 20); sg.lineTo(W - PAD, H - 20); sg.stroke();
+  sg.fillStyle = '#8c8c8c';
+  for (let v = Math.ceil(st.vLo / step) * step; v <= st.vHi + 1e-9; v += step) { const x = X(v);
+    sg.strokeStyle = '#8c8c8c'; sg.beginPath(); sg.moveTo(x, H - 20); sg.lineTo(x, H - 15); sg.stroke();
+    const t = fmt(v, dec), w = sg.measureText(t).width; sg.fillText(t, clamp(x - w / 2, 12, W - w), H - 1); }
+  sg.fillStyle = '#fff'; sg.fillText('k', 0, H - 1);
+  sg.textBaseline = 'top';
+  const kx = X(st.kf), joined = st.anim ? joinedEnd() : null;
+  const handle = (k, lab) => { const x = X(k); if (x < PAD - 1 || x > W - PAD + 1) return;
+    sg.strokeStyle = '#fff'; sg.lineWidth = 1.5; sg.beginPath(); sg.moveTo(x, top - 6); sg.lineTo(x, bot); sg.stroke();
+    sg.fillStyle = '#fff'; const tw = sg.measureText(lab).width;
+    sg.fillText(lab, clamp(lab[0] === '[' ? x - 4 : x + 4 - tw, 2, W - tw - 2), 4); };
+  if (st.anim) { handle(lo, joined === 'lo' ? '[I' : '['); handle(hi, joined === 'hi' ? 'I]' : ']'); }
+  /* Startbild: ein I oben in der Zeile der Klammern [ ], darunter gestrichelt; nah an einer Klammer steckt es in deren Zeichen */
+  if (kx >= PAD - 1 && kx <= W - PAD + 1) { sg.fillStyle = '#fff'; const iw = sg.measureText('I').width; if (!joined) sg.fillText('I', clamp(kx - iw / 2, 2, W - iw - 2), 4);
+    sg.strokeStyle = '#fff'; sg.lineWidth = 1; sg.setLineDash([3, 3]); sg.beginPath(); sg.moveTo(kx, top - 6); sg.lineTo(kx, bot); sg.stroke(); sg.setLineDash([]); }
+  /* Abspielposition (beim Abspielen und wenn pausiert / mit den Pfeiltasten abseits vom Startbild), dazu die Hover-Vorschau */
+  const line = (k, a) => { const x = X(k); sg.strokeStyle = `rgba(255,255,255,${a})`; sg.lineWidth = 1; sg.beginPath(); sg.moveTo(x, top); sg.lineTo(x, bot); sg.stroke(); };
+  if (playing || (st.anim && pausedAt)) line(shownK, 0.85);   /* Abspielkopf */
+  if (!playing && pinK != null) line(pinK, 0.85);
+  if (ret) line(dispK, 0.85);   /* Linie fährt mit zurück zum I */
+  if (!playing && hoverK != null) line(hoverK, 0.4);
+  if (drag && drag.type === 'reg') { const a = X(drag.a), b = X(drag.b); sg.strokeStyle = '#fff'; sg.strokeRect(Math.min(a, b), top, Math.abs(b - a), bot - top); }
+}
+const px = e => e.clientX - strip.getBoundingClientRect().left;
+/* I und Klammer: näher als SNAP Pixel = sie gehören zusammen (gemeinsames Zeichen, beim Ziehen rasten sie ein) */
+const SNAP = 16;
+function joinedEnd() { const [lo, hi] = lohi(), kx = X(st.kf);
+  if (Math.abs(kx - X(lo)) < SNAP) return 'lo'; if (Math.abs(kx - X(hi)) < SNAP) return 'hi'; return null; }
+/* Im Spektrum: Griffe [ ] ziehen = Start/Ende, I ziehen = Startbild, sonst ziehen = Ansicht verschieben,
+   kurzer Klick = Startbild setzen; im Modus "bereich betonen" ziehen = Bereich markieren */
+/* Doppelklick auf eine slow range im Spektrum löscht sie. Der erste Klick hat dabei schon das Startbild gesetzt:
+   das wird zurückgenommen (lastClick merkt sich den Zustand davor). */
+let lastClick = null, lastDown = {t: 0, x: -99};
+const regAt = k => st.regs.findIndex(r => k >= Math.min(r.a, r.b) && k <= Math.max(r.a, r.b));
+strip.addEventListener('pointerdown', e => {
+  const x0 = px(e), now = performance.now(), dbl = now - lastDown.t < 400 && Math.abs(x0 - lastDown.x) < 6;   /* pointerdown kennt keine Klickzahl */
+  lastDown = {t: now, x: x0}; const ri = dbl ? regAt(K(x0)) : -1;
+  if (ri >= 0) { st.regs.splice(ri, 1);
+    if (lastClick && performance.now() - lastClick.t < 600) { st.a0 = lastClick.a0; st.a1 = lastClick.a1; setKf(lastClick.kf); }
+    lastClick = null; drag = null; renderRegs(); changed(); drawStrip(); e.preventDefault(); return; }
+  /* Doppelklick: Startbild (I) hierher verschieben. Einfacher Klick hält nur die Vorschau fest (pinK). */
+  if (dbl && mode !== 'emp' && !e.shiftKey) { pinK = null; hoverK = null; drag = null; setKf(+clamp(K(x0), KMIN, kMax()).toFixed(2)); drawStrip(); e.preventDefault(); return; }
+  try { strip.setPointerCapture(e.pointerId); } catch (_) {} const x = px(e), k = K(x), [lo, hi] = lohi(), near = v => Math.abs(X(v) - x) < 9;
+  const j = st.anim ? joinedEnd() : null;
+  /* Shift-Klick: Ende der range setzen. Rechts vom I = oberes Ende, links = unteres; ohne range entsteht sie dabei */
+  if (e.shiftKey && mode !== 'emp') { const kk = +clamp(k, KMIN, kMax()).toFixed(2);
+    if (Math.abs(X(kk) - X(st.kf)) >= 3) { if (!st.anim) { st.a0 = st.a1 = st.kf; st.anim = true; pausedAt = 0; }
+      const up = st.a1 >= st.a0; if (kk > st.kf) st[up ? 'a1' : 'a0'] = kk; else st[up ? 'a0' : 'a1'] = kk;
+      if (playing) setPlaying(false); pausedAt = 0; shownK = st.kf; syncInputs(); changed(); animUI(); drawStrip(); }
+    drag = null; e.preventDefault(); return; }
+  if (e.altKey && st.anim) { drag = {type: 'reg', a: k, b: k}; e.preventDefault(); return; }   /* Alt/Option-Ziehen: slow range */
+  if (!st.anim && mode !== 'emp') { drag = {type: 'pin'}; hoverK = null; pinK = clamp(k, KMIN, kMax()); drawStrip(); }   /* ohne range: klicken/ziehen = Vorschau festhalten / durchscrubben */
+  else if (near(lo)) { const t = lo === st.a0 ? 'a0' : 'a1'; drag = {type: t, x0: x, k0: st[t], withK: j === 'lo'}; }
+  else if (near(hi)) { const t = hi === st.a1 ? 'a1' : 'a0'; drag = {type: t, x0: x, k0: st[t], withK: j === 'hi'}; }
+  else if (mode === 'emp') drag = {type: 'reg', a: k, b: k};
+  else { drag = {type: 'pan', x0: x, lo0: st.vLo, hi0: st.vHi, moved: false}; }
+  if (drag.type === 'kf') hoverK = null;                      /* Vorschau folgt dem gezogenen I */
+  if (drag.type === 'a0' || drag.type === 'a1') hoverK = st[drag.type];   /* Klammer ziehen: Vorschau zeigt dieses Ende */
+  if (!playing) paint();
+  e.preventDefault();
+});
+strip.addEventListener('pointermove', e => {
+  const x = px(e), k = K(x);
+  if (!drag) { if (!playing) { hoverK = k; paint(); drawStrip(); } return; }
+  let kk = k;   /* Shift: 10-mal feiner, relativ zur Stelle, an der Shift gedrückt wurde */
+  if (drag.k0 != null) { if (!!e.shiftKey !== !!drag.fine) { drag.fine = e.shiftKey; drag.x0 = x; drag.k0 = drag.type === 'kf' ? st.kf : st[drag.type]; }
+    if (drag.fine) kk = clamp(drag.k0 + (x - drag.x0) / (sc.clientWidth - 2 * PAD) * (st.vHi - st.vLo) * 0.1, KMIN, kMax()); }
+  if (drag.type === 'pin') { pinK = clamp(k, KMIN, kMax()); paint(); drawStrip(); return; }
+  if (drag.type === 'kf') { const [lo, hi] = lohi();               /* I nah an eine Klammer gezogen: rastet auf ihr ein */
+    if (!st.anim) {} else if (Math.abs(X(kk) - X(lo)) < SNAP) kk = lo; else if (Math.abs(X(kk) - X(hi)) < SNAP) kk = hi; setKf(kk, true); }
+  else if (drag.type === 'reg') { drag.b = k; drawStrip(); }
+  else if (drag.type === 'pan') { const dx = x - drag.x0; if (Math.abs(dx) > 4) { drag.moved = true; strip.classList.add('grab'); }
+    if (drag.moved) { const span = drag.hi0 - drag.lo0; let lo = drag.lo0 - dx / (sc.clientWidth - 2 * PAD) * span; lo = clamp(lo, VMIN, kMax() - span); setView(lo, lo + span, true); } }
+  else { if (drag.withK) st.kf = kk;                                  /* gemeinsames Zeichen: Startbild wandert mit */
+    else if (Math.abs(X(kk) - X(st.kf)) < SNAP) kk = st.kf;              /* Klammer nah ans I gezogen: rastet ein */
+    st[drag.type] = kk; if (!playing) hoverK = kk; syncInputs(); changed(); }
+});
+const endDrag = () => {
+  if (drag && drag.type === 'reg' && Math.abs(drag.b - drag.a) > (st.vHi - st.vLo) / 400) {
+    st.regs.push({a: +Math.min(drag.a, drag.b).toFixed(3), b: +Math.max(drag.a, drag.b).toFixed(3), w: 15}); renderRegs(); changed(); if (mode === 'emp') setMode('sel'); }   /* einmalig: danach wieder erkunden */
+  if (drag && drag.type === 'pan' && !drag.moved) { if (playing) setPlaying(false); pinK = clamp(K(drag.x0), KMIN, kMax()); hoverK = null; }   /* Klick: Vorschau festhalten */
+  const wasHandle = drag && (drag.type === 'a0' || drag.type === 'a1');
+  if (drag && drag.type === 'kf') setKf(st.kf);                       /* beim Loslassen auf 0,01 runden */
+  if (wasHandle) { st[drag.type] = +st[drag.type].toFixed(2); if (drag.withK) { st.kf = st[drag.type]; shownK = st.kf; } syncInputs(); changed(); }
+  if (wasHandle) hoverK = null;
+  drag = null; strip.classList.remove('grab'); paint(); drawStrip();
+  if (wasHandle) followAnim();
+};
+/* Mausrad / Trackpad: hoch-runter zoomt um die Mausposition, seitlich verschiebt.
+   Bewusst langsam und "schwer": jeder Schritt verschiebt nur ein Ziel, die Ansicht gleitet mit Trägheit dorthin. */
+let tv = null, tvRaf = 0;
+const viewTarget = () => tv || {lo: st.vLo, hi: st.vHi};
+function glideView(lo, hi) {
+  if (hi - lo < 0.05) { const m = (lo + hi) / 2; lo = m - 0.025; hi = m + 0.025; }
+  if (hi - lo > kMax() - VMIN) { lo = VMIN; hi = kMax(); }
+  if (lo < VMIN) { hi += VMIN - lo; lo = VMIN; } if (hi > kMax()) { lo -= hi - kMax(); hi = kMax(); }
+  tv = {lo, hi}; st.follow = false;
+  if (tvRaf) return;
+  let last = 0;
+  const step = t => { const dt = last ? Math.min(64, t - last) : 16; last = t; const a = 1 - Math.exp(-dt / 140);
+    st.vLo += (tv.lo - st.vLo) * a; st.vHi += (tv.hi - st.vHi) * a; drawStrip();
+    if (Math.abs(tv.lo - st.vLo) + Math.abs(tv.hi - st.vHi) > (tv.hi - tv.lo) * 1e-3) tvRaf = requestAnimationFrame(step);
+    else { tvRaf = 0; const f = tv; tv = null; setView(f.lo, f.hi, true); } };
+  tvRaf = requestAnimationFrame(step);
+}
+strip.addEventListener('wheel', e => {
+  e.preventDefault(); const b = viewTarget(), span = b.hi - b.lo;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { const lo = b.lo + e.deltaX / (sc.clientWidth - 2 * PAD) * span * 0.5; glideView(lo, lo + span); return; }
+  const k = K(px(e)), f = Math.exp(e.deltaY * (e.ctrlKey ? 0.005 : 0.0007));
+  zoomAround(k, f);
+}, {passive: false});
+function zoomAround(k, f) { const b = viewTarget(); glideView(k - (k - b.lo) * f, k + (b.hi - k) * f); }
+strip.addEventListener('pointerup', endDrag); strip.addEventListener('pointercancel', endDrag);
+strip.addEventListener('pointerleave', () => { if (!drag) { hoverK = null; paint(); drawStrip(); } });
+strip.addEventListener('keydown', e => {
+  const d = (e.shiftKey ? 0.1 : 0.01) * (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0);
+  if (d) { setKf(st.kf + d); e.preventDefault(); }
+});
+/* slow range anlegen: kein dauerhafter Modus, sondern eine einmalige Aktion. "+ slow range" scharf schalten,
+   einmal im Spektrum ziehen, danach ist man automatisch wieder beim normalen Erkunden. Alt/Option-Ziehen geht direkt. */
+function setMode(m) { mode = m; $('addSlow').setAttribute('aria-pressed', m === 'emp'); $('addSlow').textContent = m === 'emp' ? 'drag on spectrum…' : '+ slow range'; strip.classList.toggle('arm', m === 'emp'); }
+$('addSlow').addEventListener('click', () => setMode(mode === 'emp' ? 'sel' : 'emp'));
+
+function renderRegs() {
+  $('regs').innerHTML = st.regs.map((r, i) => `<div class="reg"><code>${fmt(r.a, 3)} – ${fmt(r.b, 3)}</code><input type="range" min="1" max="60" step="1" value="${r.w}" data-i="${i}" aria-label="Slow-down of slow range ${i + 1}"><span>×${r.w + 1}</span><button type="button" data-del="${i}">remove</button></div>`).join('')
+    || '<p class="hint">No slow ranges yet. Press “+ slow range” under the spectrum and drag across it (or Alt/Option-drag). Double-click a range there to remove it.</p>';
+  $('regClr').hidden = st.regs.length < 2;
+}
+$('regClr').addEventListener('click', () => { st.regs = []; renderRegs(); changed(); });
+$('regs').addEventListener('input', e => { const i = e.target.dataset.i; if (i == null) return; st.regs[i].w = +e.target.value; e.target.nextElementSibling.textContent = '×' + (st.regs[i].w + 1); changed(); });
+$('regs').addEventListener('click', e => { const i = e.target.dataset.del; if (i == null) return; st.regs.splice(+i, 1); renderRegs(); changed(); });
+
+/* thumbnails across the view */
+function renderThumbs() {
+  const cols = 9, html = [];
+  for (let j = 0; j < cols; j++) { const k = st.vLo + (st.vHi - st.vLo) * (j + 0.5) / cols; html.push(`<button type="button" data-k="${k.toFixed(2)}" aria-label="k ${fmt(k)}"><canvas width="96" height="96"></canvas><span>${fmt(k, 1)}</span></button>`); }
+  $('thumbs').innerHTML = html.join('');
+  $('thumbs').querySelectorAll('button').forEach(b => drawThumb(b.querySelector('canvas'), +b.dataset.k));
+  $('finds').querySelectorAll('button').forEach(b => drawThumb(b.querySelector('canvas'), +b.dataset.k));   /* Funde unten in Stil und Farben nachziehen */
+}
+$('thumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pinPreview(+b.dataset.k); });
+$('thumbs').addEventListener('dblclick', e => { const b = e.target.closest('button'); if (b) { pinK = null; setKf(+b.dataset.k); } });
+$('thumbs').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b && !playing) { hoverK = +b.dataset.k; paint(); drawStrip(); } });
+$('thumbs').addEventListener('pointerleave', () => { hoverK = null; paint(); drawStrip(); });
+
+/* inputs */
+/* Anzeige im Zahlenfeld: die Bremse als Faktor ("×26" = an der stärksten Stelle 26-mal langsamer), 0 = off */
+const showIn = (id, v) => id === 'au' ? (v > 0 ? '×' + (Math.round(v) + 1) : 'off') : v;
+const readIn = (id, t) => { if (id === 'au') { if (/off/i.test(t)) return 0; const f = parseFloat(t.replace(/[^\d.,]/g, '').replace(',', '.')); return f - 1; }
+  return parseFloat(t.replace(',', '.')); };
+const pairs = [['kf', Number], ['n', v => Math.round(v)], ['lw', Number], ['rw', Number], ['a0', v => +(+v).toFixed(2)], ['a1', v => +(+v).toFixed(2)], ['du', Number], ['au', Number]];
+function syncInputs() {
+  for (const id of ['kf', 'kfNum', 'a0Num', 'a1Num']) $(id).max = kMax();
+  for (const [id] of pairs) { const v = typeof st[id] === 'number' ? +st[id].toFixed(3) : st[id]; if ($(id)) $(id).value = v; $(id + 'Num').value = showIn(id, v); }
+  $('scaleK').setAttribute('aria-pressed', !!st.scaleK); $('glow').setAttribute('aria-pressed', !!st.glow);
+  $('scan').setAttribute('aria-pressed', st.scan !== false); document.body.classList.toggle('noscan', st.scan === false);
+  $('ring').setAttribute('aria-pressed', st.ring !== false); $('rwRow').hidden = st.ring === false; $('nums').setAttribute('aria-pressed', !!st.nums); $('capK').setAttribute('aria-pressed', !!st.capK); if ($('capPosRow') && typeof capUI === 'function') capUI(); $('capN').setAttribute('aria-pressed', !!st.capN);
+}
+let timer = 0;
+function changed(full) {
+  store(); path = null; $('saveGif').hidden = true; if (full) { oCache.clear(); } fillAll();
+  clearTimeout(speedT); speedT = setTimeout(speedInfo, 150);
+  paint(); drawStrip(); clearTimeout(timer); timer = setTimeout(() => { if (full) { refreshCurve(); renderThumbs(); } }, 120);
+}
+/* Punkte ändern: mit "scale k with points" werden alle k-Werte so umgerechnet, dass das Verhältnis zu n gleich bleibt:
+   k' = 1 + (k - 1) · n' / n. Damit bleiben Öffnungen und Parallelen (die an Brüchen von n hängen) erhalten. */
+function setN(nn) {
+  const old = st.n; if (!nn || nn === old) return;
+  if (st.scaleK) { const f = k => 1 + (k - 1) * nn / old;
+    st.kf = f(st.kf); st.a0 = f(st.a0); st.a1 = f(st.a1); st.vLo = f(st.vLo); st.vHi = f(st.vHi);
+    st.regs = st.regs.map(r => ({...r, a: f(r.a), b: f(r.b)})); }
+  st.n = nn; const m = kMax();
+  st.kf = clamp(st.kf, KMIN, m); st.a0 = clamp(st.a0, KMIN, m); st.a1 = clamp(st.a1, KMIN, m);
+  st.vHi = clamp(st.vHi, KMIN + 0.05, m); st.vLo = clamp(st.vLo, VMIN, st.vHi - 0.05);
+  syncInputs(); renderRegs(); renderPresets(); if (!playing) shownK = st.kf; changed(true); followAnim();
+}
+$('glow').addEventListener('click', () => { st.glow = !st.glow; $('glow').setAttribute('aria-pressed', st.glow); store(); });
+/* Scanlines: feine waagrechte Streifen über der Anzeige wie bei alten Röhrenbildschirmen; nur Anzeige, nicht im Export */
+$('scan').addEventListener('click', () => { st.scan = st.scan === false; $('scan').setAttribute('aria-pressed', st.scan); document.body.classList.toggle('noscan', !st.scan); store(); });
+/* Umrandung: der Kreis, auf dem die Punkte liegen; gilt auch für PNG, SVG und GIF */
+/* numbers: Punkte beschriften (0 bis n−1), auch im Export */
+$('nums').addEventListener('click', () => { st.nums = !st.nums; $('nums').setAttribute('aria-pressed', st.nums); changed(); });
+function capUI() { document.body.classList.toggle('capk', !!st.capK); $('capPosRow').hidden = !(st.capK || st.capN);
+  $('capPosRow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cp === (st.capPos || 'top'))); }
+for (const id of ['capK', 'capN']) $(id).addEventListener('click', () => { st[id] = !st[id]; $(id).setAttribute('aria-pressed', st[id]); capUI(); changed(); });
+$('capPosRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.capPos = b.dataset.cp; capUI(); changed(); });
+$('ring').addEventListener('click', () => { st.ring = st.ring === false; $('ring').setAttribute('aria-pressed', st.ring); $('rwRow').hidden = !st.ring; changed(); renderThumbs(); });
+$('scaleK').addEventListener('click', () => { st.scaleK = !st.scaleK; $('scaleK').setAttribute('aria-pressed', st.scaleK); store(); });
+function setKf(k, live) {
+  st.kf = live ? clamp(k, KMIN, kMax()) : +clamp(k, KMIN, kMax()).toFixed(3);
+  const [lo, hi] = lohi();                                  /* das Startbild liegt immer im Animationsbereich */
+  const grew = st.anim && (st.kf < lo || st.kf > hi);   /* im Keyframe-Modus gibt es keine range */
+  if (grew && st.kf < lo) { if (st.a0 <= st.a1) st.a0 = st.kf; else st.a1 = st.kf; }
+  if (grew && st.kf > hi) { if (st.a1 >= st.a0) st.a1 = st.kf; else st.a0 = st.kf; }
+  syncInputs(); pausedAt = 0; pinK = null; if (!playing) shownK = st.kf; changed();
+  if (grew && !drag) followAnim();
+}
+for (const [id, conv] of pairs) {
+  const set = (v, live) => { if (id === 'kf') return setKf(conv(v), live);            /* Startbild-Regler erweitert auch den Bereich */
+    if (id === 'n') return setN(conv(v));
+    st[id] = conv(v); if ($(id)) $(id).value = st[id]; $(id + 'Num').value = showIn(id, st[id]); changed(id === 'n' || id === 'lw' || id === 'rw');
+    if (id === 'a0' || id === 'a1') followAnim(); };
+  if ($(id)) $(id).addEventListener('input', () => set($(id).value, true));
+  if (id === 'kf') $(id).addEventListener('change', () => setKf(st.kf));
+  /* Textfeld statt type=number: so steht immer ein Punkt da, egal welche Sprache der Browser hat. Komma wird auch angenommen. */
+  const numEl = $(id + 'Num'), lim = () => [+numEl.getAttribute('min'), ['kf', 'a0', 'a1'].includes(id) ? kMax() : +numEl.getAttribute('max')];
+  numEl.addEventListener('change', () => { const v = readIn(id, numEl.value), [lo, hi] = lim(); set(clamp(isFinite(v) ? v : st[id], lo, hi)); });
+  numEl.addEventListener('keydown', e => { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault();
+    const step = +numEl.getAttribute('step') * (e.shiftKey ? 10 : 1), [lo, hi] = lim();
+    set(clamp(+(st[id] + (e.key === 'ArrowUp' ? step : -step)).toFixed(3), lo, hi)); });
+  numEl.addEventListener('keydown', e => { if (e.key === 'Enter') numEl.blur(); });
+}
+/* k und n: ganz normale Schieberegler, der Griff folgt einfach der Maus. Feinwerte: ins Zahlenfeld tippen oder Pfeiltasten. */
+/* Ansicht des Spektrums: manuell (Zoomen, Verschieben, "ganz") oder sie folgt der Animation ("auf animation") */
+let viewTimer = 0;
+function setView(lo, hi, manual) {
+  lo = clamp(lo, VMIN, kMax() - 0.05); hi = clamp(hi, lo + 0.05, kMax()); st.vLo = +lo.toFixed(3); st.vHi = +hi.toFixed(3);
+  if (manual) st.follow = false;
+  store(); drawStrip(); clearTimeout(viewTimer); viewTimer = setTimeout(() => { refreshCurve(); renderThumbs(); }, 120);
+}
+function followAnim() { if (!st.follow) return; const [lo, hi] = lohi(), m = (hi - lo) * 0.1 + 0.05;   /* 10 % Rand auf jeder Seite */ setView(lo - m, hi + m, false); }
+$('zoomAll').addEventListener('click', () => setView(VMIN, kMax(), true));
+/* range: Ansicht auf den Animationsbereich ±10 % und ihm wieder folgen, bis man selbst zoomt */
+$('zoomRange').addEventListener('click', () => { st.follow = true; if (!st.anim) makeRange(); else followAnim(); });   /* im Keyframe-Modus: range anlegen */
+$('zoomIn').addEventListener('click', () => zoomAround(st.kf >= st.vLo && st.kf <= st.vHi ? st.kf : (st.vLo + st.vHi) / 2, 0.6));
+$('zoomOut').addEventListener('click', () => zoomAround(st.kf >= st.vLo && st.kf <= st.vHi ? st.kf : (st.vLo + st.vHi) / 2, 1 / 0.6));
+/* Schnellwahl-k: nur Werte, die bei diesem n erlaubt sind (wird bei jeder Änderung von n neu aufgebaut) */
+function renderPresets() { $('presets').innerHTML = [2, 3, 5, 34, 51, 67.6, 99, 101].filter(v => v <= kMax()).map(v => `<button type="button" data-k="${v}">${fmt(v, v % 1 ? 1 : 0)}</button>`).join(''); }
+renderPresets();
+$('presets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = +b.dataset.k; setKf(k);
+  if (!st.follow && (k < st.vLo || k > st.vHi)) setView(k - 3, k + 3, true); });
+
+function syncStyle() { document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === st.style));
+  $('nightCols').hidden = st.style !== 'night'; $('monoCols').hidden = st.style !== 'mono'; }
+$('styles').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.style = b.dataset.s; syncStyle(); changed(); renderThumbs(); });
+const cols = [['cEdge', 'edge'], ['cMid', 'mid'], ['cCenter', 'center'], ['cInk', 'ink'], ['cPaper', 'paper']];
+for (const [id, key] of cols) { $(id).value = st[key]; $(id).addEventListener('input', () => { st[key] = $(id).value; changed(); clearTimeout(timer); timer = setTimeout(renderThumbs, 150); }); }
+
+function frame(now) { if (!playing) return; shownK = kAt((now - t0) / 1000 / st.du); paint(); drawStrip(); showTime(); requestAnimationFrame(frame); }
+/* Zeit im Player: aktuelle Sekunde der Animation / Gesamtdauer (wie bei einem Videoplayer) */
+const clock = t => st.du >= 60 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}` : `${t.toFixed(1)} s`;
+function showTime() { const el = $('tTime'); if (!el) return;
+  const t = playing ? (((performance.now() - t0) / 1000) % st.du + st.du) % st.du : pausedAt * st.du;
+  el.innerHTML = `<b>${clock(t)}</b> / ${clock(st.du)}`; }
+/* Zahl direkt im Text ändern: anklicken, tippen, Enter übernimmt, Esc bricht ab */
+function fitIn(el) { if (!CSS.supports('field-sizing', 'content')) el.style.width = Math.max(1, el.value.length) + 'ch'; }
+function inlineEdit(el, cur, commit) { let cancel = false;
+  el.addEventListener('focus', () => { el.value = cur(); fitIn(el); el.select(); });
+  el.addEventListener('input', () => fitIn(el));
+  el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') el.blur(); if (e.key === 'Escape') { cancel = true; el.blur(); } });
+  el.addEventListener('blur', () => { const v = parseFloat(el.value.replace(',', '.')); if (!cancel && isFinite(v)) commit(v); cancel = false; el.value = cur(); fitIn(el); });
+}
+/* großes k oben links: anklicken und eine Zahl tippen, Enter übernimmt, Esc bricht ab */
+/* Breite = Ziffern, damit die Unterstreichung nur unter der Zahl liegt (falls field-sizing fehlt) */
+function fitHud() { const hk = $('hudK'); if (!CSS.supports('field-sizing', 'content')) hk.style.width = Math.max(1, hk.value.length) + 'ch'; }
+{ const hk = $('hudK'); let cancel = false;
+  hk.addEventListener('input', fitHud);
+  hk.addEventListener('focus', () => { if (playing) setPlaying(false); hk.value = fmt(st.kf); hk.select(); });
+  hk.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') hk.blur(); if (e.key === 'Escape') { cancel = true; hk.blur(); } });
+  hk.addEventListener('blur', () => { const v = parseFloat(hk.value.replace(',', '.')); if (!cancel && isFinite(v)) setKf(v); cancel = false; hk.value = fmt(st.kf); fitHud(); });
+}
+function setPlaying(p) { if (p && !st.anim) makeRange(); if (p) pinK = null; playing = p; $('play').textContent = p ? 'pause' : 'play';
+  if ($('sPlay')) { const b = $('sPlay'); b.textContent = p ? '\u275A\u275A' : '\u25B6\uFE0E'; b.setAttribute('aria-pressed', p); b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.title = p ? 'Pause' : 'Play'; }
+  { const t = $('tPlay'); t.textContent = p ? '\u275A\u275A' : '\u25B6\uFE0E'; t.setAttribute('aria-label', p ? 'Pause' : 'Play'); t.title = p ? 'Pause' : 'Play'; }
+  /* Pause: das Bild bleibt stehen, Play macht dort weiter. Zurück zum Start: start k ändern oder anklicken. */
+  if (p) { t0 = performance.now() - pausedAt * st.du * 1000; requestAnimationFrame(frame); }
+  else { pausedAt = (((performance.now() - t0) / 1000 / st.du) % 1 + 1) % 1; paint(); drawStrip(); } showTime(); }
+$('play').addEventListener('click', () => setPlaying(!playing));
+/* Stop: anhalten und zurück zum Startbild (start k), wie bei einem Player */
+$('tPlay').addEventListener('click', () => $('play').click());
+$('tStop').addEventListener('click', () => stopToStart());
+$('tNoAnim').addEventListener('click', dropRange);
+/* Vollbild: Knopf "full", Taste F oder Doppelklick aufs Bild; Esc beendet. Leertaste = Play/Pause (auch im Vollbild). */
+/* Das Bild füllt das ganze Fenster (geht immer, auch eingebettet); wo der Browser es erlaubt, zusätzlich echtes Vollbild. */
+function setFull(on) { const f = $('fig'); f.classList.toggle('max', on); document.body.classList.toggle('maxed', on);
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  try { if (on && !fsEl) { const r = (f.requestFullscreen || f.webkitRequestFullscreen)?.call(f); if (r && r.catch) r.catch(() => {}); }
+        else if (!on && fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (_) {} }
+function toggleFull() { setFull(!$('fig').classList.contains('max')); }
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('fig').classList.contains('max')) setFull(false); });
+$('fExit').addEventListener('click', () => setFull(false));
+$('cv').addEventListener('dblclick', toggleFull);
+/* k im Bild (k in picture) anklicken: zurück zum Startbild, wie "start k" oben links */
+/* Zahl darunter anklicken: k eintippen wie oben links (Enter übernimmt, Esc bricht ab) */
+function overCapK(e) { if (!st.capK) return null; const cv = $('cv'), r = cv.getBoundingClientRect(), f = cv.width / r.width;
+  const x = (e.clientX - r.left) * f, y = (e.clientY - r.top) * f, c = caps(st, dispK, cv.width).find(c => c.label === 'k'); if (!c) return null;
+  const w = c.fsV * 0.62 * c.value.length; if (x < c.x - c.fsL || x > c.x + w) return null;
+  if (y >= c.yL - c.fsL * 1.4 && y < c.yV - c.fsV * 0.8) return 'label';
+  if (y >= c.yV - c.fsV * 0.8 && y <= c.yV + c.fsV * 0.25) return 'value'; return null; }
+$('cv').addEventListener('pointermove', e => { const o = overCapK(e); $('cv').style.cursor = o === 'label' ? 'pointer' : o === 'value' ? 'text' : ''; });
+$('cv').addEventListener('click', e => { const o = overCapK(e); if (o === 'label') stopToStart(); else if (o === 'value') openCapEdit(); });
+function openCapEdit() { const cv = $('cv'), ed = $('capEdit'), fig = $('fig'), r = cv.getBoundingClientRect(), fr = fig.getBoundingClientRect(), f = r.width / cv.width;
+  const c = caps(st, st.kf, cv.width).find(c => c.label === 'k'); if (!c) return; if (playing) setPlaying(false);
+  const fs = c.fsV * f; Object.assign(ed.style, {left: (r.left - fr.left + c.x * f) + 'px', top: (r.top - fr.top + (c.yV - c.fsV * 0.82) * f) + 'px',
+    fontSize: fs + 'px', height: (fs * 1.0) + 'px', width: (fs * 0.62 * 7) + 'px', color: capCol(st, 0), background: bgOf(st, rainbowHue())});
+  ed.value = fmt(st.kf); ed.hidden = false; ed.focus(); ed.select(); }
+{ const ed = $('capEdit'); let cancel = false;
+  ed.addEventListener('focus', () => { ed.value = fmt(st.kf); ed.select(); });
+  ed.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') ed.blur(); if (e.key === 'Escape') { cancel = true; ed.blur(); } });
+  ed.addEventListener('blur', () => { const v = parseFloat(ed.value.replace(',', '.')); if (!cancel && isFinite(v)) setKf(v); cancel = false; ed.hidden = true; }); }
+document.addEventListener('keydown', e => { const t = e.target, typing = t.matches && t.matches('input, textarea, select, [contenteditable]');
+  if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
+  else if (e.key === 'Escape' && $('fig').classList.contains('max')) setFull(false);
+  else if (e.key === 'Escape' && mode === 'emp') setMode('sel');
+  else if (e.key === 'Escape' && pinK != null) { pinK = null; paint(); drawStrip(); }
+  else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && t !== strip) { e.preventDefault(); stepFrame((e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 5 : e.repeat ? 2 : 1)); }   /* gedrückt halten: etwas schneller; Shift: 5 Bilder */
+  else if (e.key === ' ' && (t === document.body || t === $('fig') || $('fig').classList.contains('max'))) { e.preventDefault(); $('play').click(); } });
+/* Klick auf "start k" über dem Bild: zurück zum Startbild, ohne etwas zu verändern */
+$('hudLabel').addEventListener('click', () => stopToStart());
+$('kfLab').addEventListener('click', e => { e.preventDefault(); stopToStart(); });   /* auch die Beschriftung im pattern-Kasten */
+
+/* saved: aktuelle Einstellungen (Muster, Animation, Stil) als Schnappschuss merken und mit einem Klick wieder laden */
+let saved = []; try { saved = JSON.parse(localStorage.getItem('einmaleins-saved') || '[]'); } catch (e) {}
+const storeSaved = () => { try { localStorage.setItem('einmaleins-saved', JSON.stringify(saved)); } catch (e) {} };
+function renderSaved() {
+  const box = $('saved');
+  box.innerHTML = saved.map((v, i) => `<div class="sv" role="button" tabindex="0" data-i="${i}" title="Load: k ${fmt(v.kf)} · n ${v.n} · ${STYLE_NAME[v.style] || v.style}"><canvas></canvas><span>k ${fmt(v.kf, 2)} · n ${v.n}</span><button type="button" class="del" data-del="${i}" aria-label="Remove saved ${i + 1}">x</button></div>`).join('')
+    || '<p class="hint">Nothing saved yet.</p>';
+  box.querySelectorAll('.sv').forEach(el => { const v = saved[+el.dataset.i], c = el.querySelector('canvas'), S = 260; c.width = c.height = S;
+    draw(c.getContext('2d'), S, v.kf, {...DEF, ...v, thin: true, nums: false}); });
+}
+function loadSaved(v) {
+  if (playing) setPlaying(false); pausedAt = 0; pinK = null;
+  st = {...JSON.parse(JSON.stringify(DEF)), ...JSON.parse(JSON.stringify(v))}; if (v.anim === undefined) st.anim = true; shownK = dispK = st.kf; hoverK = null;   /* direkt springen, nicht hingleiten */
+  syncInputs(); syncStyle(); for (const [id, key] of cols) $(id).value = st[key];
+  renderRegs(); renderChans(); renderPresets(); $('brakeBy').value = st.brakeBy; selSync.forEach(f => f()); auDim();
+  $('duAuto').setAttribute('aria-pressed', !!st.autoDu); changed(true); setView(st.vLo, st.vHi, !st.follow); animUI(); showTime();
+}
+$('saveNow').addEventListener('click', () => { saved.unshift(JSON.parse(JSON.stringify(st))); if (saved.length > 48) saved.length = 48; storeSaved(); renderSaved(); });
+$('saved').addEventListener('click', e => { const d = e.target.closest('[data-del]');
+  if (d) { e.stopPropagation(); saved.splice(+d.dataset.del, 1); storeSaved(); renderSaved(); return; }
+  const el = e.target.closest('.sv'); if (el) loadSaved(saved[+el.dataset.i]); });
+$('saved').addEventListener('keydown', e => { const el = e.target.closest('.sv'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); loadSaved(saved[+el.dataset.i]); } });
+
+/* Keyframe-Modus (st.anim = false): nur ein Bild, keine range. Das Spektrum ist dann reine k-Karte zum Erkunden.
+   Play, Pfeil-Schritte im Player oder "make gif" legen automatisch eine range um start k an (Animationsmodus);
+   "remove range" führt zurück. */
+function makeRange() { const w = Math.max(0.05, 0.6 * st.n / 200);
+  st.a0 = +clamp(st.kf - w, KMIN, kMax()).toFixed(2); st.a1 = +clamp(st.kf + w, KMIN, kMax()).toFixed(2); st.anim = true; pausedAt = 0;
+  syncInputs(); changed(); animUI(); followAnim(); }
+function dropRange() { if (playing) setPlaying(false); pausedAt = 0; shownK = st.kf; st.anim = false; changed(); animUI(); showTime(); }
+function animUI() { const a = !!st.anim; document.body.classList.toggle('kfm', !a);
+  $('tNoAnim').hidden = !a; $('tTime').hidden = !a; $('addSlow').hidden = !a; if (!a && mode === 'emp') setMode('sel');
+  $('zoomRange').title = a ? 'Show the animation range with 10 % margin on each side; the view then follows the range' : 'Make an animation range around start k and show it';
+  $('tPlay').title = a ? 'Play' : 'Play: makes an animation range around start k'; }
+/* Pfeiltasten: Bild für Bild durch die Animation (20 Bilder pro Sekunde wie im GIF), mit Shift 10 Bilder; hält dabei an */
+function stepFrame(d) { if (!st.anim) return setKf(st.kf + d * 0.01);   /* Keyframe-Modus: k in kleinen Schritten */
+  if (playing) setPlaying(false); pinK = null;
+  const total = Math.max(2, Math.round(st.du * 20)), fr = ((Math.round(pausedAt * total) + d) % total + total) % total;
+  pausedAt = fr / total; shownK = dispK = kAt(pausedAt); hoverK = null; paint(); drawStrip(); showTime(); }
+function stopToStart() { const from = playing ? shownK : pinK ?? (pausedAt ? shownK : dispK);
+  if (playing) setPlaying(false); pausedAt = 0; pinK = null;
+  if (Math.abs(from - st.kf) > 1e-4) { ret = {from, t0: performance.now(), dur: Math.min(900, 350 + Math.abs(X(from) - X(st.kf)) * 1.5)}; dispK = from; } shownK = st.kf; paint(); drawStrip(); showTime(); }
+
+/* export */
+function svgText(k) {
+  const S = 1000, c = S / 2, r = radiusOf(S, st), n = st.n, lw = st.lw;
+  const capSvg = h => caps(st, k, S).map(c => { const a = c.align === 'right' ? 'end' : 'start', f = `font-family='${CAPFONT}'`;
+    return `<text x="${c.x}" y="${c.yL.toFixed(1)}" fill="${capCol(st, h)}" fill-opacity="0.8" ${f} font-size="${c.fsL.toFixed(1)}" text-anchor="${a}">${c.label}</text><text x="${c.x}" y="${c.yV.toFixed(1)}" fill="${capCol(st, h)}" ${f} font-weight="700" font-size="${c.fsV.toFixed(1)}" letter-spacing="${(-0.03 * c.fsV).toFixed(2)}" text-anchor="${a}">${c.value}</text>`; }).join('');
+  const nums = h => { if (!showNums(st)) return ''; const m = numMarks(S, n, r);
+    return m.marks.map(q => { const col = numCol(st, h, q.i, n); return `<circle cx="${q.dx.toFixed(2)}" cy="${q.dy.toFixed(2)}" r="${m.dot}" fill="${col}"/><text x="${q.x.toFixed(2)}" y="${q.y.toFixed(2)}" fill="${col}" fill-opacity="0.85" font-family="ui-monospace, Menlo, monospace" font-size="${m.fs}" text-anchor="middle" dominant-baseline="central">${q.i}</text>`; }).join(''); };
+  const p = x => { const a = 2 * Math.PI * x / n - Math.PI / 2; return `${(c + r * Math.cos(a)).toFixed(3)} ${(c + r * Math.sin(a)).toFixed(3)}`; };
+  let d = ''; for (let i = 0; i < n; i++) d += `M${p(i)}L${p((i * k) % n)}`;
+  if (st.style === 'rainbow') {   /* Momentaufnahme der Farben: eine Linie je Farbgruppe */
+    const h = rainbowHue(), B = Math.min(RB_BUCKETS, n); let paths = '';
+    for (let j = 0; j < B; j++) { let dj = ''; for (let i = Math.round(j * n / B); i < Math.round((j + 1) * n / B); i++) dj += `M${p(i)}L${p((i * k) % n)}`;
+      paths += `<path d="${dj}" fill="none" stroke="${rbColor(h, (j + 0.5) * n / B, n)}" stroke-width="${lw}" stroke-linecap="round"/>`; }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}"><rect width="${S}" height="${S}" fill="${bgOf(st, h)}"/>${st.ring !== false ? `<circle cx="${c}" cy="${c}" r="${r.toFixed(3)}" fill="none" stroke="hsl(${h},100%,60%)" stroke-width="${st.rw ?? 1}"/>` : ''}${paths}${nums(h)}${capSvg(h)}</svg>`;
+  }
+  const night = st.style === 'night';
+  const defs = night ? `<defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="${c}" cy="${c}" r="${S / 2 * 0.96}"><stop offset="0" stop-color="${st.center}"/><stop offset="0.55" stop-color="${st.mid}"/><stop offset="1" stop-color="${st.edge}"/></radialGradient></defs>` : '';
+  const stroke = night ? 'url(#g)' : st.ink;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">${defs}<rect width="${S}" height="${S}" fill="${night ? '#000' : st.paper}"/>${st.ring !== false ? `<circle cx="${c}" cy="${c}" r="${r.toFixed(3)}" fill="none" stroke="${stroke}" stroke-width="${st.rw ?? 1}"/>` : ''}<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${lw}" stroke-linecap="round"/>${nums(0)}${capSvg(0)}</svg>`;
+}
+const msg = (t, err) => { $('msg').textContent = t; $('msg').classList.toggle('err', !!err); };
+const prog = f => { $('prog').style.width = Math.round(f * 100) + '%'; };
+const base = () => `einmaleins-${st.kf.toFixed(2)}-${STYLE_NAME[st.style]}`;
+let dlP = null;
+const downloads = () => dlP || (dlP = (window.claude && window.claude.use) ? window.claude.use('downloads') : Promise.resolve(null));
+async function offer(filename, data) {
+  const dl = await downloads();
+  if (!dl) { msg('Saving isn’t available in this view. Open the page on claude.ai in a browser.', true); return; }
+  try { await dl.save({filename, data}); msg(`${filename} saved.`); }
+  catch (e) { const c = e && e.code; msg(c === 'declined' ? 'Save cancelled.' : c === 'rate_limited' ? 'A save dialog is still open.' : c === 'host_unavailable' ? 'This app can’t save files. Open the page in a browser.' : 'Saving isn’t possible right now.', c !== 'declined'); }
+}
+$('savePng').addEventListener('click', () => { const S = +$('pngSize').value, c = document.createElement('canvas'); c.width = c.height = S; draw(c.getContext('2d'), S, st.kf); c.toBlob(b => offer(`${base()}-${S}px.png`, b), 'image/png'); });
+$('saveSvg').addEventListener('click', () => offer(`${base()}.svg`, svgText(st.kf)));
+$('copySvg').addEventListener('click', async () => { try { await navigator.clipboard.writeText(svgText(st.kf)); msg('SVG code copied.'); } catch (e) { msg('The browser blocked copying.', true); } });
+let gifBlob = null, busy = false;
+async function gifenc() { try { return await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm'); } catch (e) { return await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js'); } }
+$('makeGif').addEventListener('click', async () => {
+  if (busy) return; if (!st.anim) makeRange(); busy = true; $('saveGif').hidden = true; prog(0); msg('loading encoder…');
+  try {
+    const {GIFEncoder, quantize, applyPalette} = await gifenc(); buildPath();
+    const S = +$('gifSize').value, fps = 20, frames = Math.max(2, Math.round(st.du * fps));
+    const c = document.createElement('canvas'); c.width = c.height = S; const cg = c.getContext('2d', {willReadFrequently: true});
+    const sample = new Uint8ClampedArray(S * S * 4 * 6);
+    for (let j = 0; j < 6; j++) { draw(cg, S, kAt(j / 6)); sample.set(cg.getImageData(0, 0, S, S).data, j * S * S * 4); }
+    const rbw = st.style === 'rainbow', palette = rbw ? null : quantize(sample, st.style === 'night' ? 48 : 16), enc = GIFEncoder();
+    for (let i = 0; i < frames; i++) {
+      draw(cg, S, kAt(i / frames), rbw ? {...st, hue: 360 * i / frames} : st);
+      const px = cg.getImageData(0, 0, S, S).data, pal = rbw ? quantize(px, 64) : palette;
+      enc.writeFrame(applyPalette(px, pal), S, S, {palette: pal, delay: 1000 / fps, repeat: 0});
+      if (i % 4 === 0) { prog(i / frames); msg(`frame ${i + 1}/${frames}`); await new Promise(r => setTimeout(r, 0)); }
+    }
+    enc.finish(); gifBlob = new Blob([enc.bytes()], {type: 'image/gif'}); prog(1);
+    const mb = gifBlob.size / 1e6;
+    msg(`done: ${frames} frames, ${fmt(mb, 1)} MB. First frame = start k ${fmt(st.kf)}.`);
+    $('saveGif').textContent = `save gif · ${fmt(mb, 1)} MB`; $('saveGif').hidden = false;
+  } catch (e) { msg('Could not make the GIF: the encoder failed to load.', true); prog(0); }
+  busy = false;
+});
+$('saveGif').addEventListener('click', () => { if (gifBlob) offer(`${base()}-animated.gif`, gifBlob); });
+
+/* rainbow: die kleinen Vorschaubilder laufend (ca. 25-mal pro Sekunde) in der aktuellen Farbe neu zeichnen, damit die Farben gleiten statt springen */
+{ let lastRb = 0; const rbLoop = now => { requestAnimationFrame(rbLoop);
+    if (st.style !== 'rainbow' || document.hidden || now - lastRb < 40) return; lastRb = now;
+    document.querySelectorAll('#thumbs button, #finds button').forEach(b => { const c = b.querySelector('canvas'); if (c) drawThumb(c, +b.dataset.k); }); };
+  requestAnimationFrame(rbLoop); }
+const fit = new ResizeObserver(() => {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = cv.height = Math.round(cv.clientWidth * dpr);
+  sc.width = Math.round(sc.clientWidth * dpr); sc.height = Math.round(sc.clientHeight * dpr);
+  paint(); refreshCurve();
+});
+fit.observe(cv); fit.observe(sc);
+
+/* Alle Kästen lassen sich über ihre Überschrift ein- und ausklappen; der Zustand bleibt gespeichert */
+let shut = {}; try { shut = JSON.parse(localStorage.getItem('einmaleins-shut') || '{}'); } catch (e) {}
+document.querySelectorAll('.box > h2').forEach(h => {
+  const box = h.parentElement, key = h.textContent.trim();
+  h.tabIndex = 0; h.setAttribute('role', 'button');
+  const apply = () => { box.classList.toggle('shut', !!shut[key]); h.setAttribute('aria-expanded', !shut[key]); };
+  const toggle = () => { shut[key] = !shut[key]; apply(); try { localStorage.setItem('einmaleins-shut', JSON.stringify(shut)); } catch (e) {} };
+  h.addEventListener('click', toggle);
+  h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  apply();
+});
+
+/* brake on nothing: auto brake ist dann wirkungslos und wird ausgegraut */
+const auDim = () => $('auRow').classList.toggle('dim', st.brakeBy === 'none');
+$('brakeBy').addEventListener('change', () => { st.brakeBy = $('brakeBy').value; auDim(); changed(); });
+/* Auswahllisten als Knopfreihe ( ) a (•) b, wie bei style. Die select-Elemente bleiben versteckt als Datenquelle. */
+const selSync = [];
+for (const id of ['brakeBy', 'pngSize', 'gifSize']) {
+  const sel = $(id), box = document.createElement('div'); box.className = 'btns selbtns'; box.setAttribute('role', 'radiogroup');
+  box.setAttribute('aria-label', sel.closest('.row').querySelector('label').textContent);
+  for (const o of sel.options) { const b = document.createElement('button'); b.type = 'button'; b.className = 'rad'; b.textContent = o.textContent; b.dataset.v = o.value;
+    b.addEventListener('click', () => { sel.value = o.value; sel.dispatchEvent(new Event('change')); sync(); }); box.append(b); }
+  const sync = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === sel.value));
+  sel.hidden = true; sel.after(box); sync(); selSync.push(sync);
+  sel.closest('.row').querySelector('label').removeAttribute('for');
+}
+$('brakeBy').value = st.brakeBy; selSync.forEach(f => f()); auDim();
+syncInputs(); syncStyle(); renderRegs(); renderChans(); renderThumbs(); paint(); fillAll();
+$('duAuto').setAttribute('aria-pressed', !!st.autoDu);
+$('duAuto').addEventListener('click', () => { st.autoDu = !st.autoDu; $('duAuto').setAttribute('aria-pressed', st.autoDu); store(); speedInfo(); });
+const manualDu = () => { if (st.autoDu) { st.autoDu = false; $('duAuto').setAttribute('aria-pressed', false); } };   /* Dauer selbst gesetzt: auto aus */
+$('du').addEventListener('input', manualDu); $('duNum').addEventListener('change', manualDu);
+$('gifSize').addEventListener('change', speedInfo);
+/* speed: Tempo statt Dauer einstellen. Tempo (° pro Bild) = 18 · p90 / Dauer, also Dauer = 18 · p90 / Tempo.
+   Die Dauer ist mindestens 2 s; danach zeigt der Regler das Tempo, das tatsächlich herauskommt. */
+function setSpeed(deg) { if (!(deg > 0) || !lastP90) return; manualDu();
+  const d = clamp(Math.round(18 * lastP90 / deg * 2) / 2, 2, DUMAX); st.du = d; $('du').value = d; $('duNum').value = d; fill($('du')); changed(); }
+$('sp').addEventListener('input', () => setSpeed(+$('sp').value));
+$('spNum').addEventListener('change', () => setSpeed(parseFloat($('spNum').value.replace(',', '.'))));
+$('spNum').addEventListener('keydown', e => { if (e.key === 'Enter') $('spNum').blur();
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setSpeed(+$('sp').value + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 1 : 0.1)); } });   /* GIF-Größe neu schätzen */
+speedInfo();
+followAnim();
+renderSaved();
+}
+animUI();   /* Keyframe- oder Animationsmodus beim Laden anzeigen */
+</script>
+</body>
+</html>

@@ -41,7 +41,7 @@
           const trimmed = h ? h.replace(/^#/, '') : '/home';
           const seg = trimmed.split('/').filter(Boolean);
           const rCand = seg[0];
-          const r = (rCand==='home'||rCand==='reading'||rCand==='writings'||rCand==='about') ? rCand : 'home';
+          const r = (rCand==='home'||rCand==='reading'||rCand==='writings'||rCand==='projects'||rCand==='about') ? rCand : 'home';
           if (r==='writings' && seg[1]==='series' && seg.length>=4) {
             const si = parseInt(seg[2],10); const pi = parseInt(seg[3],10);
             const s = content.series[si]; const p = s && s.parts[pi];
@@ -347,6 +347,7 @@
                   <button className={`tab ${route==='home'?'active':''}`} onClick={()=> setRoute('home')}>home</button>
                   <button className={`tab ${route==='reading'?'active':''}`} onClick={()=> setRoute('reading')}>reading</button>
                   <button className={`tab ${route==='writings'?'active':''}`} onClick={()=> setRoute('writings')}>writings</button>
+                  <button className={`tab ${route==='projects'?'active':''}`} onClick={()=> setRoute('projects')}>projects</button>
                   <button className={`tab ${route==='about'?'active':''}`} onClick={()=> setRoute('about')}>about</button>
                 </div>
               </div>
@@ -355,6 +356,7 @@
             {route === 'home' && <Home />}
             {route === 'reading' && <Reading />}
             {route === 'writings' && (reader ? <ReaderView data={reader} content={content} onClose={()=>setReader(null)} onOpen={openReader} /> : <Writings onOpen={openReader} content={content} />)}
+            {route === 'projects' && <Projects />}
             {route === 'about' && <About />}
 
             <footer className="wrap" style={{ borderTop: '1px solid var(--footer-border)', color: 'var(--dim)', padding: '28px 0 96px', marginTop: 48, lineHeight: 1.5, fontSize: 12 }}>
@@ -739,6 +741,33 @@
               <p className="dim">{data.blurb}</p>
               <p>[draft placeholder] add content here.</p>
             </article>
+          </main>
+        );
+      }
+
+      function Projects(){
+        const projects = [
+          { title: 'einmaleins', href: '/einmaleins/', img: '/einmaleins/preview.png', year: '2026',
+            blurb: 'the times table on a circle: connect i to i·k mod n and watch patterns appear as k changes. explore, animate, export.' }
+        ];
+        return (
+          <main className="wrap main">
+            <h2>projects</h2>
+            <p className="dim" style={{marginTop: -4, marginBottom: 24}}>small things i build for fun.</p>
+            <div className="list">
+              {projects.map(p => (
+                <a key={p.title} className="card" href={p.href} style={{display:'flex',gap:16,alignItems:'center',textDecoration:'none',color:'inherit'}}>
+                  <img src={p.img} alt="" width="72" height="72" style={{borderRadius:8,flex:'none',background:'#000'}} />
+                  <div style={{minWidth:0}}>
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8}}>
+                      <span style={{fontWeight:600}}>{p.title}</span>
+                      <span className="dim" style={{fontSize:'.85em'}}>{p.year}</span>
+                    </div>
+                    <div className="dim" style={{marginTop:4}}>{p.blurb}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
           </main>
         );
       }
