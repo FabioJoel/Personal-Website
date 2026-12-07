@@ -207,7 +207,19 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
 .ledger{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:1180px){.ledger{grid-template-columns:1fr}}   /* on a tablet the basket sits under the ledger, not squeezed beside it */
 .sheet{border:2px solid var(--ink);padding:12px 16px 16px}
-.lhead,.lrow{display:grid;grid-template-columns:7ch 8ch 1fr 11ch;gap:12px;align-items:baseline}
+.lhead,.lrow{display:grid;grid-template-columns:7ch 8ch 1fr 11ch 2ch;gap:12px;align-items:baseline}
+/* how the basket is filled: plain quantities, or shares of one dollar of a chosen year (a standard of your own, like ancap) */
+.bkmode{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:0 0 12px;font:21px/1.2 var(--pix);letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.bkmode button{all:unset;cursor:pointer;border:2px solid var(--ink);padding:1px 8px 0;color:var(--ink)}
+.bkmode button[aria-pressed=true]{background:var(--ink);color:var(--inv);text-shadow:none}
+.bkmode button:hover{background:var(--faint)}.bkmode button[aria-pressed=true]:hover{background:var(--ink)}
+.bkmode input{font:inherit;letter-spacing:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:0;padding:1px 4px 0;width:4.6ch;text-align:center}
+.bkmode input:focus{outline:none;border-color:var(--hi);color:var(--hi)}
+.lrow .rm{all:unset;cursor:pointer;text-align:center;color:var(--dim)}
+.lrow .rm:hover,.lrow .rm:focus-visible{color:var(--hi)}
+.lrow.add{grid-template-columns:1fr;margin-top:4px}
+.lrow.add select{font:inherit;letter-spacing:inherit;text-transform:uppercase;color:var(--ink);background:transparent;border:2px dashed var(--ink);border-radius:0;padding:2px 8px 0;cursor:pointer;-webkit-appearance:none;appearance:none;justify-self:start}
+.lrow.add select:hover,.lrow.add select:focus{outline:none;border-style:solid;background:var(--faint)}
 .lhead{font:22px var(--pix);letter-spacing:.1em;color:var(--dim);border-bottom:2px dashed var(--ink);padding-bottom:5px;margin-bottom:6px}
 .lrow{padding:2px 0;font:23px/1.15 var(--pix);letter-spacing:.04em;text-transform:uppercase}
 .lrow input{all:unset;box-sizing:border-box;width:100%;text-align:right;border-bottom:2px dotted var(--ink);font:inherit;padding:0 2px}
@@ -337,10 +349,11 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
 
         <section class="panel" id="t-basket" aria-label="Basket">
           <canvas class="ahead" data-fig="BASKET" aria-hidden="true"></canvas>
-          <p class="lead">Fill your own basket. It becomes a yardstick like any other good.</p>
+          <p class="lead">Fill your own basket. It becomes a yardstick like any other good: groceries, or a standard of your own made of stocks, gold and energy.</p>
           <div class="ledger">
             <div class="sheet">
-              <div class="lhead"><span>QTY</span><span>UNIT</span><span>GOOD</span><span style="text-align:right">NOW</span></div>
+              <div class="bkmode" role="group" aria-label="How the basket is filled"><span>FILL BY</span><button type="button" id="bkQty" aria-pressed="true">QUANTITY</button><button type="button" id="bkShare" aria-pressed="false">CENTS OF A DOLLAR</button><span id="bkBaseW" hidden>OF <input id="bkBase" inputmode="numeric" maxlength="4" aria-label="Year of the dollar"></span></div>
+              <div class="lhead"><span id="bkH1">QTY</span><span id="bkH2">UNIT</span><span>GOOD</span><span style="text-align:right">NOW</span><span></span></div>
               <div id="bask"></div>
               <div class="tot" id="rsum"></div>
             </div>
@@ -409,10 +422,21 @@ const SYM = {usd: '$', cpi: 'Cp', chf: 'Fr', eur: 'Eu', gbp: 'Gb', jpy: 'Jp', ho
   gold: 'Au', silver: 'Ag', platinum: 'Pt', oil: 'Oi', copper: 'Cu', logs: 'Lg', wheat: 'Wh', rice: 'Ri', sugar: 'Su', coffee: 'Cf', cocoa: 'Cc', beef: 'Bf',
   ancap: 'An', metals: 'Mt', food: 'Fd', energy: 'En', basket: 'Bk',
   you: 'Yu', youyr: 'Yy', youmin: 'Ym', eggs: 'Eg', milk: 'Mk', bread: 'Br', mince: 'Mn', chicken: 'Ck', banana: 'Bn', gas: 'Gs', power: 'Kw'};
-const BASKET_IDS = ['beef', 'coffee', 'rice', 'wheat', 'sugar', 'cocoa', 'oil', 'copper', 'gold', 'silver', 'hour', 'usd'];
-const BASKET_UNIT = {usd: 'dollars', hour: 'hours', oil: 'barrels', gold: 'oz', silver: 'oz'};
-const BASKET_NAME = id => ITEMS[id].unit.replace(/^(kg|oz|barrels|hours) of /, '').replace(/^dollars$/, 'cash');
-let basket = load('mig-basket', {beef: 1, coffee: 0.5, rice: 5, wheat: 10, sugar: 2, oil: 0.2});
+/* your basket: rows of [good, amount]. mode qty: the amount is how much of it; mode share: how many cents of one dollar of the base year
+   go into it (like ancap), so the basket was worth $1 then */
+const BK_DEFAULT = {mode: 'qty', base: 2000, rows: [['eggs', 1], ['bread', 2], ['chicken', 2], ['banana', 2], ['gas', 10], ['power', .25]]};
+let bk = load('mig-basket2', null);
+if (!bk) { const old = load('mig-basket', null); bk = old ? {mode: 'qty', base: 2000, rows: Object.entries(old).filter(([k, q]) => ITEMS[k] && q > 0)} : structuredClone(BK_DEFAULT); }
+const bkLabel = id => { const u = ITEMS[id].unit, m = u.match(/^(\S+) of (.+)$/); return id === 'usd' ? ['dollars', 'cash'] : m ? [m[1], m[2]] : ['units', u]; };
+let bkQs = null;   /* quantities, worked out once per change */
+function avgIn(id, y) {   /* the average price over a calendar year; NaN if a month is missing */
+  let s = 0; for (let m = 0; m < 12; m++) { const i = (y - Y0) * 12 + m - M0, p = i >= 0 && i < M ? price(id, i) : NaN; if (!(p > 0)) return NaN; s += p; }
+  return s / 12;
+}
+function bkQ() {
+  if (bkQs) return bkQs;
+  return bkQs = bk.rows.filter(([id, v]) => ITEMS[id] && v > 0).map(([id, v]) => [id, bk.mode === 'share' ? v / 100 / avgIn(id, bk.base) : v]);
+}
 /* your hour: what you earn now, carried back and forth in time with the average us hourly wage. youK is how many average hours yours is */
 const lastOf = id => { const it = ITEMS[id]; for (let i = M - 1; i >= 0; i--) if (it.v[i - it.from] != null) return i; return -1; };
 const HOUR_NOW = (() => { const i = lastOf('hour'); return ITEMS.hour.v[i - ITEMS.hour.from]; })();
@@ -421,13 +445,14 @@ function youSet() {
   const y = you || {amt: Math.round(HOUR_NOW), cur: 'usd'}, cur = ITEMS[y.cur] && y.cur !== 'usd' ? y.cur : 'usd';
   const fx = cur === 'usd' ? 1 : ITEMS[cur].v[lastOf(cur) - ITEMS[cur].from];   /* dollars for one unit of the currency, latest month */
   youK = y.amt > 0 && fx > 0 ? y.amt * fx / HOUR_NOW : 1;
+  bkQs = null;   /* a basket holding your work changes with it */
 }
 youSet();
 
 function price(id, i) {
   if (id === 'basket') {
     let s = 0, any = false;
-    for (const k in basket) { const q = basket[k]; if (!(q > 0)) continue; const p = price(k, i); if (!(p > 0)) return NaN; s += q * p; any = true; }
+    for (const [k, q] of bkQ()) { const p = price(k, i); if (!(p > 0) || !isFinite(q)) return NaN; s += q * p; any = true; }
     return any ? s : NaN;
   }
   if (/^you/.test(id)) return price('hour', i) * youK * (id === 'youyr' ? 2000 : id === 'youmin' ? 1 / 60 : 1);
@@ -1347,8 +1372,9 @@ function notes() {
       return `<div><b>${esc(it.thing)}</b>: ${esc(String(y.amt))} ${esc(y.cur.toUpperCase())} an hour${id === 'youyr' ? ', 2000 hours a year' : ''}, ${Math.abs(youK - 1) < .02 ? 'about' : youK >= 1 ? +youK.toFixed(2) + ' times' : +(youK * 100).toFixed(0) + '% of'} the average us wage. back in time it moves with the average wage, as if you had always earned the same share of it${you ? '' : ' · put in what you earn above'}</div>`;
     }
     if (id === 'basket') {
-      const p = Object.entries(basket).filter(([, q]) => q > 0).map(([k, q]) => `${+q.toPrecision(3)} ${BASKET_UNIT[k] || 'kg'} ${BASKET_NAME(k)}`);
-      return p.length ? `<div><b>your basket</b> = ${esc(p.join(' + '))}</div>` : '';
+      const r = bk.rows.filter(([k, v]) => ITEMS[k] && v > 0), sh = bk.mode === 'share';
+      const p = r.map(([k, v]) => { const [u, g] = bkLabel(k); return sh ? `${+v.toPrecision(3)}c ${g}` : `${+v.toPrecision(3)} ${u === 'units' ? '× ' : u + ' '}${g}`; });
+      return p.length ? `<div><b>your basket</b> = ${esc(p.join(' + '))}${sh ? ` · cents of a ${bk.base} dollar` : ''}</div>` : '';
     }
     if (!it.parts) return it.note ? `<div><b>${esc(it.thing)}</b>: ${esc(it.note)}</div>` : '';
     const c = it.parts.map(p => p[1]), same = c.every(x => x === c[0]), ct = x => `${+x.toFixed(1)}c`;
@@ -1765,22 +1791,62 @@ function drawStories() {
 
 /* ---------- your basket: a ledger ---------- */
 let bver = 0;
-$('bask').innerHTML = BASKET_IDS.map(id => `<label class="lrow" data-id="${id}"><input inputmode="decimal" data-id="${id}" value="${basket[id] ?? 0}" aria-label="${esc(ITEMS[id].unit)}"><span>${BASKET_UNIT[id] || 'kg'}</span><span>${esc(BASKET_NAME(id))}</span><span class="pr"></span></label>`).join('');
+function bkRows() {
+  const sh = bk.mode === 'share', used = new Set(bk.rows.map(r => r[0]));
+  $('bkQty').setAttribute('aria-pressed', !sh); $('bkShare').setAttribute('aria-pressed', sh); $('bkBaseW').hidden = !sh;
+  $('bkBase').value = bk.base; $('bkH1').textContent = sh ? 'CENTS' : 'QTY'; $('bkH2').textContent = sh ? '' : 'UNIT';
+  const opts = GROUPS.map(([g, ids]) => { const o = ids.filter(id => id !== 'basket' && !used.has(id)); return o.length ? `<optgroup label="${esc(g.toUpperCase())}">${o.map(id => `<option value="${id}">${esc(ITEMS[id].thing)}</option>`).join('')}</optgroup>` : ''; }).join('');
+  $('bask').innerHTML = bk.rows.map(([id, v], n) => { const [u, g] = bkLabel(id);
+    return `<div class="lrow" data-n="${n}"><input inputmode="decimal" data-n="${n}" value="${+(+v).toPrecision(4)}" aria-label="${esc(sh ? 'cents in ' + g : ITEMS[id].unit)}"><span>${esc(sh ? 'c' : u)}</span><span>${esc(g)}</span><span class="pr"></span><button type="button" class="rm" data-n="${n}" aria-label="Take out ${esc(g)}" title="Take it out">×</button></div>`; }).join('') +
+    `<div class="lrow add"><select id="bkAdd" aria-label="Add a good to the basket"><option value="">+ ADD A GOOD</option>${opts}</select></div>`;
+  receipt();
+}
 $('bkArt').textContent = ART.basket.join('\n');
 function receipt() {
-  const u = ratio('basket', 'usd'), [a, b] = extent(u), last = b >= 0 ? b : M - 1;
-  document.querySelectorAll('#bask .lrow').forEach(r => {
-    const id = r.dataset.id, q = basket[id] || 0, p = q * price(id, last);
-    r.classList.toggle('zero', !q); r.querySelector('.pr').textContent = q && isFinite(p) ? usd(p) : '';
+  const u = ratio('basket', 'usd'), [a, b] = extent(u), last = b >= 0 ? b : M - 1, q = new Map(bkQ()), sh = bk.mode === 'share';
+  document.querySelectorAll('#bask .lrow[data-n]').forEach(r => {
+    const [id, v] = bk.rows[+r.dataset.n], qq = q.get(id), p = qq * price(id, last);
+    r.classList.toggle('zero', !(v > 0)); r.querySelector('.pr').textContent = v > 0 ? (isFinite(p) ? usd(p) : sh ? `no ${bk.base}` : '-') : '';
   });
-  $('rsum').innerHTML = a < 0 ? '<div>the basket is empty</div>' :
-    `<div class="big2"><span>total · ${mlab(b)}</span><span>${usd(u[b])}</span></div><div><span>same basket · ${mlab(a)}</span><span>${usd(u[a])}</span></div><div><span>change</span><span>${change(u[a], u[b])}</span></div>`;
+  const cents = bk.rows.reduce((t, [, v]) => t + (v > 0 ? +v : 0), 0);
+  $('rsum').innerHTML = a < 0 ? `<div>${bk.rows.some(r => r[1] > 0) ? 'no month where every good has a price' : 'the basket is empty'}</div>` :
+    `<div class="big2"><span>total · ${mlab(b)}</span><span>${usd(u[b])}</span></div><div><span>same basket · ${mlab(a)}</span><span>${usd(u[a])}</span></div><div><span>change</span><span>${change(u[a], u[b])}</span></div>` +
+    (sh ? `<div><span>shares · ${bk.base}</span><span>${+cents.toFixed(1)}c of $1</span></div>` : '');
+}
+function bkChanged(redraw) {
+  bkQs = null; save('mig-basket2', bk); bver++;
+  if (redraw) bkRows(); else receipt();
+  notes();
+  if (st.a === 'basket' || st.b === 'basket') { ser = ratio(st.a, st.b); ext = extent(ser); slotFor = null; status(); retarget(ser, 'instant'); }
 }
 $('bask').addEventListener('input', e => {
-  const inp = e.target.closest('input'); if (!inp) return;
-  const q = parseFloat(inp.value.replace(',', '.')); basket[inp.dataset.id] = isFinite(q) && q > 0 ? q : 0; save('mig-basket', basket); bver++; receipt(); notes();
-  if (st.a === 'basket' || st.b === 'basket') { ser = ratio(st.a, st.b); ext = extent(ser); status(); retarget(ser, 'instant'); }
+  const inp = e.target.closest('input[data-n]'); if (!inp) return;
+  const q = parseFloat(inp.value.replace(',', '.')); bk.rows[+inp.dataset.n][1] = isFinite(q) && q > 0 ? q : 0; bkChanged(false);
 });
+$('bask').addEventListener('click', e => {
+  const b = e.target.closest('.rm'); if (!b) return;
+  bk.rows.splice(+b.dataset.n, 1); bkChanged(true); $('bkAdd').focus();
+});
+$('bask').addEventListener('change', e => {
+  if (e.target.id !== 'bkAdd' || !e.target.value) return;
+  bk.rows.push([e.target.value, bk.mode === 'share' ? 10 : 1]); bkChanged(true);
+  const ins = document.querySelectorAll('#bask input[data-n]'); ins[ins.length - 1].select();
+});
+/* switching keeps the basket: quantities become their shares of what it cost in the base year (to 100 cents), and back (a $100 basket) */
+function bkMode(mode) {
+  if (bk.mode === mode) return;
+  const w = bk.rows.map(([id, v]) => mode === 'share' ? v * avgIn(id, bk.base) : v / 100 * 100 / avgIn(id, bk.base));
+  if (mode === 'share') { const t = w.reduce((s, x) => s + (isFinite(x) ? x : 0), 0); bk.rows.forEach((r, n) => { r[1] = isFinite(w[n]) && t > 0 ? +(w[n] / t * 100).toPrecision(3) : 0; }); }
+  else bk.rows.forEach((r, n) => { r[1] = isFinite(w[n]) ? +w[n].toPrecision(3) : 0; });
+  bk.mode = mode; bkChanged(true);
+}
+$('bkQty').addEventListener('click', () => bkMode('qty'));
+$('bkShare').addEventListener('click', () => bkMode('share'));
+$('bkBase').addEventListener('change', () => {
+  const y = parseInt($('bkBase').value, 10), y1 = +mlab(M - 1).slice(-4);
+  bk.base = isFinite(y) ? Math.max(Y0, Math.min(y1 - 1, y)) : bk.base; bkChanged(true);
+});
+bkRows();
 function youInput() {
   const q = parseFloat($('youAmt').value.replace(/[^\d.,]/g, '').replace(',', '.'));
   if (!(q > 0)) return;
