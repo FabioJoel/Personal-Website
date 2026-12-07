@@ -207,7 +207,9 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
 .ledger{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:1180px){.ledger{grid-template-columns:1fr}}   /* on a tablet the basket sits under the ledger, not squeezed beside it */
 .sheet{border:2px solid var(--ink);padding:12px 16px 16px}
-.lhead,.lrow{display:grid;grid-template-columns:7ch 8ch 1fr 11ch 2ch;gap:12px;align-items:baseline}
+.lhead,.lrow{display:grid;grid-template-columns:7ch 8ch 1fr 10ch 10ch 2ch;gap:12px;align-items:baseline}
+.lrow .th{text-align:right;color:var(--dim)}
+.lrow .u2{display:none}
 /* how the basket is filled: plain quantities, or shares of one dollar of a chosen year (a standard of your own, like ancap) */
 .bkmode{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin:0 0 10px;font:19px/1.2 var(--pix);letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
 .bkmode button,.bkpre button{all:unset;cursor:pointer;color:var(--ink);padding:0 2px}
@@ -270,7 +272,10 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
   .stories{grid-template-columns:1fr}
   .ledger{grid-template-columns:1fr}
   #useBk{font-size:20px}   /* so the basket button fits a phone */
-  .lhead,.lrow{grid-template-columns:5ch 6ch 1fr 9ch;gap:8px}
+  .lhead,.lrow{grid-template-columns:5ch 1fr 7.5ch 7.5ch 1.5ch;gap:6px}
+  .lrow,.lhead{font-size:19px}
+  .lhead #bkH2,.lrow .u{display:none}
+  .lrow .u2{display:inline}   /* on a phone the unit goes in front of the good */
   .chead h2{font-size:26px}
   .dial{right:10px;bottom:10px}
   #cv{height:clamp(340px,62vh,520px)}
@@ -357,7 +362,7 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
           <div class="ledger">
             <div class="sheet">
               <div class="bkmode" role="group" aria-label="How the basket is filled"><span>FILL BY</span><button type="button" id="bkQty" aria-pressed="true">QUANTITY</button><span><button type="button" id="bkShare" aria-pressed="false">CENTS OF A</button> <input id="bkBase" inputmode="numeric" maxlength="4" aria-label="Year of the dollar"> DOLLAR</span></div>
-              <div class="lhead"><span id="bkH1">QTY</span><span id="bkH2">UNIT</span><span>GOOD</span><span style="text-align:right">NOW</span><span></span></div>
+              <div class="lhead"><span id="bkH1">QTY</span><span id="bkH2">UNIT</span><span>GOOD</span><span id="bkH4" style="text-align:right">THEN</span><span id="bkH5" style="text-align:right">NOW</span><span></span></div>
               <div id="bask"></div>
               <div class="tot" id="rsum"></div>
               <div class="bkpre" id="bkPre"><span>OR START FROM</span></div>
@@ -1803,26 +1808,30 @@ function bkRows() {
   $('bkBase').value = bk.base; $('bkH1').textContent = sh ? 'CENTS' : 'QTY'; $('bkH2').textContent = sh ? '' : 'UNIT';
   const opts = GROUPS.map(([g, ids]) => { const o = ids.filter(id => id !== 'basket' && !used.has(id)); return o.length ? `<optgroup label="${esc(g.toUpperCase())}">${o.map(id => `<option value="${id}">${esc(ITEMS[id].thing)}</option>`).join('')}</optgroup>` : ''; }).join('');
   $('bask').innerHTML = bk.rows.map(([id, v], n) => { const [u, g] = bkLabel(id);
-    return `<div class="lrow" data-n="${n}"><input inputmode="decimal" data-n="${n}" value="${+(+v).toPrecision(4)}" aria-label="${esc(sh ? 'cents in ' + g : ITEMS[id].unit)}"><span>${esc(sh ? 'c' : u)}</span><span>${esc(g)}</span><span class="pr"></span><button type="button" class="rm" data-n="${n}" aria-label="Take out ${esc(g)}" title="Take it out">×</button></div>`; }).join('') +
+    return `<div class="lrow" data-n="${n}"><input inputmode="decimal" data-n="${n}" value="${+(+v).toPrecision(4)}" aria-label="${esc(sh ? 'cents in ' + g : ITEMS[id].unit)}"><span class="u">${esc(sh ? 'c' : u)}</span><span>${sh || u === 'units' ? '' : `<span class="u2">${esc(u)} </span>`}${esc(g)}</span><span class="th"></span><span class="pr"></span><button type="button" class="rm" data-n="${n}" aria-label="Take out ${esc(g)}" title="Take it out">×</button></div>`; }).join('') +
     `<div class="lrow add"><select id="bkAdd" aria-label="Add a good to the basket"><option value="">+ ADD A GOOD</option>${opts}</select></div>`;
   receipt();
 }
 $('bkArt').textContent = ART.basket.join('\n');
 function receipt() {
   const u = ratio('basket', 'usd'), [a, b] = extent(u), last = b >= 0 ? b : M - 1, q = new Map(bkQ()), sh = bk.mode === 'share';
-  document.querySelectorAll('#bask .lrow[data-n]').forEach(r => {
-    const [id, v] = bk.rows[+r.dataset.n], qq = q.get(id), p = qq * price(id, last);
-    r.classList.toggle('zero', !(v > 0)); r.querySelector('.pr').textContent = v > 0 ? (isFinite(p) ? usd(p) : sh ? `no ${bk.base}` : '-') : '';
-  });
-  const cents = bk.rows.reduce((t, [, v]) => t + (v > 0 ? +v : 0), 0);
   /* what it is compared with: in cents mode the base year (it was worth its cents then, by definition);
      by quantity the start of the range picked over the chart, or the first month every good has a price */
-  let from = '', then = NaN;
-  if (a >= 0 && sh) { from = `${bk.base} average`; then = avgIn('basket', bk.base); }
+  let from = '', head = 'THEN', then = NaN, fi = -1;
+  if (a >= 0 && sh) { then = avgIn('basket', bk.base); if (then > 0) { from = `${bk.base} average`; head = String(bk.base); } }
   if (a >= 0 && !(then > 0)) {
-    const want = Array.isArray(st.r) ? st.r[0] : st.r === 'all' || st.r == null ? a : b - +st.r, i = Math.max(a, Math.min(b, want));
-    from = mlab(i) + (want < a && st.r !== 'all' ? ' (first month with all prices)' : ''); then = u[i];
+    const want = Array.isArray(st.r) ? st.r[0] : st.r === 'all' || st.r == null ? a : b - +st.r; fi = Math.max(a, Math.min(b, want));
+    from = mlab(fi) + (want < a && st.r !== 'all' ? ' (first month with all prices)' : ''); head = mlab(fi); then = u[fi];
   }
+  $('bkH4').textContent = head.toUpperCase(); $('bkH5').textContent = b >= 0 ? mlab(b).toUpperCase() : 'NOW';
+  document.querySelectorAll('#bask .lrow[data-n]').forEach(r => {
+    const [id, v] = bk.rows[+r.dataset.n], qq = q.get(id), p = qq * price(id, last), t = fi >= 0 ? qq * price(id, fi) : qq * avgIn(id, bk.base);
+    r.classList.toggle('zero', !(v > 0));
+    r.querySelector('.pr').textContent = v > 0 ? (isFinite(p) ? usd(p) : sh ? `no ${bk.base}` : '-') : '';
+    r.querySelector('.th').textContent = v > 0 && a >= 0 ? (isFinite(t) && t > 0 ? usd(t) : '-') : '';
+    r.querySelector('.th').title = v > 0 && t > 0 && p > 0 ? change(t, p) : '';
+  });
+  const cents = bk.rows.reduce((t, [, v]) => t + (v > 0 ? +v : 0), 0);
   $('rsum').innerHTML = a < 0 ? `<div>${bk.rows.some(r => r[1] > 0) ? 'no month where every good has a price' : 'the basket is empty'}</div>` :
     `<div class="big2"><span>total · ${mlab(b)}</span><span>${usd(u[b])}</span></div><div><span>same basket · ${from}</span><span>${usd(then)}</span></div><div><span>change</span><span>${change(then, u[b])}</span></div>` +
     (sh ? `<div><span>shares · ${bk.base}</span><span>${+cents.toFixed(1)}c of $1</span></div>` : '');
