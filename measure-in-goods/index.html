@@ -7,7 +7,7 @@
 <meta name="description" content="Prices without money: anything measured in anything else, month by month. Stocks in gold, a house in years of work, land in wheat.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300&family=Inter:wght@400;500&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
 <script>
 /* five colour styles, after traditional Japanese colours and their seasons (shibui: muted, dyed, never pure).
    The choice is kept, and set here, before the page is drawn. */
@@ -124,8 +124,8 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
 .art{margin:0;font:var(--afs,14px)/1.06 var(--mono);white-space:pre;text-align:left;text-shadow:.3px 0 0 currentColor,var(--glow)}
 #artA{grid-area:a;justify-self:end}
 #artB{grid-area:b;justify-self:start}
-.big{grid-area:n;justify-self:center;margin:0;font:500 var(--nfs,120px)/.8 "Inter","Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;white-space:nowrap;text-align:center;text-shadow:var(--glow)}
-.big .gap{display:inline-block;width:.2em}   /* a narrow gap between thousands */
+.big .pt{margin:0 -.14em}.big .sp{margin-right:-.36em}
+.big{grid-area:n;justify-self:center;margin:0;font:300 var(--nfs,120px)/.8 "IBM Plex Mono",var(--mono);font-variant-numeric:tabular-nums lining-nums;white-space:pre;text-align:center;text-shadow:var(--glow)}   /* the number: a quiet monospace, so it crumbles letter by letter like the pictures */
 .unit{grid-area:u;justify-self:center;text-align:center;margin-top:12px;font:clamp(26px,2.3vw,36px)/1.1 var(--pix);letter-spacing:.06em;text-transform:uppercase;max-width:24em}
 .foot{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:18px}
 .meta{display:flex;flex-wrap:wrap;justify-content:center;font:22px/1.2 var(--pix);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -264,6 +264,14 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
 .dial .hub{fill:var(--ink);stroke:var(--scr);stroke-width:2}
 .dial.open .hub{fill:var(--scr);stroke:var(--ink);stroke-width:1.5;cursor:pointer}
 #t-weigh.held .answer,#t-weigh.held .foot,#t-weigh.held .notes,#t-weigh.held .chartbox{visibility:hidden}
+/* the chart waits below until you scroll; a blinking arrow at the bottom asks you to */
+.chartbox,.notes{transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.3,1)}
+#t-weigh.chartwait .chartbox,#t-weigh.chartwait .notes{opacity:0;transform:translateY(28px);pointer-events:none}
+.more{position:fixed;left:50%;bottom:14px;z-index:20;margin:0;padding:6px 14px;transform:translateX(-50%);border:0;background:none;color:var(--dim);font:14px/.95 var(--mono);white-space:pre;text-align:center;text-shadow:var(--glow);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+.more.on{opacity:1;pointer-events:auto}
+.more.on span{animation:moreBlink 1.4s steps(1) infinite}
+.more.on span+span{animation-delay:.18s}.more.on span+span+span{animation-delay:.36s}
+@keyframes moreBlink{0%,100%{opacity:1}55%{opacity:.18}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -341,9 +349,12 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
             <p><b>Assets that pay something</b> (stocks with their dividends, treasury bills, treasuries and corporate bonds) are counted as what <b>one dollar put in in January 1960</b> has become. The bonds are worked out from their monthly yields, a close model of a bond fund rather than a real one. <b>Land</b> is weighed without the house on it: a standard quarter-acre lot, from the land data of Morris Davis and the AEI Housing Center. <b>Farmland</b> is the USDA's average value of an acre, buildings included.</p>
           </div>
           <ul class="src" id="sources"></ul>
-          <p class="legal">The data belongs to its owners and is shown here, with its sources, for non-commercial and educational use only. Some series are &copy; Moody's Investors Service (aaa and baa yields), &copy; Coinbase (bitcoin) and S&amp;P Dow Jones Indices (the s&amp;p 500, via Robert Shiller's data); they appear only in derived form, as ratios and worked-out indexes, and are not offered for download. Nothing here is investment advice. If you hold rights to any of it and object, it will be taken down on request.</p>
+          <p class="legal">Prices come from the public sources listed above. The 1960-dollar series (stocks, t-bills, treasuries, aaa and baa bonds) are own calculations: total-return indexes worked out here from published yields, index levels and dividends, not figures published by anyone else. Everything is shown as ratios, for non-commercial and educational use, and is not offered for download. Nothing here is investment advice. If you hold rights to any of it and object, it will be taken down on request.</p>
         </section>
       </main>
+    <button type="button" class="more" id="more" aria-label="Scroll down to the chart" tabindex="-1"><span>\   /</span>
+<span> \ / </span>
+<span>  V  </span></button>
 
       <footer class="ticker" aria-hidden="true"><div class="tk" id="ticker"></div></footer>
     </div>
@@ -773,7 +784,14 @@ const RAMP = ' .:-=+*#%@';
 /* ---------- the big number: plain text in Inter, figures all one width; points and gaps are narrower ---------- */
 let NADV = 0.62, NPT = 0.27;   /* width of a figure and of a point, in em */
 const numEm = str => [...str].reduce((w, ch) => w + (/[.,]/.test(ch) ? NPT : /\s/.test(ch) ? .2 : NADV), 0);
-const bigHTML = str => [...str].map(ch => /[.,]/.test(ch) ? `<span class="pt">${ch}</span>` : /\s/.test(ch) ? '<span class="gap"></span>' : esc(ch)).join('');
+/* the big number in IBM Plex Mono: every character one advance wide, the thousands gap a plain space */
+const NUMF2 = '300 100px "IBM Plex Mono", ' + MONOF;
+let PADV = 0.6;   /* width of one character of the number, in em; measured once the font is in */
+const measurePadv = () => { const c = document.createElement('canvas').getContext('2d'); c.font = NUMF2; PADV = c.measureText('0000000000').width / 1000 || 0.6; };
+const numArt = str => str.replace(/\s/g, ' ');
+/* the point and the thousands gap sit closer than a full character: drawn in spans with negative margins */
+const numHTML = str => [...numArt(str)].map(ch => /[.,]/.test(ch) ? `<span class="pt">${ch}</span>` : ch === ' ' ? '<span class="sp"> </span>' : esc(ch)).join('');
+const numEmP = str => [...str].reduce((w, ch) => w + (/[.,]/.test(ch) ? PADV - .28 : /\s/.test(ch) ? PADV - .36 : PADV), 0);   /* width in em */
 
 /* ---------- ascii art for every good ---------- */
 const R = s => { const L = s.split('\n'); if (L[0] === '') L.shift(); while (L.length && !L[L.length - 1].trim()) L.pop(); return L; };
@@ -1141,15 +1159,15 @@ let slotFor = null, slotStr = '0';
 function slotRef() {
   if (slotFor === ser) return slotStr;
   slotFor = ser; slotStr = '0'; let best = 0;
-  for (const v of ser) { if (!isFinite(v)) continue; const t = fmt(v), w = numEm(t); if (w > best) { best = w; slotStr = t; } }
+  for (const v of ser) { if (!isFinite(v)) continue; const t = fmt(v), w = numEmP(t); if (w > best) { best = w; slotStr = t; } }
   return slotStr;
 }
 function ansGeom() {   /* wide: picture | number | picture, close together and centred. narrow: the two pictures above the number */
   const box = $('answer'), W = box.clientWidth, wide = W >= 720;
   const gap = wide ? Math.round(Math.max(48, Math.min(110, W * 0.065))) : 16;   /* the number gets air on both sides */
   const artW = wide ? Math.min(W * 0.2, 250) : (W - gap) / 2, room = wide ? Math.min(W - 2 * artW - 2 * gap, 1000) : W - 8;
-  const fs = Math.min(wide ? 210 : 160, room / numEm('0000.00'));   /* up to about six figures the size stays put */
-  const numW = Math.ceil(Math.min(room, numEm(slotRef()) * fs)) + 8, artH = wide ? fs * .76 : Math.max(fs * .66, 110);   /* a picture is as tall as the digits */
+  const fs = Math.min(wide ? 190 : 140, room / numEmP(wide ? '0000.00' : '000.00'));   /* up to about six figures the size stays put */
+  const numW = Math.ceil(Math.min(room, numEmP(slotRef()) * fs)) + 8, artH = wide ? fs * .74 : Math.max(fs * .64, 110);   /* a picture is as tall as the digits */
   box.classList.toggle('stack', !wide);
   box.style.columnGap = gap + 'px';
   box.style.gridTemplateColumns = wide ? `${Math.round(artW)}px ${numW}px ${Math.round(artW)}px` : '';
@@ -1157,20 +1175,20 @@ function ansGeom() {   /* wide: picture | number | picture, close together and c
 }
 function fitBig(str) {
   const {numW, fs} = ansGeom(), el = $('big');
-  el.style.setProperty('--nfs', Math.min(fs, (numW - 8) / numEm(str)).toFixed(1) + 'px');
+  el.style.setProperty('--nfs', Math.min(fs, (numW - 8) / numEmP(str)).toFixed(1) + 'px');
   el.style.minHeight = (fs * .8).toFixed(1) + 'px';
 }
 function setBig(str, animate) {
   const el = $('big');
   if (str === bigStr && !animate) return;
   bigStr = str; el.setAttribute('aria-label', str); fitBig(str);
-  if (!animate || REDUCED) { bigTok++; el.innerHTML = bigHTML(str); crumble(); return; }
+  if (!animate || REDUCED) { bigTok++; el.innerHTML = numHTML(str); crumble(); return; }
   /* roll-in: every digit spins through other digits and lands, left to right with a little scatter */
   const tok = ++bigTok, t0 = performance.now(), chars = [...str], n = chars.length, lock = chars.map((_, q) => 60 + q / n * 260 + Math.random() * 90);
   const step = t => {
     if (tok !== bigTok) return;
     const e = t - t0; let done = true;
-    el.innerHTML = bigHTML(chars.map((ch, q) => !/\d/.test(ch) || e > lock[q] ? ch : (done = false, String(Math.random() * 10 | 0))).join(''));
+    el.innerHTML = numHTML(chars.map((ch, q) => !/\d/.test(ch) || e > lock[q] ? ch : (done = false, String(Math.random() * 10 | 0))).join(''));
     if (!done) requestAnimationFrame(step); else crumble();
   };
   requestAnimationFrame(step);
@@ -1546,13 +1564,13 @@ $('png').addEventListener('click', () => {
   x.fillStyle = COL.bg; x.fillRect(0, 0, W, H);
   x.fillStyle = COL.ink; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
   x.font = `46px VT323, ${MONOF}`; x.fillText(`WHAT IS ${ITEMS[st.a].thing} WORTH IN ${ITEMS[st.b].unit}?`.toUpperCase(), 60, 82);
-  const num = fmt(v), fs = Math.min(260, 1300 / numEm(num)), base = 130 + fs * .73;
-  x.font = `500 ${fs}px ${NUMF}`; x.fillText(num, 60, base);
+  const num = numArt(fmt(v)), fs = Math.min(260, 1300 / (num.length * PADV)), base = 130 + fs * .73;
+  x.font = `300 ${fs}px "IBM Plex Mono", ${MONOF}`; x.fillText(num, 60, base);
   x.font = `40px VT323, ${MONOF}`; x.fillText(`${ITEMS[st.b].unit} · ${mlab(i)}`.toUpperCase(), 60, base + 58);
   const o = document.createElement('canvas'); o.width = W - 100; o.height = 600;
   renderChart(o.getContext('2d'), o.width, o.height, {s: ser, v: target(), k: 1, fs: 24, marks: HL, bg: COL.bg});
   x.strokeStyle = COL.ink; x.lineWidth = 3; x.strokeRect(48, 448, W - 96, 604); x.drawImage(o, 50, 450);
-  x.font = `26px VT323, ${MONOF}`; x.fillStyle = COL.dim; x.fillText('MEASURE IN GOODS · DATA: WORLD BANK PINK SHEET, FRED, SHILLER, AEI, USDA', 60, H - 22);
+  x.font = `26px VT323, ${MONOF}`; x.fillStyle = COL.dim; x.fillText('MEASURE IN GOODS · DATA: WORLD BANK PINK SHEET, FRED, AEI, USDA, OWN CALCULATIONS', 60, H - 22);
   const a = document.createElement('a'); a.download = `${st.a}-in-${st.b}.png`; a.href = c.toDataURL('image/png'); a.click();
 });
 
@@ -1708,14 +1726,31 @@ function toMini(animate) {
   ghost.style.transform = `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width})`;
   ghost.addEventListener('transitionend', end, {once: true}); setTimeout(end, 900);
 }
-let lastY = scrollY, hqP = 0;   /* hqP: how far the question has shrunk into the bar, 0 to 1 */
+let lastY = scrollY, upRun = 0, hqP = 0;   /* upRun: how far you have scrolled back up in one go; hqP: the question has docked (0 or 1) */
 addEventListener('scroll', () => {
-  const y = scrollY, hd = $('hd');
+  const y = scrollY, hd = $('hd'), dy = y - lastY;
   hd.classList.toggle('scrolled', y > 4);
-  if (Math.abs(y - lastY) < 6) return;
-  hd.classList.toggle('hide', bannerMini && y > lastY && y > 140 && hqP >= 1);   /* the bar stays while the question docks into it */
+  if (Math.abs(dy) < 6) return;
   lastY = y;
+  if (dy > 0) { upRun = 0; if (bannerMini && y > 140 && hqP >= 1) hd.classList.add('hide'); return; }   /* the bar stays while the question docks into it */
+  upRun -= dy;
+  if (y < 140 || upRun > Math.min(320, innerHeight * .35)) hd.classList.remove('hide');   /* back only near the top, or after a real scroll back up */
 }, {passive: true});
+/* the chart waits until you scroll; then it rises in and its line draws */
+let chartWaiting = false;
+function chartWait() {
+  if (REDUCED || scrollY > 40) return;
+  chartWaiting = true; $('t-weigh').classList.add('chartwait');
+  setTimeout(() => { if (chartWaiting) $('more').classList.add('on'); }, 900);
+}
+function chartShow() {
+  if (!chartWaiting) return;
+  chartWaiting = false; $('t-weigh').classList.remove('chartwait'); $('more').classList.remove('on');
+  sweep = {t0: performance.now() + 120, dur: 1100}; loop();
+}
+addEventListener('scroll', () => { if (chartWaiting && scrollY > 40) chartShow(); }, {passive: true});
+addEventListener('wheel', e => { if (chartWaiting && e.deltaY > 0) chartShow(); }, {passive: true});   /* a page that cannot scroll far still shows it */
+$('more').addEventListener('click', () => { chartShow(); $('t-weigh').querySelector('.chartbox').scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'center'}); });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && e.clientY < 40 && $('hd').classList.contains('hide')) { $('hd').classList.remove('hide'); hqPlace(); } }, {passive: true});
 /* the docked question: as large as fits the bar, 22px at most */
 function fitHq() {
@@ -1838,7 +1873,7 @@ function crumble() {
   const line = (hqDocked ? $('hq') : $('hd')).getBoundingClientRect().bottom + 30;   /* it starts a little below the bar */
   const els = ['artA', 'big', 'artB', 'unit', 'when', 'chg', 'swap'].map($), faces = [...$('cube').querySelectorAll('pre')];
   const rects = els.map(e => e.getBoundingClientRect()), cube = $('cube').getBoundingClientRect();   /* every rect first, then the writing */
-  els.forEach((e, k) => crumbleIn(e, rects[k], line, e.id === 'big'));
+  els.forEach((e, k) => crumbleIn(e, rects[k], line, false));   /* the number crumbles like the pictures */
   faces.forEach(f => crumbleIn(f, cube, line, false));
 }
 addEventListener('scroll', crumble, {passive: true});
@@ -1864,6 +1899,7 @@ function layout() {
 let roT = 0;
 new ResizeObserver(() => { cancelAnimationFrame(roT); roT = requestAnimationFrame(layout); }).observe($('screen'));
 layout();
+measurePadv(); document.fonts?.load(NUMF2).then(() => { measurePadv(); slotFor = null; layout(); });
 document.fonts?.ready.then(layout);
 intro();
 if (!START) toMini(false);
@@ -1873,7 +1909,7 @@ else {
   setTimeout(() => {
     $('t-weigh').classList.remove('held'); flipNext = true;
     showArt($('artA'), st.a, true); showArt($('artB'), st.b, true);
-    sweep = {t0: performance.now(), dur: 900}; loop();
+    if (scrollY > 40) { sweep = {t0: performance.now(), dur: 900}; loop(); } else chartWait();
   }, INTRO_MS + 1170);
 }
 setInterval(sheen, 11000);

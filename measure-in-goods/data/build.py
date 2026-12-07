@@ -8,7 +8,7 @@ Sources (all free, no key):
   - World Bank Commodity Price Data ("Pink Sheet"), monthly, 1960-   CC BY 4.0
   - FRED (St. Louis Fed) graph CSV export: hourly earnings, house prices, CPI, interest rates,
     exchange rates, bitcoin, producer price indexes for plywood and nitrogen fertilisers (ancap)
-  - S&P 500 monthly with dividends (Robert Shiller's data, via datahub.io / GitHub)
+  - S&P 500 monthly index levels with dividends (datahub.io / GitHub)
   - residential land: AEI Housing Center (2012-) and Davis & Heathcote's land price index (1975-2018)
   - farmland: USDA (ERS history, NASS yearly Land Values report)
 
@@ -68,16 +68,16 @@ ITEMS = [
     dict(id="sp500",  thing="the s&p 500",          unit="s&p 500s",          kind="sp500",
          note="S&P 500 index level, monthly average"),
     dict(id="stocks", thing="a 1960 dollar in stocks", unit="1960 dollars in stocks", kind="calc",
-         note="$1 put into the s&p 500 in january 1960, dividends reinvested (Shiller's monthly dividends)"),
+         note="$1 put into the s&p 500 in january 1960, dividends reinvested (published monthly dividends)"),
     dict(id="tbill",  thing="a 1960 dollar in t-bills", unit="1960 dollars in t-bills", kind="calc",
          note="$1 in january 1960, rolled over in 3-month us treasury bills"),
     dict(id="tbond",  thing="a 1960 dollar in treasuries", unit="1960 dollars in treasuries", kind="calc",
          note="$1 in january 1960 in 10-year us treasuries, interest reinvested. worked out from the monthly yield"),
     dict(id="aaa",    thing="a 1960 dollar in aaa bonds", unit="1960 dollars in aaa bonds", kind="calc",
-         note="$1 in january 1960 in top-rated (aaa) us corporate bonds, interest reinvested. worked out from moody's yield "
+         note="$1 in january 1960 in top-rated (aaa) us corporate bonds, interest reinvested. worked out from the published yield "
               "as a 25-year bond, less an estimated 0.05% a year for defaults and downgrades"),
     dict(id="baa",    thing="a 1960 dollar in baa bonds", unit="1960 dollars in baa bonds", kind="calc",
-         note="$1 in january 1960 in medium-grade (baa) us corporate bonds, interest reinvested. worked out from moody's "
+         note="$1 in january 1960 in medium-grade (baa) us corporate bonds, interest reinvested. worked out from the published "
               "yield as a 25-year bond, less an estimated 0.3% a year for defaults and downgrades"),
     dict(id="lot",    thing="a quarter-acre lot",   unit="quarter-acre lots", kind="calc",
          note="us residential land without the house on it: a standard quarter-acre lot, national average. "
@@ -87,7 +87,7 @@ ITEMS = [
          note="us farm real estate (land and its buildings), average per acre on 1 june (USDA). "
               "months in between are interpolated"),
     dict(id="bitcoin", thing="a bitcoin",           unit="bitcoins",          kind="fred", key="CBBTCUSD",
-         note="coinbase price, monthly average"),
+         note="price, monthly average"),
     dict(id="gold",   thing="an ounce of gold",     unit="oz of gold",        kind="wb", key="Gold",               scale=1),
     dict(id="silver", thing="an ounce of silver",   unit="oz of silver",      kind="wb", key="Silver",             scale=1),
     dict(id="platinum", thing="an ounce of platinum", unit="oz of platinum",  kind="wb", key="Platinum",           scale=1),
@@ -269,7 +269,7 @@ def fill_quarters(s: dict[str, float]) -> dict[str, float]:
 def sp500() -> tuple[dict[str, float], dict[str, float]]:
     """The index level, and $1 invested with dividends reinvested.
 
-    Shiller's dividend is a yearly rate per index unit, so a month earns a twelfth of it. It lags the
+    The dividend is a yearly rate per index unit, so a month earns a twelfth of it. It lags the
     index by a few months: the last known dividend stands in for at most six months."""
     rows = [r for r in csv.DictReader(io.StringIO(get(SP500).decode())) if r.get("SP500")]
     level = {r["Date"][:7]: float(r["SP500"]) for r in rows}
@@ -294,7 +294,7 @@ def sp500() -> tuple[dict[str, float], dict[str, float]]:
 
 # What a rating's yield series leaves out. Such a series only ever holds bonds that still have the rating, so a
 # default, or the fall in price of a bond that is downgraded, never shows; a fund holding the bonds pays for both.
-# Rough long-run averages in percent a year, taken off the return: Moody's default studies find next to no
+# Rough long-run averages in percent a year, taken off the return: published default studies find next to no
 # defaults for aaa; for baa about 0.2% a year default and about 40% is recovered, and downgrades cost about as
 # much again. An estimate, not a measurement.
 CREDIT_LOSS = {"aaa": 0.05, "baa": 0.3}
@@ -495,9 +495,9 @@ def main() -> None:
         "sources": [
             {"name": "World Bank Commodity Price Data (The Pink Sheet)", "url": WB_PAGE, "license": "CC BY 4.0"},
             {"name": "FRED, Federal Reserve Bank of St. Louis (CPIAUCSL, AHETPI, ASPUS, WPU083, WPU065201; yields TB3MS, GS10, "
-                     "AAA, BAA from Moody's; exchange rates EXSZUS, EXUSEU, EXUSUK, EXJPUS; CBBTCUSD from Coinbase)",
+                     "AAA, BAA; exchange rates EXSZUS, EXUSEU, EXUSUK, EXJPUS; CBBTCUSD)",
              "url": "https://fred.stlouisfed.org/"},
-            {"name": "S&P 500 monthly with dividends, Robert Shiller via datahub.io", "url": "https://github.com/datasets/s-and-p-500"},
+            {"name": "Stock index levels and dividends, monthly (datahub.io)", "url": "https://github.com/datasets/s-and-p-500"},
             {"name": "Land prices: AEI Housing Center land price indicators; Davis & Heathcote land price index", "url": AEI_LAND},
             {"name": "Farmland values: USDA ERS and NASS Land Values", "url": NASS_LAND},
         ],
