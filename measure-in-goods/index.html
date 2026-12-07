@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>measure in goods</title>
+<meta name="description" content="Prices without money: anything measured in anything else, month by month. Stocks in gold, a house in years of work, land in wheat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+<script>
+/* five colour styles, after traditional Japanese colours and their seasons (shibui: muted, dyed, never pure).
+   The choice is kept, and set here, before the page is drawn. */
+window.THEMES = {
+  kaki:   {kanji: '柿', name: 'KAKI',   season: 'autumn · persimmon on unbleached paper', bg: '#f5ead1', bgL: '#fbf3e2', bgD: '#ead9b6', ink: '#b4420f', hi: '#e8661f', inv: '#fcf4e2', vig: 'rgba(150,80,20,.2)'},
+  ai:     {kanji: '藍', name: 'AI',     season: 'summer · indigo, and the palest indigo', bg: '#12284a', bgL: '#1b3a66', bgD: '#0a1830', ink: '#a9d6e5', hi: '#eaf6fb', inv: '#12284a', vig: 'rgba(0,4,16,.45)', glow: '#a9d6e5'},
+  sakura: {kanji: '桜', name: 'SAKURA', season: 'spring · cherry blossom and crimson', bg: '#f8e9e7', bgL: '#fdf4f3', bgD: '#ecd2cf', ink: '#9e3d3f', hi: '#d23a5a', inv: '#fdf4f3', vig: 'rgba(140,60,70,.18)'},
+  koke:   {kanji: '苔', name: 'KOKE',   season: 'rainy season · moss and pine', bg: '#e8e6d2', bgL: '#f2f1e4', bgD: '#d5d2b6', ink: '#3d5a3a', hi: '#7a8b24', inv: '#f2f1e4', vig: 'rgba(60,75,40,.2)'},
+  sumi:   {kanji: '墨', name: 'SUMI',   season: 'winter · ink, unbleached paper and a vermilion seal', bg: '#1e1c19', bgL: '#2b2824', bgD: '#121110', ink: '#e6dcc6', hi: '#e2553a', inv: '#1e1c19', vig: 'rgba(0,0,0,.5)', glow: '#e6dcc6'},
+};
+window.rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+window.applyTheme = k => {
+  if (!THEMES[k]) k = 'kaki';
+  const t = THEMES[k], g = t.glow || t.hi, s = document.documentElement.style, v = {
+    '--scr': t.bg, '--scr-l': t.bgL, '--scr-d': t.bgD, '--ink': t.ink, '--hi': t.hi, '--inv': t.inv, '--vig': t.vig,
+    '--dim': rgba(t.ink, .62), '--faint': rgba(t.ink, .13), '--faint2': rgba(t.ink, .06), '--shade': rgba(t.ink, .16),
+    '--glow': `0 0 1px ${rgba(g, .5)},0 0 8px ${rgba(g, .15)}`};
+  for (const n in v) s.setProperty(n, v[n]);
+  document.documentElement.dataset.theme = k;
+};
+try { applyTheme(JSON.parse(localStorage.getItem('mig-theme'))); } catch (e) { applyTheme('kaki'); }
+</script>
+<style>
+:root{
+  --scr:#f5ead1;--scr-l:#fbf3e2;--scr-d:#ead9b6;--vig:rgba(150,80,20,.2);--faint2:rgba(180,66,15,.06);--shade:rgba(180,66,15,.16);--ink:#b4420f;--hi:#e8661f;--dim:rgba(180,66,15,.62);--faint:rgba(180,66,15,.13);--inv:#fcf4e2;
+  --text:"Inter","Helvetica Neue",Helvetica,Arial,sans-serif;   /* running text */
+  --mono:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;--pix:"VT323","Share Tech Mono",ui-monospace,monospace;
+  --glow:0 0 1px rgba(232,102,31,.5),0 0 8px rgba(232,102,31,.15);
+}
+*{box-sizing:border-box}
+html{background:var(--scr);overflow-x:clip}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 var(--text);
+  background:radial-gradient(130% 90% at 50% 30%,var(--scr-l) 0%,var(--scr) 55%,var(--scr-d) 100%) fixed}
+button{font:inherit;color:inherit}
+::selection{background:var(--ink);color:var(--inv)}
+[hidden]{display:none!important}
+
+
+/* ---------- the screen ---------- */
+.screen{position:relative;max-width:1440px;margin:0 auto;padding:22px 28px 0;text-shadow:var(--glow)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:31;box-shadow:inset 0 0 140px var(--vig)}
+.crt{animation:flick 9s infinite}
+@keyframes flick{0%,31%,31.8%,64%,64.6%,100%{opacity:1}31.4%{opacity:.93}64.3%{opacity:.96}}
+
+header{text-align:center;margin-bottom:50px}
+/* after the intro the banner folds into a slim bar: it slips away while you scroll down and comes back when you scroll up */
+header.mini{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 28px;margin:-22px -28px clamp(34px,8vh,84px);padding:12px 28px 10px;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+header.mini::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);border-bottom:2px dashed transparent;transition:background-color .2s,border-color .2s}
+header.mini.scrolled::before{background:color-mix(in srgb,var(--scr) 92%,transparent);border-bottom-color:var(--faint);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+header.mini.hide{transform:translateY(-100%)}   /* the question row, if docked, ends up at the very top */
+header.mini .banner{grid-column:2;grid-row:1;margin:0;cursor:pointer}
+header.mini .sub{display:contents;font-size:18px}
+header.mini .tag{grid-column:1;grid-row:1;justify-self:start}
+header.mini .facts{grid-column:3;grid-row:1;justify-self:end}
+header.mini .tag,header.mini .facts{animation:subIn .45s .35s both}
+@keyframes subIn{from{opacity:0}}
+/* the question docks into the bar: when the big one reaches the bar it shrinks, in place, into a second row of it
+   (the same sentence, drawn smaller, so the change is a plain scale). Past the chart it fades away */
+.hq{display:none}
+header.mini .hq{display:block;position:absolute;top:100%;left:50%;width:100vw;transform:translateX(-50%);padding:5px 16px 8px;text-align:center;pointer-events:none;transition:opacity .2s}
+header.mini .hq::before{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--hqp,0);background:color-mix(in srgb,var(--scr) 92%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:2px dashed var(--faint)}
+header.mini .hq.on{pointer-events:auto}
+header.mini .hq.gone{opacity:0;pointer-events:none}
+header.mini.docked::before{border-bottom-color:transparent}
+.hq-t{display:inline-block;font:22px/1.25 var(--pix);letter-spacing:.02em;white-space:nowrap;color:var(--dim);transform-origin:50% 0;visibility:hidden;cursor:pointer}
+.hq.show .hq-t{visibility:visible}
+.ghost{position:fixed;z-index:35;transform-origin:0 0;transition:transform .6s cubic-bezier(.65,0,.25,1);pointer-events:none}
+@media(max-width:1000px){header.mini .tag{display:none}}
+.panel + .panel{margin-top:76px}
+.banner{display:block;margin:4px auto 0}
+.sub{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font:21px/1.1 var(--pix);letter-spacing:.14em;color:var(--dim)}
+.sub b{font-weight:400;color:var(--ink)}
+.facts{display:inline-flex;gap:0 18px}
+
+
+/* ---------- weigh: the question; its two words open the picker ---------- */
+#t-weigh{position:relative;scroll-margin-top:72px}
+.prompt{font:clamp(30px,3.4vw,54px)/1.25 var(--pix);font-weight:400;margin:6px auto 26px;letter-spacing:.02em;min-height:1.25em;text-align:center;white-space:nowrap;color:var(--dim)}
+.prompt.wrap{white-space:normal}
+.pn{all:unset;cursor:pointer;color:var(--ink);font-size:1.2em;line-height:1.1;border:.065em solid var(--ink);padding:0 .2em;margin:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;white-space:inherit;transition:background .08s}
+.pn:hover,.pn:focus-visible{background:var(--faint)}
+.pn[aria-expanded=true]{background:var(--faint);border-color:var(--hi);color:var(--hi)}
+.pn:active{transform:translateY(1px)}
+
+/* ---------- the picker: a list that writes itself out of noise and breaks back into it ---------- */
+.picker{position:absolute;z-index:20;width:min(470px,100%);display:flex;flex-direction:column;max-height:min(580px,72vh);background:var(--scr);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--shade)}
+.picker.in{animation:pIn .15s steps(5) both}
+.picker.out{animation:pOut .21s steps(6) both;pointer-events:none}
+@keyframes pIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pOut{0%,45%{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}}
+.pf{all:unset;box-sizing:border-box;width:100%;font:24px/1 var(--pix);letter-spacing:.06em;text-transform:uppercase;padding:10px 12px 8px;border-bottom:2px solid var(--ink);caret-color:var(--hi)}
+.pf::placeholder{color:var(--dim);opacity:1}
+.list{position:relative;overflow-y:auto;flex:1;padding:2px 0 8px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent;overscroll-behavior:contain}
+.list::-webkit-scrollbar{width:10px}.list::-webkit-scrollbar-thumb{background:var(--ink);border:3px solid var(--scr)}
+.grp{font:18px/1 var(--pix);color:var(--dim);letter-spacing:.14em;padding:12px 12px 4px;white-space:pre}
+.opt{all:unset;box-sizing:border-box;display:block;width:100%;padding:3px 12px 2px;cursor:pointer;font:25px/1.05 var(--pix);text-transform:uppercase;letter-spacing:.03em;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.opt.on{background:var(--faint)}
+.opt[aria-selected=true]{background:var(--ink);color:var(--inv);text-shadow:none}
+.opt[aria-selected=true].on{background:var(--hi)}
+.opt.hit{animation:hit .16s steps(1) both;color:var(--inv);text-shadow:none}
+@keyframes hit{0%,66%{background:var(--hi)}33%,100%{background:var(--ink)}}
+.opt mark{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.nohit{padding:12px;font:22px/1 var(--pix);color:var(--dim);letter-spacing:.06em}
+
+/* ---------- weigh: the answer ---------- */
+.answer{display:grid;grid-template-areas:"a n b" "u u u";justify-content:center;align-items:center;column-gap:24px}
+.answer.stack{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "n n" "u u";justify-content:stretch;align-items:end;row-gap:18px;column-gap:16px}
+.art{margin:0;font:var(--afs,14px)/1.06 var(--mono);white-space:pre;text-align:left;text-shadow:.3px 0 0 currentColor,var(--glow)}
+#artA{grid-area:a;justify-self:end}
+#artB{grid-area:b;justify-self:start}
+.big{grid-area:n;justify-self:center;margin:0;font:500 var(--nfs,120px)/.8 "Inter","Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;white-space:nowrap;text-align:center;text-shadow:var(--glow)}
+.big .gap{display:inline-block;width:.2em}   /* a narrow gap between thousands */
+.unit{grid-area:u;justify-self:center;text-align:center;margin-top:12px;font:clamp(26px,2.3vw,36px)/1.1 var(--pix);letter-spacing:.06em;text-transform:uppercase;max-width:24em}
+.foot{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:18px}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;font:22px/1.2 var(--pix);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.meta span:empty{display:none}
+.meta span + span::before{content:"\00b7";margin:0 .6em}
+.btn{all:unset;cursor:pointer;font:24px/1 var(--pix);padding:6px 12px 5px;border:2px solid var(--ink);letter-spacing:.08em;white-space:nowrap}
+.btn:hover{background:var(--faint)}
+.btn:active{transform:translateY(1px)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--inv);text-shadow:none}
+.btn:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+/* the swap: two arrows; they lean apart on hover and run once round when pressed */
+.swap{all:unset;cursor:pointer;display:inline-flex;flex-direction:column;padding:6px 12px;font:20px/.86 var(--mono);white-space:pre;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.swap span{display:block;transition:transform .12s steps(2)}
+.swap:hover span:first-child{transform:translateX(.3em)}
+.swap:hover span:last-child{transform:translateX(-.3em)}
+.swap:hover,.swap.spin{color:var(--hi)}
+.swap:active{transform:translateY(2px)}
+.swap:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.ctrls{display:flex;align-items:center;gap:22px}
+/* the die: a small cube whose six faces are drawn in ascii. Thrown, it leaps and spins, lands slightly past its face and rocks back;
+   on impact it squashes and bounces once, its shadow puffs, little marks fly off and the pips flare up. It all runs on the compositor */
+.dice{all:unset;position:relative;cursor:pointer;display:inline-block;padding:12px 10px 11px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.die-hop{display:block}
+.die-sq{display:block;perspective:320px;transform-origin:50% 100%;transition:transform .07s}
+.dice:active .die-sq{transform:scale(.9)}
+.cube{position:relative;display:block;width:52px;height:52px;transform-style:preserve-3d}
+.cube .f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.cube .f pre{margin:0;font:10.5px/1 var(--mono);white-space:pre;text-shadow:.3px 0 0 currentColor,var(--glow)}
+.cube .f1{transform:translateZ(26px)}
+.cube .f6{transform:rotateY(180deg) translateZ(26px)}
+.cube .f2{transform:rotateY(90deg) translateZ(26px)}
+.cube .f5{transform:rotateY(-90deg) translateZ(26px)}
+.cube .f3{transform:rotateX(90deg) translateZ(26px)}
+.cube .f4{transform:rotateX(-90deg) translateZ(26px)}
+.die-shadow{position:absolute;left:0;right:0;bottom:0;text-align:center;font:10px/1 var(--mono);white-space:pre;color:var(--dim);opacity:.6;text-shadow:none}
+.dust{position:absolute;left:50%;bottom:9px;width:0;height:0;pointer-events:none}
+.dust b{position:absolute;left:-.27em;bottom:0;font:400 14px/1 var(--mono);opacity:0}
+.dice:hover,.dice.roll{color:var(--hi)}
+.dice:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.notes{margin:10px 0 0;max-width:1100px;font:13.5px/1.6 var(--text);color:var(--dim)}
+.notes b{font-weight:500;color:var(--ink)}
+
+/* ---------- weigh: the chart ---------- */
+.chartbox{margin-top:16px}
+.chead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px 0 0}
+.chead h2{margin:0;font:30px/1 var(--pix);font-weight:400;letter-spacing:.1em}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font:20px/1 var(--pix);color:var(--dim);letter-spacing:.08em}
+.ctl .grpb{display:flex;gap:5px;align-items:center}
+.ctl .btn{font-size:22px;padding:4px 9px 3px}
+#cv{display:block;width:100%;height:clamp(400px,70vh,720px);cursor:crosshair;touch-action:pan-y}
+.status{padding:8px 0 0;font:20px/1.2 var(--pix);letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+
+/* ---------- headings drawn in ascii ---------- */
+.ahead{display:block;margin:0 0 16px}
+.lead{font:24px/1.25 var(--pix);letter-spacing:.05em;margin:0 0 18px;color:var(--dim);text-transform:uppercase}
+
+/* ---------- stories ---------- */
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px}
+.story{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--ink);display:flex;flex-direction:column}
+.story .sh{display:flex;gap:10px;align-items:baseline;padding:7px 12px 5px;border-bottom:2px solid var(--ink);font:28px/1 var(--pix);letter-spacing:.05em;text-transform:uppercase}
+.story .no{color:var(--dim)}
+.story canvas{display:block;width:100%;height:120px}
+.story .d{padding:5px 12px 8px;border-top:2px dashed var(--faint);font:20px/1.1 var(--pix);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.story:hover,.story:focus-visible{background:var(--faint)}
+.story[aria-current=true] .sh{background:var(--ink);color:var(--inv);text-shadow:none}
+.story[aria-current=true] .no{color:var(--inv)}
+
+/* ---------- basket ---------- */
+.ledger{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:24px;align-items:start}
+.sheet{border:2px solid var(--ink);padding:12px 16px 16px}
+.lhead,.lrow{display:grid;grid-template-columns:7ch 8ch 1fr 11ch;gap:12px;align-items:baseline}
+.lhead{font:22px var(--pix);letter-spacing:.1em;color:var(--dim);border-bottom:2px dashed var(--ink);padding-bottom:5px;margin-bottom:6px}
+.lrow{padding:2px 0;font:23px/1.15 var(--pix);letter-spacing:.04em;text-transform:uppercase}
+.lrow input{all:unset;box-sizing:border-box;width:100%;text-align:right;border-bottom:2px dotted var(--ink);font:inherit;padding:0 2px}
+.lrow input:focus{background:var(--faint);border-bottom-style:solid}
+.lrow .pr{text-align:right}
+.lrow.zero{opacity:.45}
+.tot{border-top:2px dashed var(--ink);margin-top:10px;padding-top:8px;font:24px/1.3 var(--pix);letter-spacing:.06em;text-transform:uppercase}
+.tot div{display:flex;justify-content:space-between;gap:12px}
+.tot .big2{font-size:34px}
+.side{display:flex;flex-direction:column;align-items:center;gap:16px}
+.side pre{margin:0;font:clamp(14px,2vw,26px)/1.06 var(--mono);white-space:pre;text-shadow:.4px 0 0 currentColor,var(--glow)}
+
+/* ---------- about ---------- */
+.cols{columns:2 420px;column-gap:40px;font-size:16px;line-height:1.6}
+.cols p{margin:0 0 14px;break-inside:avoid}
+.cols b{font-weight:500;background:var(--faint);padding:0 .2em}
+.src{margin:18px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--dim)}
+.src li{margin:0 0 6px}.src li::before{content:"> "}
+.src a{color:var(--ink)}
+.cols,.src,.notes{text-shadow:none}   /* the glow suits the pictures, not the reading */
+
+/* ---------- ticker ---------- */
+.ticker{margin:26px -28px 0;border-top:2px solid var(--ink);overflow:hidden;white-space:nowrap;font:22px/1 var(--pix);letter-spacing:.06em;padding:9px 0 8px;background:var(--faint2)}
+.tk{display:inline-block;animation:tick 140s linear infinite}
+.tk span{margin:0 4px}.tk b{font-weight:400}.tk i{font-style:normal;color:var(--dim);margin:0 10px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker:hover .tk{animation-play-state:paused}
+
+
+@media(max-width:700px){
+  .screen{padding:12px 12px 0}
+  header{margin-bottom:30px}
+  header.mini{margin:-12px -12px 26px;padding:9px 12px 8px;column-gap:0}   /* only the name is shown, so no gaps beside it */
+  header.mini .sub{display:none}
+  header.mini .hq{padding:4px 10px 6px}
+  .panel + .panel{margin-top:52px}
+  .sub{font-size:17px;gap:2px 12px}
+  .prompt{font-size:28px;margin-bottom:20px}
+  .picker{width:100%}
+  .unit{font-size:24px}
+  .ticker{margin:20px -12px 0}
+  .stories{grid-template-columns:1fr}
+  .ledger{grid-template-columns:1fr}
+  #useBk{font-size:20px}   /* so the basket button fits a phone */
+  .lhead,.lrow{grid-template-columns:5ch 6ch 1fr 9ch;gap:8px}
+  .chead h2{font-size:26px}
+  .dial{right:10px;bottom:10px}
+  #cv{height:clamp(340px,62vh,520px)}
+}
+/* ---------- the colour wheel: small in the corner, large when opened ---------- */
+.dial{position:fixed;right:14px;bottom:14px;z-index:40;width:30px;height:30px;border-radius:50%;opacity:.4;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:width .24s cubic-bezier(.2,.9,.3,1.15),height .24s cubic-bezier(.2,.9,.3,1.15),opacity .15s}
+.dial:hover,.dial:focus-visible{opacity:.9;outline:none}
+.dial.open{width:min(290px,78vw);height:min(290px,78vw);opacity:1;cursor:default}
+.dial svg{display:block;width:100%;height:100%;overflow:visible;transform:rotate(-90deg);transition:transform .32s cubic-bezier(.2,.9,.3,1.1)}
+.dial.open svg{transform:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.22))}
+.dial path{stroke-width:1.5;transition:stroke-width .1s}
+.dial .seg{transition:transform .12s}
+.dial.open .seg{cursor:pointer}
+.dial.open .seg:hover,.dial.open .seg:focus-visible{transform:translate(var(--dx),var(--dy));outline:none}
+.dial .seg.on path{stroke-width:4.5}
+.dial .hub{fill:var(--ink);stroke:var(--scr);stroke-width:2}
+.dial.open .hub{fill:var(--scr);stroke:var(--ink);stroke-width:1.5;cursor:pointer}
+#t-weigh.held .answer,#t-weigh.held .foot,#t-weigh.held .notes,#t-weigh.held .chartbox{visibility:hidden}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="screen" id="screen">
+    <div class="crt">
+      <header id="hd">
+        <canvas class="banner" id="banner" role="img" aria-label="Measure in Goods" title="Measure in Goods"></canvas>
+        <div class="sub"><span class="tag">AN ALMANAC OF PRICES WITHOUT MONEY</span><span class="facts"><span><b id="nGoods"></b> GOODS</span><span><b id="span"></b></span></span></div>
+        <div class="hq" id="hq" aria-hidden="true"><div class="hq-t" id="hqT"></div></div>
+      </header>
+
+      <main>
+        <section class="panel" id="t-weigh" aria-label="Weigh">
+          <h1 class="prompt" id="prompt"></h1>
+          <div class="picker" id="picker" hidden>
+            <input class="pf" id="pf" type="text" placeholder="TYPE TO FILTER" autocomplete="off" spellcheck="false" aria-label="Filter the list">
+            <div class="list" id="plist" role="listbox"></div>
+          </div>
+          <div class="answer" id="answer">
+            <pre class="art" id="artA" aria-hidden="true"></pre>
+            <div class="big" id="big" role="img"></div>
+            <pre class="art" id="artB" aria-hidden="true"></pre>
+            <div class="unit" id="unit"></div>
+          </div>
+          <div class="foot">
+            <div class="meta"><span id="when"></span><span id="chg"></span></div>
+            <div class="ctrls">
+              <button type="button" class="swap" id="swap" aria-label="Turn it around" title="Turn it around"><span></span><span></span></button>
+              <button type="button" class="dice" id="dice" aria-label="Roll the die: a surprising pair" title="Roll the die (R)"><span class="die-shadow" aria-hidden="true"></span><span class="die-hop" id="dieHop" aria-hidden="true"><span class="die-sq" id="dieSq"><span class="cube" id="cube"></span></span></span><span class="dust" id="dust" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <div class="chartbox">
+            <canvas id="cv" role="img" aria-label="Chart of the ratio over time"></canvas>
+            <div class="chead">
+              <h2>== OVER THE YEARS ==</h2>
+              <div class="ctl">
+                <span class="grpb" id="ranges">RANGE <button class="btn" data-r="all">ALL</button><button class="btn" data-r="600">50Y</button><button class="btn" data-r="240">20Y</button><button class="btn" data-r="120">10Y</button></span>
+                <span class="grpb">SCALE <button class="btn" id="sLog">LOG</button><button class="btn" id="sLin">LIN</button></span>
+                <button class="btn" id="png">SAVE PNG</button>
+              </div>
+            </div>
+            <div class="status" id="status"></div>
+            <div class="notes" id="notes"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="t-stories" aria-label="Stories">
+          <canvas class="ahead" data-fig="STORIES" aria-hidden="true"></canvas>
+          <p class="lead">Twelve lines worth a look. Pick one to put it on the screen above.</p>
+          <div class="stories" id="stories"></div>
+        </section>
+
+        <section class="panel" id="t-basket" aria-label="Basket">
+          <canvas class="ahead" data-fig="BASKET" aria-hidden="true"></canvas>
+          <p class="lead">Fill your own basket. It becomes a yardstick like any other good.</p>
+          <div class="ledger">
+            <div class="sheet">
+              <div class="lhead"><span>QTY</span><span>UNIT</span><span>GOOD</span><span style="text-align:right">NOW</span></div>
+              <div id="bask"></div>
+              <div class="tot" id="rsum"></div>
+            </div>
+            <div class="side">
+              <pre id="bkArt" aria-hidden="true"></pre>
+              <button type="button" class="btn" id="useBk">[ WEIGH THINGS IN THIS BASKET ]</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="t-about" aria-label="About">
+          <canvas class="ahead" data-fig="ABOUT" aria-hidden="true"></canvas>
+          <div class="cols">
+            <p>Prices are usually quoted in money, and money itself changes. Here <b>anything is weighed against anything else</b>: the s&amp;p 500 in ounces of gold, a house in years of work, a barrel of oil in hours of work. Each number is a plain ratio of two monthly dollar prices, so the dollar cancels out.</p>
+            <p>No single yardstick is the true one. Gold, wheat and wages each tell a different story, and switching between them is the point. <b>Your basket</b> becomes a yardstick of its own.</p>
+            <p>The <b>bundles</b> come from an old idea: define money by a bundle of goods instead of by gold. Robert Hall's <b>ancap</b> (1982) was one concrete proposal: ammonium nitrate, copper, aluminium and plywood, worth one dollar at 1967 prices, chosen because together they followed consumer prices closely. The <b>new monetary economics</b> of Black, Fama and Hall (the "BFH system" of Greenfield and Yeager) went further and asked for a nearly comprehensive bundle as the unit of account; the closest thing here is <b>1983 dollars</b>, the consumer price index. The other bundles are fixed amounts of six metals, six staple foods or three fuels, each worth one dollar in 1967.</p>
+            <p><b>Assets that pay something</b> (stocks with their dividends, treasury bills, treasuries and corporate bonds) are counted as what <b>one dollar put in in January 1960</b> has become. The bonds are worked out from their monthly yields, a close model of a bond fund rather than a real one. <b>Land</b> is weighed without the house on it: a standard quarter-acre lot, from the land data of Morris Davis and the AEI Housing Center. <b>Farmland</b> is the USDA's average value of an acre, buildings included.</p>
+          </div>
+          <ul class="src" id="sources"></ul>
+        </section>
+      </main>
+
+      <footer class="ticker" aria-hidden="true"><div class="tk" id="ticker"></div></footer>
+    </div>
+  </div>
+
+
+<div class="dial" id="dial" tabindex="0" role="group" aria-label="Colour styles" aria-expanded="false"></div>
+
+<script src="data/goods.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const G = window.GOODS;
+const M = G.months, Y0 = +G.start.slice(0, 4), M0 = +G.start.slice(5) - 1;
+const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const mlab = i => { const t = M0 + i; return MON[t % 12] + ' ' + (Y0 + Math.floor(t / 12)); };
+const yearAt = i => Y0 + (M0 + i) / 12;
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MONOF = '"Share Tech Mono", ui-monospace, Menlo, Consolas, monospace';
+const NUMF = '"Inter", "Helvetica Neue", Helvetica, Arial, sans-serif';   /* the big number */
+
+/* ---------- what can be weighed ---------- */
+const ITEMS = Object.fromEntries(G.items.map(x => [x.id, x]));
+ITEMS.basket = {id: 'basket', thing: 'your basket', unit: 'baskets'};
+const GROUPS = [
+  ['money & work', ['usd', 'cpi', 'chf', 'eur', 'gbp', 'jpy', 'hour', 'year']],
+  ['assets', ['sp500', 'stocks', 'tbill', 'tbond', 'aaa', 'baa', 'house', 'lot', 'farm', 'bitcoin']],
+  ['goods', ['gold', 'silver', 'platinum', 'oil', 'copper', 'logs', 'wheat', 'rice', 'sugar', 'coffee', 'cocoa', 'beef']],
+  ['bundles', ['ancap', 'metals', 'food', 'energy', 'basket']],
+];
+const SYM = {usd: '$', cpi: 'Cp', chf: 'Fr', eur: 'Eu', gbp: 'Gb', jpy: 'Jp', hour: 'Hr', year: 'Yr',
+  sp500: 'Sp', stocks: 'St', tbill: 'Tb', tbond: 'Tn', aaa: 'Aa', baa: 'Ba', house: 'Ho', lot: 'Ld', farm: 'Fm', bitcoin: 'Bt',
+  gold: 'Au', silver: 'Ag', platinum: 'Pt', oil: 'Oi', copper: 'Cu', logs: 'Lg', wheat: 'Wh', rice: 'Ri', sugar: 'Su', coffee: 'Cf', cocoa: 'Cc', beef: 'Bf',
+  ancap: 'An', metals: 'Mt', food: 'Fd', energy: 'En', basket: 'Bk'};
+const BASKET_IDS = ['beef', 'coffee', 'rice', 'wheat', 'sugar', 'cocoa', 'oil', 'copper', 'gold', 'silver', 'hour', 'usd'];
+const BASKET_UNIT = {usd: 'dollars', hour: 'hours', oil: 'barrels', gold: 'oz', silver: 'oz'};
+const BASKET_NAME = id => ITEMS[id].unit.replace(/^(kg|oz|barrels|hours) of /, '').replace(/^dollars$/, 'cash');
+let basket = load('mig-basket', {beef: 1, coffee: 0.5, rice: 5, wheat: 10, sugar: 2, oil: 0.2});
+
+function price(id, i) {
+  if (id === 'basket') {
+    let s = 0, any = false;
+    for (const k in basket) { const q = basket[k]; if (!(q > 0)) continue; const p = price(k, i); if (!(p > 0)) return NaN; s += q * p; any = true; }
+    return any ? s : NaN;
+  }
+  const it = ITEMS[id]; if (it.one) return 1;
+  const v = it.v[i - it.from]; return v == null ? NaN : v;
+}
+function ratio(a, b) { const out = new Float64Array(M); for (let i = 0; i < M; i++) out[i] = price(a, i) / price(b, i); return out; }
+function extent(s) { let a = -1, b = -1; for (let i = 0; i < s.length; i++) if (isFinite(s[i])) { if (a < 0) a = i; b = i; } return [a, b]; }
+
+/* ---------- numbers ---------- */
+const thou = n => Math.round(n).toLocaleString('en-US').replace(/,/g, '\u202f');   /* 11 794: a narrow gap, not a comma */
+function fmt(v) {
+  if (!isFinite(v)) return '-';
+  const a = Math.abs(v);
+  if (a >= 1e9) return +(v / 1e9).toPrecision(3) + 'B';
+  if (a >= 1e6) return +(v / 1e6).toPrecision(3) + 'M';
+  if (a >= 10000) return thou(v);
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(1);
+  if (a >= 1) return v.toFixed(2);
+  if (a < 1e-4) return '1/' + fmt(1 / v);
+  return v.toPrecision(3);
+}
+function fmtTick(v) {
+  const a = Math.abs(v);
+  if (a >= 1e6) return (v / 1e6).toPrecision(3).replace(/\.?0+$/, '') + 'M';
+  if (a >= 1e4) return (v / 1e3).toPrecision(3).replace(/\.?0+$/, '') + 'K';
+  if (a >= 1) return String(+v.toPrecision(3));
+  return String(+v.toPrecision(2));
+}
+function change(a, b) {   /* 'up 37×', 'down 73%', 'up 12%' */
+  const f = b / a; if (!isFinite(f) || f <= 0) return '';
+  if (f >= 2) return 'up ' + (f >= 10 ? thou(f) : f.toFixed(1)) + '×';
+  const p = (f - 1) * 100, q = Math.abs(p), t = q >= 99 ? q.toFixed(q >= 99.9 ? 2 : 1) : String(Math.round(q));
+  return +t === 0 ? 'no change' : (p > 0 ? 'up ' : 'down ') + t + '%';
+}
+const usd = v => !isFinite(v) ? '-' : v >= 1000 ? '$' + thou(v) : v >= 1 ? '$' + v.toFixed(2) : '$' + v.toPrecision(3);
+
+/* ---------- big type: letters made of solid blocks with a drawn shadow ---------- */
+const ANSISRC = String.raw`
+@@0
+ ██████╗ 
+██╔═████╗
+██║██╔██║
+████╔╝██║
+╚██████╔╝
+ ╚═════╝ 
+@@1
+ ██╗
+███║
+╚██║
+ ██║
+ ██║
+ ╚═╝
+@@2
+██████╗ 
+╚════██╗
+ █████╔╝
+██╔═══╝ 
+███████╗
+╚══════╝
+@@3
+██████╗ 
+╚════██╗
+ █████╔╝
+ ╚═══██╗
+██████╔╝
+╚═════╝ 
+@@4
+██╗  ██╗
+██║  ██║
+███████║
+╚════██║
+     ██║
+     ╚═╝
+@@5
+███████╗
+██╔════╝
+███████╗
+╚════██║
+███████║
+╚══════╝
+@@6
+ ██████╗ 
+██╔════╝ 
+███████╗ 
+██╔═══██╗
+╚██████╔╝
+ ╚═════╝ 
+@@7
+███████╗
+╚════██║
+    ██╔╝
+   ██╔╝ 
+   ██║  
+   ╚═╝  
+@@8
+ █████╗ 
+██╔══██╗
+╚█████╔╝
+██╔══██╗
+╚█████╔╝
+ ╚════╝ 
+@@9
+ █████╗ 
+██╔══██╗
+╚██████║
+ ╚═══██║
+ █████╔╝
+ ╚════╝ 
+@@.
+   
+   
+   
+   
+██╗
+╚═╝
+@@,
+   
+   
+   
+   
+▄█╗
+▀═╝
+@@/
+    ██╗
+   ██╔╝
+  ██╔╝ 
+ ██╔╝  
+██╔╝   
+╚═╝    
+@@-
+      
+      
+█████╗
+╚════╝
+      
+      
+@@A
+ █████╗ 
+██╔══██╗
+███████║
+██╔══██║
+██║  ██║
+╚═╝  ╚═╝
+@@B
+██████╗ 
+██╔══██╗
+██████╔╝
+██╔══██╗
+██████╔╝
+╚═════╝ 
+@@D
+██████╗ 
+██╔══██╗
+██║  ██║
+██║  ██║
+██████╔╝
+╚═════╝ 
+@@E
+███████╗
+██╔════╝
+█████╗  
+██╔══╝  
+███████╗
+╚══════╝
+@@G
+ ██████╗ 
+██╔════╝ 
+██║  ███╗
+██║   ██║
+╚██████╔╝
+ ╚═════╝ 
+@@I
+██╗
+██║
+██║
+██║
+██║
+╚═╝
+@@K
+██╗  ██╗
+██║ ██╔╝
+█████╔╝ 
+██╔═██╗ 
+██║  ██╗
+╚═╝  ╚═╝
+@@M
+███╗   ███╗
+████╗ ████║
+██╔████╔██║
+██║╚██╔╝██║
+██║ ╚═╝ ██║
+╚═╝     ╚═╝
+@@N
+███╗   ██╗
+████╗  ██║
+██╔██╗ ██║
+██║╚██╗██║
+██║ ╚████║
+╚═╝  ╚═══╝
+@@O
+ ██████╗ 
+██╔═══██╗
+██║   ██║
+██║   ██║
+╚██████╔╝
+ ╚═════╝ 
+@@R
+██████╗ 
+██╔══██╗
+██████╔╝
+██╔══██╗
+██║  ██║
+╚═╝  ╚═╝
+@@S
+███████╗
+██╔════╝
+███████╗
+╚════██║
+███████║
+╚══════╝
+@@T
+████████╗
+╚══██╔══╝
+   ██║   
+   ██║   
+   ██║   
+   ╚═╝   
+@@U
+██╗   ██╗
+██║   ██║
+██║   ██║
+██║   ██║
+╚██████╔╝
+ ╚═════╝ 
+`;
+const ANSI = {' ': Array(6).fill('   ')};
+{
+  const L = ANSISRC.split('\n');
+  for (let i = 0; i < L.length; i++) {
+    if (!L[i].startsWith('@@') || L[i].length < 3) continue;
+    const rows = L.slice(i + 1, i + 7), w = Math.max(...rows.map(r => r.length));
+    ANSI[L[i][2]] = rows.map(r => r.padEnd(w));
+  }
+}
+const ANSI_H = 1.9;   /* a cell is 1.9 times as tall as it is wide, like a terminal */
+function ansiRows(str) {
+  const rows = ['', '', '', '', '', ''];
+  for (const ch of String(str).toUpperCase()) { const gl = ANSI[ch] || ANSI[' ']; for (let r = 0; r < 6; r++) rows[r] += gl[r]; }
+  return rows;
+}
+const ansiCols = rows => Math.max(...rows.map(r => r.length));
+/* the shadow is double lines; each corner is two bent strokes, in cell units */
+const SEG = (() => { const a = .3, b = .7, p = .38, q = .62; return {
+  '═': [[[0, p], [1, p]], [[0, q], [1, q]]], '║': [[[a, 0], [a, 1]], [[b, 0], [b, 1]]],
+  '╔': [[[a, 1], [a, p], [1, p]], [[b, 1], [b, q], [1, q]]], '╗': [[[0, p], [b, p], [b, 1]], [[0, q], [a, q], [a, 1]]],
+  '╚': [[[a, 0], [a, q], [1, q]], [[b, 0], [b, p], [1, p]]], '╝': [[[b, 0], [b, q], [0, q]], [[a, 0], [a, p], [0, p]]]}; })();
+function sizeCanvas(cnv, W, H, dprOverride) {
+  const dpr = dprOverride || Math.min(2, window.devicePixelRatio || 1), pw = Math.ceil(W * dpr), ph = Math.ceil(H * dpr);
+  cnv.style.width = W + 'px'; cnv.style.height = H + 'px';
+  if (cnv.width !== pw || cnv.height !== ph) { cnv.width = pw; cnv.height = ph; }
+  const c = cnv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); return c;
+}
+/* cells: [x, y, ch, noise] in css px. Blocks and shadows are drawn as shapes; noise is typed as ascii */
+function paintCells(c, cells, w) {
+  const h = w * ANSI_H, blocks = new Path2D(), lines = new Path2D(), noise = [];
+  for (const [x, y, ch, nz] of cells) {
+    if (nz) noise.push([x, y, ch]);
+    else if (ch === '█') blocks.rect(x, y, w + .5, h + .5);
+    else if (ch === '▀') blocks.rect(x, y, w + .5, h / 2);
+    else if (ch === '▄') blocks.rect(x, y + h / 2, w + .5, h / 2 + .5);
+    else if (SEG[ch]) for (const pl of SEG[ch]) pl.forEach(([u, v], n) => n ? lines.lineTo(x + u * w, y + v * h) : lines.moveTo(x + u * w, y + v * h));
+  }
+  c.lineWidth = Math.max(w < 4 ? .4 : 1, w * .11); c.strokeStyle = COL.dim; c.stroke(lines);
+  c.shadowColor = COL.glow; c.shadowBlur = Math.max(w < 4 ? 1 : 2, w * .5); c.fillStyle = COL.ink; c.fill(blocks); c.shadowBlur = 0;
+  if (noise.length) {
+    c.font = `${(w / ADV).toFixed(2)}px ${MONOF}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = COL.hi;
+    for (const [x, y, ch] of noise) c.fillText(ch, x + w / 2, y + h / 2);
+  }
+}
+function drawAnsi(cnv, rows, w, dprOverride) {
+  const h = w * ANSI_H, c = sizeCanvas(cnv, ansiCols(rows) * w, rows.length * h, dprOverride), cells = [];
+  rows.forEach((row, r) => { for (let k = 0; k < row.length; k++) if (row[k] !== ' ') cells.push([k * w, r * h, row[k], false]); });
+  paintCells(c, cells, w);
+}
+
+/* ---------- the banner: MIG unfolds into MEASURE IN GOODS ---------- */
+const NOISE_CH = '#%&@$*+=/\\|<>~:;?';
+const noiseCh = () => NOISE_CH[(Math.random() * NOISE_CH.length) | 0];
+let bannerMini = false;   /* after the intro: one small line in the bar at the top */
+const bannerDpr = () => bannerMini ? 4 : undefined;
+function bannerLayout() {
+  const W = $('banner').parentElement.clientWidth - 4; if (W <= 0) return null;
+  const lines = !bannerMini && W / ansiCols(ansiRows('MEASURE IN GOODS')) < 6 ? ['MEASURE', 'IN GOODS'] : ['MEASURE IN GOODS'];
+  const widths = lines.map(t => ansiCols(ansiRows(t))), cols = Math.max(...widths), rows = lines.length * 7 - 1;
+  const w = bannerMini ? Math.min(innerWidth < 700 ? 1.9 : 2.4, (W - 70) / cols) : Math.min(10, W / cols), letters = [];
+  lines.forEach((t, li) => {
+    let col = Math.floor((cols - widths[li]) / 2), word = null, prev = null;
+    for (const ch of t) {
+      const gl = ANSI[ch] || ANSI[' '];
+      if (ch === ' ') word = null;
+      else {
+        const l = {gl, col, row: li * 7, wd: gl[0].length, x: col, y: li * 7};
+        if (!word) { word = l; l.anchor = true; l.n = 0; } else { l.prev = prev; l.n = prev.n + 1; }
+        l.word = word; prev = l; letters.push(l);
+      }
+      col += gl[0].length;
+    }
+  });
+  return {w, h: w * ANSI_H, cols, rows, letters};
+}
+/* every visible cell of the banner; cellAt may hide a cell, swap it for noise or shift it */
+function bannerCells(L, cellAt) {
+  const cells = [];
+  L.letters.forEach((l, li) => l.gl.forEach((row, r) => {
+    for (let k = 0; k < row.length; k++) {
+      const ch = row[k]; if (ch === ' ') continue;
+      const out = cellAt ? cellAt(l, li, r, k, ch) : [ch, false, 0]; if (!out) continue;
+      cells.push([(l.x + k + (out[2] || 0)) * L.w, (l.y + r) * L.h, out[0], out[1]]);
+    }
+  }));
+  return cells;
+}
+let introOn = false, bannerImg = null;
+function drawBanner() {
+  if (introOn) return;
+  const L = bannerLayout(); if (!L) return;
+  const cnv = $('banner'), c = sizeCanvas(cnv, L.cols * L.w, L.rows * L.h, bannerDpr());
+  paintCells(c, bannerCells(L, null), L.w);
+  bannerImg = document.createElement('canvas'); bannerImg.width = cnv.width; bannerImg.height = cnv.height; bannerImg.getContext('2d').drawImage(cnv, 0, 0);
+}
+function intro() {
+  if (REDUCED) { drawBanner(); return; }
+  introOn = true;
+  const t0 = performance.now(), J = new Map(), rj = key => { let v = J.get(key); if (v == null) J.set(key, v = Math.random()); return v; };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const step = t => {
+    const e = t - t0, L = bannerLayout();
+    if (!L || e > 2600) { introOn = false; drawBanner(); return; }
+    /* M, I and G start side by side in the middle, then move to their places */
+    const anchors = L.letters.filter(l => l.anchor), gw = anchors.reduce((s, l) => s + l.wd, 0) + 2 * (anchors.length - 1);
+    let sx = Math.floor((L.cols - gw) / 2); const sy = (L.rows - 6) / 2, slide = ease(clamp01((e - 800) / 750));
+    anchors.forEach(l => { l.x = sx + (l.col - sx) * slide; l.y = sy + (l.row - sy) * slide; sx += l.wd + 2; });
+    /* the other letters slide out from behind the letter before them */
+    L.letters.forEach(l => {
+      if (l.anchor) return;
+      const start = l.word.x + l.word.wd - l.wd;
+      l.p = ease(clamp01((e - 1150 - l.n * 90) / 650)); l.x = start + (l.col - start) * l.p; l.y = l.word.y;
+    });
+    const cells = bannerCells(L, (l, li, r, k, ch) => {
+      const j = rj(li * 1000 + r * 100 + k);
+      if (l.anchor) { const at = 150 + (5 - r) * 100 + j * 160; return e < at - 200 ? null : e < at ? [noiseCh(), true] : [ch, false]; }
+      if (l.p <= 0 || l.x + k < l.prev.x + l.prev.wd - .01) return null;
+      return l.p < .45 + j * .5 ? [noiseCh(), true] : [ch, false];
+    });
+    paintCells(sizeCanvas($('banner'), L.cols * L.w, L.rows * L.h, bannerDpr()), cells, L.w);
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+/* now and then a soft light passes along the letters, slowly, left to right; it tints only the letters */
+function sheen() {
+  if (introOn || REDUCED || document.hidden || !bannerImg) return;
+  const cnv = $('banner'), c = cnv.getContext('2d'), img = bannerImg, W = cnv.width, H = cnv.height, t0 = performance.now(), dur = 2600;
+  const step = t => {
+    if (introOn || img !== bannerImg) return;   /* a fresh drawing (a resize) ends it */
+    const p = Math.min(1, (t - t0) / dur), x = (p * 1.5 - 0.25) * W, half = 0.15 * W;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.drawImage(img, 0, 0);
+    if (p < 1) {
+      const g = c.createLinearGradient(x - half, 0, x + half, H * 0.4);
+      g.addColorStop(0, rgba(COL.hi, 0)); g.addColorStop(0.5, rgba(COL.hi, .42)); g.addColorStop(1, rgba(COL.hi, 0));
+      c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, W, H);
+      requestAnimationFrame(step);
+    }
+    c.restore();
+  };
+  requestAnimationFrame(step);
+}
+/* characters from light to dense, for pictures drawn as shapes and read back as characters */
+const RAMP = ' .:-=+*#%@';
+/* ---------- the big number: plain text in Inter, figures all one width; points and gaps are narrower ---------- */
+let NADV = 0.62, NPT = 0.27;   /* width of a figure and of a point, in em */
+const numEm = str => [...str].reduce((w, ch) => w + (/[.,]/.test(ch) ? NPT : /\s/.test(ch) ? .2 : NADV), 0);
+const bigHTML = str => [...str].map(ch => /[.,]/.test(ch) ? `<span class="pt">${ch}</span>` : /\s/.test(ch) ? '<span class="gap"></span>' : esc(ch)).join('');
+
+/* ---------- ascii art for every good ---------- */
+const R = s => { const L = s.split('\n'); if (L[0] === '') L.shift(); while (L.length && !L[L.length - 1].trim()) L.pop(); return L; };
+const ctr = (t, w) => { t = String(t).slice(0, w); const l = Math.floor((w - t.length) / 2); return ' '.repeat(l) + t + ' '.repeat(w - t.length - l); };
+const norm = L => { const w = Math.max(...L.map(x => x.length)); return L.map(x => x.padEnd(w)); };
+/* a box in perspective; the front face carries the lines */
+function box(lines, wi = 18, d = 3) {
+  const hf = lines.length + 1, out = [' '.repeat(d + 2) + '_'.repeat(wi + 1)];
+  for (let j = 1; j <= d; j++) out.push(' '.repeat(d + 2 - j) + '/' + (j === d ? '_' : ' ').repeat(wi) + '/' + ' '.repeat(j - 1) + '|');
+  for (let k = 0; k < hf; k++) {
+    const m = hf - 1 - k, side = m >= d ? ' '.repeat(d - 1) + '|' : ' '.repeat(m) + '/' + ' '.repeat(d - 1 - m);
+    out.push('  |' + (k === hf - 1 ? '_'.repeat(wi) : ctr(lines[k], wi)) + '|' + side);
+  }
+  return out;
+}
+function hcat(gap, ...arts) {
+  const H = Math.max(...arts.map(a => a.length));
+  const cols = arts.map(a => { const n = norm(a), w = n[0].length; return [...Array(H - a.length).fill(' '.repeat(w)), ...n]; });
+  return Array.from({length: H}, (_, r) => cols.map(c => c[r]).join(' '.repeat(gap)));
+}
+const grid = (w, h) => Array.from({length: h}, () => Array(w).fill(' '));
+function put(gr, art, x, y) { art.forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== ' ' && gr[y + r] && c + x < gr[0].length) gr[y + r][x + c] = ch; })); }
+const coin = t => R(String.raw`
+      .-''''''-.
+    .'  ______  '.
+   /   /      \   \
+  |   |${ctr(t, 8)}|   |
+   \   \______/   /
+    '.          .'
+      '-......-'`);
+const cert = (a, b, c) => [' .------------------------.', ' | ~~~~~~~~~~~~~~~~~~~~~~ |', ' |' + ctr(a, 24) + '|', ' |' + ctr(b, 24) + '|', ' |' + ctr('', 24) + '|',
+  ' |' + ctr(c, 24) + '|', ' |  (*)        No. 1960   |', ' | ~~~~~~~~~~~~~~~~~~~~~~ |', " '------------------------'"];
+function candles() {
+  const spec = [[5, 6, 7, 7, 1], [4, 5, 6, 7, 0], [4, 4, 6, 6, 1], [2, 3, 5, 6, 1], [3, 4, 5, 5, 0], [1, 2, 4, 5, 1], [0, 1, 3, 4, 1]];
+  const W = spec.length * 4 + 1, gr = grid(W, 9);
+  spec.forEach(([wt, bt, bb, wb, f], n) => { const x = 1 + n * 4; for (let r = wt; r <= wb; r++) gr[r][x + 1] = '|'; for (let r = bt; r <= bb; r++) { gr[r][x] = '['; gr[r][x + 1] = f ? '#' : ' '; gr[r][x + 2] = ']'; } });
+  for (let c = 0; c < W; c++) gr[8][c] = (c - 2) % 4 === 0 ? '+' : '-';
+  return gr.map(r => r.join(''));
+}
+function logsArt() {
+  const log = [' .--. ', '( () )', " '--' "], gr = grid(22, 7);
+  put(gr, log, 8, 0); put(gr, log, 4, 2); put(gr, log, 12, 2); put(gr, log, 0, 4); put(gr, log, 8, 4); put(gr, log, 16, 4);
+  return gr.map(r => r.join(''));
+}
+/* a round clock: the thick rim and its hour notches are drawn as shapes and read back as characters, like the big number,
+   so it is truly round; the numbers and the two hands are plain characters on top */
+function clockArt() {
+  const cols = 31, rows = 15, CW = .55, RH = 1.06, S = 6, ring = 1.3;   /* sizes in em; a character is .55 wide and 1.06 tall */
+  const cx = cols * CW / 2, cy = rows * RH / 2, R = Math.min(cx, cy) - .15, out = [];
+  for (let r = 0; r < rows; r++) {
+    let line = '';
+    for (let q = 0; q < cols; q++) {
+      let n = 0;
+      for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) {
+        const x = (q + (i + .5) / S) * CW - cx, y = (r + (j + .5) / S) * RH - cy, d = Math.hypot(x, y);
+        const a = (Math.atan2(x, -y) * 180 / Math.PI + 360) % 30;   /* a small notch on the inside of the rim at every hour */
+        if (d <= R && d >= R - ring || d < R - ring && d > R - ring - .55 && (a < 3.2 || a > 26.8)) n++;
+      }
+      line += RAMP[Math.min(RAMP.length - 1, Math.round(Math.pow(n / S / S, .75) * (RAMP.length - 1)))];
+    }
+    out.push(line);
+  }
+  const put = (r, c, t) => { out[r] = out[r].slice(0, c) + t + out[r].slice(c + t.length); };
+  put(2, 14, '12'); put(7, 5, '9'); put(7, 25, '3'); put(12, 15, '6');
+  for (let r = 4; r < 7; r++) put(r, 15, '|');   /* minute hand to 12 */
+  put(7, 15, 'o----');                           /* hour hand to 3 */
+  return out;
+}
+const ART = {
+  usd: coin('$ 1'), chf: coin('CHF'), eur: coin('EUR'), gbp: coin('GBP'), jpy: coin('JPY'), bitcoin: coin('BTC'),
+  cpi: R(String.raw`
+     _______________________
+    /  ()                   |
+   <    ${ctr('WHAT $1 BOUGHT', 18)}  |
+    \_______${ctr('IN 1982-84', 10).replace(/ /g, '_')}______|`),
+  hour: clockArt(),
+  year: R(String.raw`
+   .--[]-------[]--.
+   |   ONE  YEAR   |
+   |---------------|
+   | M  T  W  T  F |
+   | #  #  #  #  # |
+   | #  #  #  #  # |
+   | #  #  #  #  # |
+   '---------------'`),
+  sp500: candles(),
+  stocks: cert('STOCK CERTIFICATE', 'S&P 500 + DIVIDENDS', 'ONE DOLLAR OF 1960'),
+  tbill: cert('TREASURY BILL', '3 MONTHS, ROLLED OVER', 'ONE DOLLAR OF 1960'),
+  tbond: cert('TREASURY NOTE', '10 YEARS', 'ONE DOLLAR OF 1960'),
+  aaa: cert('CORPORATE BOND', 'RATED  A A A', 'ONE DOLLAR OF 1960'),
+  baa: cert('CORPORATE BOND', 'RATED  B A A', 'ONE DOLLAR OF 1960'),
+  house: R(String.raw`
+              (
+               )
+         ____||____
+        /          \
+       /            \
+      /______________\
+       |  __    __  |
+       | |  |  |__| |
+       | |  |  |__| |
+       |_|__|_______|`),
+  lot: ['  +==+==+==+==+==+==+==+', '  ||                  ||', '  || ,  .  ,  .  ,  . ||', '  ||' + ctr('1/4 ACRE', 18) + '||', '  ||' + ctr('NO HOUSE', 18) + '||',
+    '  || .  ,  .  ,  .  , ||', '  ||                  ||', '  +==+==+==+==+==+==+==+'],
+  farm: R(String.raw`
+         /\
+        /  \
+       / /\ \
+      / /  \ \
+     /_/____\_\
+     |  |XX|  |    ,,,,,,,,,,
+     |__|XX|__|   ,,,,,,,,,,,,
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  //////////////////////////////`),
+  gold: box(['', 'G O L D', '1 OZ   999.9']),
+  silver: box(['', 'S I L V E R', '1 OZ   999']),
+  platinum: box(['', 'P L A T I N U M', '1 OZ   999.5']),
+  oil: ['    .------------------.', '   (____________________)', '   |                    |', '   |====================|', '   |' + ctr('CRUDE OIL', 20) + '|',
+    '   |' + ctr('159 LITRES', 20) + '|', '   |====================|', '   |                    |', '   (____________________)'],
+  copper: [' .===.                  .===.', ' |   |==================|   |', ' |   |' + ctr('C O P P E R', 18) + '|   |', ' |   |==================|   |', " '==='                  '==='"],
+  logs: logsArt(),
+  wheat: R(String.raw`
+     \\ | //
+    \\\ | ///
+     \\\|///
+      \\|//
+       )|(
+      ==#==
+       /|\
+      / | \
+     /  |  \
+`),
+  rice: R(String.raw`
+       . : . : . : .
+    .:::::::::::::::::.
+   (___________________)
+    \                 /
+     \      RICE     /
+      \_____________/
+        '---------'`),
+  sugar: hcat(1, box([''], 7, 2), box(['SUGAR', ''], 9, 2)),
+  coffee: R(String.raw`
+        (  )  (
+         )  (  )
+       .__________.
+       |          |__
+       |  COFFEE  |  |
+       |          |__|
+       \__________/
+        '--------'`),
+  cocoa: ['   ._______________.', '   |___|___|___|___|', '   |___|___|___|___|', '   |___|___|___|___|', '   |~~ C O C O A ~~|', "   '---------------'"],
+  beef: R(String.raw`
+      _.--------._
+    .'    .--.    '.
+   /     ( () )     \
+  |       '--'       |
+   \    ~~~~~~~~    /
+    '.____________.'`),
+  ancap: box(['A N C A P', '33 NITRATE  12 CU', '36 ALU  19 PLYWOOD'], 20),
+  metals: box(['M E T A L S', 'AL  CU  PB', 'NI  SN  ZN'], 18),
+  food: box(['F O O D', 'WHEAT MAIZE RICE', 'SOY SUGAR BEEF'], 18),
+  energy: box(['E N E R G Y', 'CRUDE OIL', '2 x NATURAL GAS'], 18),
+  basket: R(String.raw`
+        .--------.
+       /          \
+  ____/____________\____
+  \/\/\/\/\/\/\/\/\/\/\/
+   \/\/\/\/\/\/\/\/\/\/
+    \________________/`),
+};
+for (const k in ART) ART[k] = norm(ART[k]);
+const artOf = id => ART[id] || norm(coin(SYM[id]));
+
+/* ---------- fitting ascii into its box ---------- */
+let ADV = 0.55;   /* width of one character, in em */
+function measure() {
+  const c = document.createElement('canvas').getContext('2d'); c.font = `100px ${MONOF}`; ADV = c.measureText('MMMMMMMMMM').width / 1000 || 0.55;
+  const m = document.createElement('span');   /* figures as the page sets them: tabular, slightly tight */
+  m.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:500 100px/1 ${NUMF};font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em`;
+  document.body.appendChild(m);
+  m.textContent = '0000000000'; NADV = m.getBoundingClientRect().width / 1000 || 0.62;
+  m.textContent = '..........'; NPT = m.getBoundingClientRect().width / 1000 || 0.27;
+  m.remove();
+}
+const fitSize = (cols, width, min, max) => Math.max(min, Math.min(max, width / (cols * ADV)));
+function drawHeads() {
+  document.querySelectorAll('.ahead').forEach(p => {
+    const W = p.parentElement.clientWidth; if (!W) return;
+    const rows = ansiRows(p.dataset.fig); drawAnsi(p, rows, Math.min(9, W / ansiCols(rows)));
+  });
+}
+
+/* ---------- state ---------- */
+const DEF = {a: 'house', b: 'year', scale: 'log', r: 'all'};   /* the page opens on a house in years of work */
+let st = (s => Object.assign({}, DEF, {scale: s.scale || DEF.scale, r: s.r || DEF.r}))(load('mig-state', {}));   /* the pair comes from the link, not from last time */
+{ const h = location.hash.slice(1).split('/'); if (ITEMS[h[0]] && ITEMS[h[1]]) { st.a = h[0]; st.b = h[1]; } }
+if (!ITEMS[st.a] || !ITEMS[st.b]) Object.assign(st, DEF);
+function store() { save('mig-state', st); history.replaceState(null, '', '#' + st.a + '/' + st.b); }
+
+/* ---------- view: what is on screen, eased between ranges ---------- */
+const tf = v => st.scale === 'log' ? Math.log10(v) : v;
+let ser = ratio(st.a, st.b), ext = extent(ser);
+function rangeOf(r) {
+  const [a, b] = ext; let out = [a, b];
+  if (Array.isArray(r)) out = [Math.max(a, r[0]), Math.min(b, r[1])];
+  else if (r !== 'all' && r != null) out = [Math.max(a, b - +r), b];
+  return out[1] - out[0] < 6 ? [a, b] : out;
+}
+function domain(s, i0, i1, f = tf, lin = st.scale === 'lin') {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = Math.max(0, Math.floor(i0)); i <= Math.min(M - 1, Math.ceil(i1)); i++) { const v = s[i]; if (isFinite(v) && v > 0) { const t = f(v); if (t < lo) lo = t; if (t > hi) hi = t; } }
+  if (!isFinite(lo)) return [0, 1];
+  if (lin) lo = Math.min(lo, 0);
+  const pad = (hi - lo || Math.abs(hi) || 1) * 0.08;
+  return [lin ? lo : lo - pad, hi + pad];
+}
+function target() { const [i0, i1] = rangeOf(st.r); const [lo, hi] = domain(ser, i0, i1); return {i0, i1, lo, hi}; }
+let view = target();
+let anim = null, sweep = null;   /* anim eases the range; sweep draws a new line from left to right */
+const ease = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+function retarget(newSer, mode) {   /* mode: 'sweep' (new pair), 'ease' (new range), 'instant' */
+  ser = newSer; ext = extent(ser);
+  const to = target();
+  if (mode === 'instant' || REDUCED) { anim = null; sweep = null; view = to; draw(); return; }
+  if (mode === 'sweep') { view = to; anim = null; sweep = {t0: performance.now(), dur: 750}; }
+  else anim = {from: {...view}, to, t0: performance.now(), dur: 600};
+  loop();
+}
+let raf = 0;
+function loop() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame(t) {
+  raf = 0;
+  if (anim) {
+    const p = Math.min(1, (t - anim.t0) / anim.dur), e = ease(p), A = anim.from, B = anim.to, l = (x, y) => x + (y - x) * e;
+    view = {i0: l(A.i0, B.i0), i1: l(A.i1, B.i1), lo: l(A.lo, B.lo), hi: l(A.hi, B.hi)};
+    if (p >= 1) { anim = null; view = B; } else loop();
+  }
+  if (sweep) { if (t - sweep.t0 >= sweep.dur) sweep = null; else loop(); }
+  draw(t);
+}
+
+/* ---------- the chart, drawn in character cells ---------- */
+const cv = $('cv'), g = cv.getContext('2d');
+let hover = null, pin = null, brush = null, HL = null, geo = null;
+let COL;   /* the colours drawn on canvas; they follow the colour style */
+function setCOL() {
+  const t = THEMES[document.documentElement.dataset.theme] || THEMES.kaki;
+  COL = {ink: t.ink, hi: t.hi, dim: rgba(t.ink, .6), faint: rgba(t.ink, .42), ghost: rgba(t.ink, .22), bg: t.bg, inv: t.inv, glow: rgba(t.glow || t.hi, .55),
+    fill0: rgba(t.ink, .2), fill1: rgba(t.ink, 0), brush: rgba(t.ink, .12)};
+}
+setCOL();
+function niceLin(lo, hi, n) {
+  const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v); return out;
+}
+function yTicks(lo, hi, n, lin) {
+  if (lin) return niceLin(lo, hi, n).filter(v => v >= 0);
+  if (hi - lo < 0.6) return niceLin(Math.pow(10, lo), Math.pow(10, hi), n);
+  const out = [], mults = hi - lo > n * 0.9 ? [1] : hi - lo > n * 0.45 ? [1, 3] : [1, 2, 5];
+  for (let k = Math.floor(lo); k <= Math.ceil(hi); k++) for (const m of mults) { const v = m * Math.pow(10, k), t = Math.log10(v); if (t >= lo && t <= hi) out.push(v); }
+  return out;
+}
+/* the chart: a precise line, every month a point; labels in the terminal font */
+function renderChart(c, W, H, o) {
+  const k = o.k || 1, mini = !!o.mini, f = o.tf || tf, lin = o.lin ?? st.scale === 'lin', fz = (o.fs || 20) * k;
+  const X0 = mini ? 2 * k : 14 * k, T0 = mini ? 8 * k : 22 * k;
+  const PW = W - X0 - (mini ? 2 * k : Math.round(fz * 3.6)), PH = H - T0 - (mini ? 8 * k : Math.round(fz * 1.8));
+  const v = o.v, s = o.s, span = Math.max(1e-9, v.i1 - v.i0);
+  const X = i => X0 + (i - v.i0) / span * PW, Y = t => T0 + (1 - (t - v.lo) / Math.max(1e-12, v.hi - v.lo)) * PH;   /* T0: top of the plot (Y0 is the first year) */
+  if (o.bg) { c.fillStyle = o.bg; c.fillRect(0, 0, W, H); } else c.clearRect(0, 0, W, H);
+  const PIX = `${fz}px VT323, ${MONOF}`;
+  if (!mini) {
+    c.font = PIX; c.lineWidth = 1.5 * k; c.strokeStyle = COL.faint;
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    for (const t of yTicks(v.lo, v.hi, Math.max(3, Math.floor(PH / (64 * k))), lin)) {
+      const y = Math.round(Y(f(t))) + .5; if (y < T0 - 1 || y > T0 + PH + 1) continue;
+      c.fillStyle = COL.dim; c.fillText('- ' + fmtTick(t), X0 + PW + 6 * k, y);
+    }
+    const years = span / 12, maxN = Math.max(2, PW / (95 * k)), step = [1, 2, 5, 10, 20, 25, 50, 100].find(n => years / n <= maxN) || 100;
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let yr = Math.ceil(yearAt(v.i0) / step) * step; yr <= yearAt(v.i1); yr += step) {
+      const x = Math.round(X((yr - Y0) * 12 - M0)) + .5; if (x < X0 || x > X0 + PW) continue;
+      c.beginPath(); c.moveTo(x, T0 + PH); c.lineTo(x, T0 + PH + 5 * k); c.stroke();   /* a tick on the axis, no grid line */
+      c.fillStyle = COL.dim; c.fillText(String(yr), x, T0 + PH + 8 * k);
+    }
+    c.beginPath();
+    c.moveTo(X0, T0 + PH + .5); c.lineTo(X0 + PW, T0 + PH + .5); c.moveTo(X0 + PW + .5, T0 - 6 * k); c.lineTo(X0 + PW + .5, T0 + PH); c.stroke();
+  }
+  /* the line, split where a price is missing */
+  const iEnd = o.reveal == null ? v.i1 : v.i0 + span * Math.max(0, o.reveal), segs = []; let sg = [];
+  for (let i = Math.max(0, Math.floor(v.i0)); i <= Math.min(M - 1, Math.ceil(iEnd)); i++) {
+    const x = s[i]; if (isFinite(x) && x > 0) sg.push([X(i), Y(f(x))]); else if (sg.length) { segs.push(sg); sg = []; }
+  }
+  if (sg.length) segs.push(sg);
+  c.save(); c.beginPath(); c.rect(X0, 0, Math.max(0, X(Math.min(iEnd, v.i1)) - X0), H); c.clip();
+  const grad = c.createLinearGradient(0, T0, 0, T0 + PH); grad.addColorStop(0, COL.fill0); grad.addColorStop(1, COL.fill1);
+  for (const p of segs) { c.beginPath(); c.moveTo(p[0][0], T0 + PH); p.forEach(([x, y]) => c.lineTo(x, y)); c.lineTo(p[p.length - 1][0], T0 + PH); c.closePath(); c.fillStyle = grad; c.fill(); }
+  c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = COL.ink; c.lineWidth = (mini ? 1.7 : 2.6) * k; c.shadowColor = COL.glow; c.shadowBlur = 6 * k;
+  for (const p of segs) { c.beginPath(); p.forEach(([x, y], n) => n ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
+  c.shadowBlur = 0; c.restore();
+  if (o.reveal != null && o.reveal < 1 && segs.length) {   /* the drawing head */
+    const p = segs[segs.length - 1], [hx, hy] = p[p.length - 1];
+    c.fillStyle = COL.hi; c.shadowColor = COL.glow; c.shadowBlur = 10 * k; c.beginPath(); c.arc(hx, hy, 5 * k, 0, 7); c.fill(); c.shadowBlur = 0;
+  }
+  /* highs and lows, flagged */
+  if (o.marks && !mini) o.marks.forEach(([i, lab], n) => {
+    if (i < v.i0 || i > v.i1 || !isFinite(s[i])) return;
+    const x = X(i), y = Y(f(s[i])), L = lab.toUpperCase();
+    c.font = PIX; const tw = c.measureText(L).width, bw = tw + 14 * k, bh = fz * 1.15;
+    let by = n === 0 ? y - 14 * k - bh : y + 14 * k;
+    if (by < 2 * k) by = y + 14 * k; if (by + bh > T0 + PH) by = y - 14 * k - bh;
+    const bx = Math.max(X0, Math.min(X0 + PW - bw, x - bw / 2));
+    c.strokeStyle = COL.ink; c.lineWidth = 1.5 * k; c.beginPath(); c.moveTo(x, y); c.lineTo(x, by < y ? by + bh : by); c.stroke();
+    c.fillStyle = COL.bg; c.fillRect(bx, by, bw, bh); c.strokeRect(bx + .75 * k, by + .75 * k, bw - 1.5 * k, bh - 1.5 * k);
+    c.fillStyle = COL.ink; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L, bx + bw / 2, by + bh / 2 + k);
+    c.beginPath(); c.arc(x, y, 4.5 * k, 0, 7); c.fill(); c.fillStyle = COL.bg; c.beginPath(); c.arc(x, y, 2 * k, 0, 7); c.fill();
+  });
+  return {X0, Y0: T0, PW, PH, X, Y, v, k, fz, f, xToI: x => v.i0 + (x - X0) / PW * span};
+}
+function overlay(c, gm, cursor, tag) {
+  if (cursor == null || !gm || !isFinite(ser[cursor])) return;
+  const k = gm.k, x = gm.X(cursor), y = gm.Y(gm.f(ser[cursor]));
+  if (tag) { c.strokeStyle = COL.dim; c.lineWidth = k; c.setLineDash([3 * k, 4 * k]); c.beginPath(); c.moveTo(Math.round(x) + .5, gm.Y0); c.lineTo(Math.round(x) + .5, gm.Y0 + gm.PH); c.stroke(); c.setLineDash([]); }
+  c.fillStyle = COL.hi; c.shadowColor = COL.glow; c.shadowBlur = 10 * k; c.beginPath(); c.arc(x, y, 5.5 * k, 0, 7); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = COL.bg; c.beginPath(); c.arc(x, y, 2.2 * k, 0, 7); c.fill();
+  if (!tag) return;
+  const L = ` ${fmt(ser[cursor])} · ${mlab(cursor)} `.toUpperCase();
+  c.font = `${gm.fz * 1.1}px VT323, ${MONOF}`;
+  const bw = c.measureText(L).width + 8 * k, bh = gm.fz * 1.3;
+  const bx = x + 14 * k + bw < gm.X0 + gm.PW ? x + 14 * k : x - 14 * k - bw, by = Math.max(gm.Y0, Math.min(gm.Y0 + gm.PH - bh, y - bh - 10 * k));
+  c.fillStyle = COL.ink; c.fillRect(bx, by, bw, bh);
+  c.fillStyle = COL.inv; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(L, bx + bw / 2, by + bh / 2 + k);
+}
+const base = document.createElement('canvas');
+let baseKey = '';
+const chartFs = () => Math.max(17, Math.min(23, cv.clientWidth / 58));
+function cursorIdx() { if (hover != null) return hover; if (pin != null) return pin; return Math.min(ext[1], Math.floor(view.i1)); }
+function draw(t) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+  if (!W || !H) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const moving = !!anim || !!sweep, fs = chartFs();
+  const reveal = sweep ? ease(Math.min(1, ((t || performance.now()) - sweep.t0) / sweep.dur)) : null;
+  const key = [W, H, fs, ADV, view.i0, view.i1, view.lo, view.hi, st.a, st.b, st.scale, bver, HL ? HL.map(m => m[0]).join() : ''].join('|');
+  if (moving || key !== baseKey) {
+    base.width = W; base.height = H;
+    geo = renderChart(base.getContext('2d'), W, H, {s: ser, v: view, k: dpr, fs, reveal, marks: moving ? null : HL});
+    baseKey = moving ? '' : key;
+  }
+  g.clearRect(0, 0, W, H); g.drawImage(base, 0, 0);
+  if (!moving) overlay(g, geo, cursorIdx(), hover != null || pin != null);
+  if (brush && geo) {
+    const x0 = Math.min(brush.x0, brush.x1) * dpr, x1 = Math.max(brush.x0, brush.x1) * dpr, y = geo.Y0, h = geo.PH;
+    g.fillStyle = COL.brush; g.fillRect(x0, y, x1 - x0, h);
+    g.strokeStyle = COL.ink; g.lineWidth = dpr; g.setLineDash([4 * dpr, 3 * dpr]); g.strokeRect(x0 + .5, y + .5, x1 - x0 - 1, h - 1); g.setLineDash([]);
+  }
+  hero(cursorIdx());
+}
+
+/* ---------- the answer ---------- */
+let flipNext = false, bigStr = '', bigTok = 0;
+/* the widest figure this pair ever shows: the number's slot is that wide, so the pictures sit close and stay put while you hover */
+let slotFor = null, slotStr = '0';
+function slotRef() {
+  if (slotFor === ser) return slotStr;
+  slotFor = ser; slotStr = '0'; let best = 0;
+  for (const v of ser) { if (!isFinite(v)) continue; const t = fmt(v), w = numEm(t); if (w > best) { best = w; slotStr = t; } }
+  return slotStr;
+}
+function ansGeom() {   /* wide: picture | number | picture, close together and centred. narrow: the two pictures above the number */
+  const box = $('answer'), W = box.clientWidth, wide = W >= 720;
+  const gap = wide ? Math.round(Math.max(20, Math.min(44, W * 0.03))) : 16;
+  const artW = wide ? Math.min(W * 0.2, 250) : (W - gap) / 2, room = wide ? Math.min(W - 2 * artW - 2 * gap, 1000) : W - 8;
+  const fs = Math.min(wide ? 210 : 160, room / numEm('0000.00'));   /* up to about six figures the size stays put */
+  const numW = Math.ceil(Math.min(room, numEm(slotRef()) * fs)) + 8, artH = wide ? fs * .76 : Math.max(fs * .66, 110);   /* a picture is as tall as the digits */
+  box.classList.toggle('stack', !wide);
+  box.style.columnGap = gap + 'px';
+  box.style.gridTemplateColumns = wide ? `${Math.round(artW)}px ${numW}px ${Math.round(artW)}px` : '';
+  return {artW, numW, artH, fs};
+}
+function fitBig(str) {
+  const {numW, fs} = ansGeom(), el = $('big');
+  el.style.setProperty('--nfs', Math.min(fs, (numW - 8) / numEm(str)).toFixed(1) + 'px');
+  el.style.minHeight = (fs * .8).toFixed(1) + 'px';
+}
+function setBig(str, animate) {
+  const el = $('big');
+  if (str === bigStr && !animate) return;
+  bigStr = str; el.setAttribute('aria-label', str); fitBig(str);
+  if (!animate || REDUCED) { bigTok++; el.innerHTML = bigHTML(str); return; }
+  /* roll-in: every digit spins through other digits and lands, left to right with a little scatter */
+  const tok = ++bigTok, t0 = performance.now(), chars = [...str], n = chars.length, lock = chars.map((_, q) => 60 + q / n * 260 + Math.random() * 90);
+  const step = t => {
+    if (tok !== bigTok) return;
+    const e = t - t0; let done = true;
+    el.innerHTML = bigHTML(chars.map((ch, q) => !/\d/.test(ch) || e > lock[q] ? ch : (done = false, String(Math.random() * 10 | 0))).join(''));
+    if (!done) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function fitArt(pre) {
+  const L = artOf(pre.dataset.id || 'usd'), {artW, artH} = ansGeom(), cols = Math.max(24, L[0].length);
+  pre.style.setProperty('--afs', Math.max(6, Math.min(16, artW / (cols * ADV), artH / (L.length * 1.06))).toFixed(2) + 'px');
+}
+function showArt(pre, id, animate) {
+  const L = artOf(id), text = L.join('\n');
+  pre.dataset.id = id; fitArt(pre);
+  if (!animate || REDUCED) { pre.tok = (pre.tok || 0) + 1; pre.textContent = text; return; }
+  const chars = [...text], order = chars.map(() => Math.random()), t0 = performance.now(), dur = 400, tok = pre.tok = (pre.tok || 0) + 1;
+  const step = t => {
+    if (pre.tok !== tok) return;
+    const p = Math.min(1.15, (t - t0) / dur);
+    pre.textContent = chars.map((ch, i) => ch === '\n' || ch === ' ' ? ch : order[i] < p - 0.15 ? ch : order[i] < p ? noiseCh() : ' ').join('');
+    if (p < 1.15) requestAnimationFrame(step); else pre.textContent = text;
+  };
+  requestAnimationFrame(step);
+}
+function hero(i) {
+  const v = ser[i];
+  setBig(fmt(v), flipNext); flipNext = false;
+  $('when').textContent = (isFinite(v) ? mlab(i) : 'no data') + (pin != null && hover == null ? ' · pinned' : '');
+  const s0 = Math.max(ext[0], Math.ceil(view.i0)), chg = isFinite(v) && isFinite(ser[s0]) && i !== s0 ? change(ser[s0], v) : '';
+  $('chg').textContent = chg ? `${chg} since ${mlab(s0)}` : '';
+}
+function status() {
+  const [i0, i1] = rangeOf(st.r); let hi = -1, lo = -1;
+  for (let i = i0; i <= i1; i++) if (isFinite(ser[i])) { if (hi < 0 || ser[i] > ser[hi]) hi = i; if (lo < 0 || ser[i] < ser[lo]) lo = i; }
+  HL = ext[0] < 0 ? null : [[hi, `high ${fmt(ser[hi])} · ${mlab(hi)}`], [lo, `low ${fmt(ser[lo])} · ${mlab(lo)}`]];
+  $('status').textContent = ext[0] < 0 ? 'no months where both prices exist.' :
+    `data ${mlab(ext[0])} - ${mlab(ext[1])} · hover to read · click to pin · drag to zoom · double-click resets`;
+}
+function notes() {
+  const line = id => {
+    const it = ITEMS[id];
+    if (id === 'basket') {
+      const p = Object.entries(basket).filter(([, q]) => q > 0).map(([k, q]) => `${+q.toPrecision(3)} ${BASKET_UNIT[k] || 'kg'} ${BASKET_NAME(k)}`);
+      return p.length ? `<div><b>your basket</b> = ${esc(p.join(' + '))}</div>` : '';
+    }
+    if (!it.parts) return it.note ? `<div><b>${esc(it.thing)}</b>: ${esc(it.note)}</div>` : '';
+    const c = it.parts.map(p => p[1]), same = c.every(x => x === c[0]), ct = x => `${+x.toFixed(1)}c`;
+    const p = same ? `${it.parts.map(p => p[0]).join(' + ')}, ${ct(c[0])} each` : it.parts.map(([n, x]) => `${ct(x)} ${n}`).join(' + ');
+    return `<div><b>${esc(it.thing)}</b> = ${esc(p)} at ${esc(it.base)} prices${it.note ? ' · ' + esc(it.note) : ''}</div>`;
+  };
+  const h = [...new Set([st.a, st.b])].map(line).join('');
+  $('notes').innerHTML = h; $('notes').hidden = !h;
+}
+
+/* ---------- the question: typed on load; a new choice decodes in place ---------- */
+let typeTok = 0;
+const word = side => (side === 'a' ? ITEMS[st.a].thing : ITEMS[st.b].unit).toUpperCase();
+const pnBtn = side => $('prompt').querySelector(`.pn[data-side="${side}"]`);
+/* the question stays on one line: its size follows the width it has (between 20px and its full size) */
+let promptFull = '', promptLen = 0;   /* the whole sentence, so a resize while it is still typing measures all of it */
+const keepFull = () => { promptFull = $('prompt').innerHTML; promptLen = $('prompt').textContent.length; };
+function fitPrompt() {
+  const el = $('prompt'), W = el.clientWidth; if (!W || !el.textContent) return;
+  const max = Math.max(28, Math.min(54, innerWidth * 0.034)), r = document.createRange(), cur = el.innerHTML;
+  const swap = promptFull && el.textContent.length !== promptLen;
+  if (swap) el.innerHTML = promptFull;
+  el.classList.remove('wrap'); el.style.fontSize = max + 'px';
+  r.selectNodeContents(el); const fs = Math.min(max, max * (W - 6) / r.getBoundingClientRect().width);
+  if (swap) el.innerHTML = cur;
+  if (fs >= 20) el.style.fontSize = fs.toFixed(2) + 'px'; else { el.style.fontSize = ''; el.classList.add('wrap'); }
+}
+function typePrompt(animate, changed) {
+  const parts = [['WHAT IS ', ''], [word('a'), 'a'], [' WORTH IN ', ''], [word('b'), 'b'], ['?', '']];
+  const total = parts.reduce((n, p) => n + p[0].length, 0);
+  const render = n => {
+    let left = n;
+    $('prompt').innerHTML = parts.map(([t, side]) => { const vis = t.slice(0, Math.max(0, left)); left -= t.length; if (!vis) return ''; return side ? `<button type="button" class="pn" data-side="${side}" aria-haspopup="listbox" aria-expanded="false" aria-label="Change: ${esc(t.toLowerCase())}">${esc(vis)}</button>` : esc(vis); }).join('');
+  };
+  const tok = ++typeTok;
+  if (changed) {   /* the buttons stay (and keep focus); only the word that changed runs through noise */
+    if (!pnBtn('a') || !pnBtn('b') || !$('prompt').textContent.includes('?')) render(total);
+    for (const s of ['a', 'b']) { pnBtn(s).setAttribute('aria-label', 'Change: ' + word(s).toLowerCase()); pnBtn(s).textContent = word(s); }
+    keepFull(); fitPrompt();
+    if (!animate || REDUCED || !changed.length) return;
+    const t0 = performance.now();
+    const step = t => {
+      if (tok !== typeTok) return;
+      const e = t - t0; let done = true;
+      for (const s of changed) {
+        const w = word(s), per = Math.min(16, 200 / w.length);
+        pnBtn(s).textContent = [...w].map((ch, j) => ch === ' ' || e > 45 + j * per ? ch : (done = false, noiseCh())).join('');
+      }
+      if (!done) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    return;
+  }
+  render(total); keepFull(); fitPrompt();   /* sized for the whole sentence before it types */
+  if (!animate || REDUCED) return;
+  let n = 8;
+  const tickT = () => { if (tok !== typeTok) return; n += 2; render(Math.min(n, total)); if (n < total) setTimeout(tickT, 16); };
+  tickT();
+}
+
+/* ---------- ascii fx: text written out of noise, and broken back into it ---------- */
+const fxJobs = new Set(); let fxRaf = 0;
+function fxTick(t) { fxRaf = 0; for (const j of fxJobs) if (j(t)) fxJobs.delete(j); if (fxJobs.size) fxRaf = requestAnimationFrame(fxTick); }
+function fxAdd(j) { fxJobs.add(j); if (!fxRaf) fxRaf = requestAnimationFrame(fxTick); }
+/* write: the letters appear left to right behind a short head of noise. out: they leave right to left the same way */
+function scribe(el, {delay = 0, dur = 130, out = false, done} = {}) {
+  const text = el.fxText, tok = el.fxTok = (el.fxTok || 0) + 1;
+  if (REDUCED) { el.textContent = out ? '' : text; if (done) done(); return; }
+  const n = text.length, per = dur / (n + 5), head = 5 * per, t0 = performance.now() + delay;
+  if (!out) el.textContent = ' '.repeat(n);
+  fxAdd(t => {
+    if (el.fxTok !== tok) return true;
+    const e = t - t0; if (e < 0) return false;
+    if (e >= dur) { el.textContent = out ? ' '.repeat(n) : text; if (done) done(); return true; }
+    let s = '';
+    for (let j = 0; j < n; j++) {
+      const ch = text[j], a = e - (out ? n - 1 - j : j) * per;
+      s += ch === ' ' ? ' ' : out ? (a < 0 ? ch : a < head ? noiseCh() : ' ') : (a < 0 ? ' ' : a < head ? noiseCh() : ch);
+    }
+    el.textContent = s;
+    return false;
+  });
+}
+/* a row that gets the cursor flickers for a moment */
+function blip(el) {
+  if (REDUCED || pf.value) return;
+  const text = el.fxText, tok = el.fxTok = (el.fxTok || 0) + 1, t0 = performance.now();
+  const pos = new Set([...text].map((c, j) => c === ' ' ? -1 : j).filter(j => j >= 0).sort(() => Math.random() - 0.5).slice(0, 3));
+  fxAdd(t => {
+    if (el.fxTok !== tok) return true;
+    if (t - t0 > 70) { el.textContent = text; return true; }
+    el.textContent = [...text].map((c, j) => pos.has(j) ? noiseCh() : c).join('');
+    return false;
+  });
+}
+
+/* ---------- the picker ---------- */
+const picker = $('picker'), pf = $('pf'), plist = $('plist'), FINE = matchMedia('(pointer: fine)').matches;
+let pside = null, pTimer = 0;
+const rowText = r => r.classList.contains('opt') ? r.firstChild : r;
+const inView = r => r.offsetTop + r.offsetHeight >= plist.scrollTop && r.offsetTop <= plist.scrollTop + plist.clientHeight;
+function openPicker(side) {
+  if (pside === side) return closePicker(true);
+  clearTimeout(pTimer); pside = side; const key = side === 'a' ? 'thing' : 'unit';
+  plist.setAttribute('aria-label', side === 'a' ? 'What to weigh' : 'What to weigh it in');
+  plist.innerHTML = GROUPS.map(([lab, ids]) => `<div class="grp">${esc(lab.toUpperCase())}</div>` +
+    ids.map(id => `<button type="button" class="opt" role="option" data-id="${id}" aria-selected="${id === st[side]}" tabindex="-1"><span class="t">${esc(ITEMS[id][key])}</span></button>`).join('')).join('') +
+    '<div class="nohit" hidden>NOTHING FOUND</div>';
+  plist.querySelectorAll('.grp, .opt').forEach(r => { const el = rowText(r); el.fxText = el.textContent; });
+  pf.value = ''; picker.hidden = false; picker.classList.remove('in', 'out'); void picker.offsetWidth; picker.classList.add('in');
+  placePicker();
+  document.querySelectorAll('.pn').forEach(b => b.setAttribute('aria-expanded', b.dataset.side === side));
+  const sel = plist.querySelector('[aria-selected=true]'); if (sel) scrollIn(plist, sel, true);
+  mark(sel);
+  let k = 0;   /* the rows in view write themselves, top to bottom */
+  plist.querySelectorAll('.grp, .opt').forEach(r => { if (inView(r)) scribe(rowText(r), {delay: 25 + k++ * 11}); });
+  (FINE ? pf : sel || pf).focus({preventScroll: true});
+  const over = picker.getBoundingClientRect().bottom - innerHeight + 16;
+  if (over > 0) scrollBy({top: over, behavior: REDUCED ? 'auto' : 'smooth'});
+}
+function closePicker(back, keep) {
+  if (!pside) return;
+  const side = pside; pside = null;
+  document.querySelectorAll('.pn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  if (back) pnBtn(side)?.focus({preventScroll: true});
+  if (REDUCED) { picker.hidden = true; return; }
+  /* everything but the chosen row breaks back into noise, bottom up; then the box folds away */
+  [...plist.querySelectorAll('.grp, .opt')].filter(r => r !== keep && !r.hidden && inView(r)).reverse()
+    .forEach((r, k) => scribe(rowText(r), {delay: k * 5, dur: 90, out: true}));
+  picker.classList.remove('in'); void picker.offsetWidth; picker.classList.add('out');
+  pTimer = setTimeout(() => { picker.hidden = true; picker.classList.remove('out'); }, 220);
+}
+function placePicker() {
+  if (!pside) return;
+  const b = pnBtn(pside); if (!b) return;
+  const sec = $('t-weigh').getBoundingClientRect(), r = b.getBoundingClientRect();
+  picker.style.left = Math.max(0, Math.min(sec.width - picker.offsetWidth, r.left - sec.left)) + 'px';
+  picker.style.top = (r.bottom - sec.top + 10) + 'px';
+}
+function mark(o, scroll) {
+  const prev = plist.querySelector('.opt.on'); if (prev === o) return;
+  if (prev) prev.classList.remove('on');
+  if (!o) return;
+  o.classList.add('on'); if (scroll) scrollIn(plist, o, false);
+  if (prev) blip(o.firstChild);
+}
+function scrollIn(box, o, centre) {
+  const t = o.offsetTop, b = t + o.offsetHeight;
+  if (centre) box.scrollTop = t - box.clientHeight / 2 + o.offsetHeight / 2;
+  else if (t < box.scrollTop + 30) box.scrollTop = t - 30; else if (b > box.scrollTop + box.clientHeight - 10) box.scrollTop = b - box.clientHeight + 10;
+}
+function take(o, kb) {   /* the chosen row flashes and stays while the rest breaks up */
+  const side = pside, id = o.dataset.id, same = st[side] === id;
+  o.classList.add('hit');
+  closePicker(kb, o);
+  if (!same) pickItem(side, id);
+}
+function pickItem(side, id) { if (st[side] === id) return; side === 'a' ? choose(id, st.b) : choose(st.a, id); }
+$('prompt').addEventListener('click', e => { const b = e.target.closest('.pn'); if (b) openPicker(b.dataset.side); });
+plist.addEventListener('click', e => { const o = e.target.closest('.opt'); if (o && pside) take(o, e.detail === 0); });
+plist.addEventListener('pointermove', e => { const o = e.target.closest('.opt'); if (o) mark(o); });
+pf.addEventListener('input', () => {
+  const q = pf.value.trim().toLowerCase(); let first = null;
+  plist.querySelectorAll('.opt').forEach(o => {
+    const el = o.firstChild, t = el.fxText, i = q ? t.toLowerCase().indexOf(q) : 0, hit = i >= 0;
+    el.fxTok = (el.fxTok || 0) + 1; o.hidden = !hit;
+    if (hit && q) el.innerHTML = esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length)); else el.textContent = t;
+    if (hit && !first) first = o;
+  });
+  plist.querySelectorAll('.grp').forEach(g => { let n = g.nextElementSibling, any = false; while (n && n.classList.contains('opt')) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
+  plist.querySelector('.nohit').hidden = !!first;
+  mark(q ? first : plist.querySelector('[aria-selected=true]'), true);
+});
+picker.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); closePicker(true); return; }
+  const vis = [...plist.querySelectorAll('.opt:not([hidden])')], cur = plist.querySelector('.opt.on'), i = vis.indexOf(cur);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark(vis[i < 0 ? 0 : Math.max(0, Math.min(vis.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))], true); }
+  else if (e.key === 'Enter' && cur && !cur.hidden) { e.preventDefault(); take(cur, true); }
+});
+picker.addEventListener('focusout', e => { const to = e.relatedTarget; if (pside && to && !picker.contains(to) && !to.closest('.pn')) closePicker(false); });
+document.addEventListener('pointerdown', e => { const t = e.target; if (pside && !(t instanceof Element && (picker.contains(t) || t.closest('.pn')))) closePicker(false); });
+
+/* ---------- choosing ---------- */
+function choose(a, b, instant) {
+  const ca = a !== st.a, cb = b !== st.b;
+  closePicker(false);
+  st.a = a; st.b = b; pin = null; store(); flipNext = !instant;
+  typePrompt(!instant, [ca && 'a', cb && 'b'].filter(Boolean));
+  if (ca || instant) showArt($('artA'), a, !instant);
+  if (cb || instant) showArt($('artB'), b, !instant);
+  ser = ratio(a, b); ext = extent(ser);
+  captions(); status(); retarget(ser, instant ? 'instant' : 'sweep'); notes(); storiesUI();
+}
+function captions() {
+  $('hqT').innerHTML = `WHAT IS <button type="button" class="pn" data-side="a" tabindex="-1">${esc(word('a'))}</button> WORTH IN <button type="button" class="pn" data-side="b" tabindex="-1">${esc(word('b'))}</button>?`;   /* the question exactly as above, to dock in the bar */
+  fitHq(); hqPlace();
+  $('unit').textContent = ITEMS[st.b].unit;
+  document.title = `${ITEMS[st.a].thing} in ${ITEMS[st.b].unit} · measure in goods`;
+}
+/* the swap: pressed, both arrows run once round their track (the top one right, the bottom one left) while the pair turns over */
+const SW = ['  ----->  ', '  <-----  '], swapEl = $('swap');
+function swapArt(k) {
+  const n = SW[0].length, rot = (t, d) => { d = ((d % n) + n) % n; return t.slice(n - d) + t.slice(0, n - d); };
+  swapEl.children[0].textContent = rot(SW[0], k); swapEl.children[1].textContent = rot(SW[1], -k);
+}
+swapArt(0);
+let swTok = 0;
+swapEl.addEventListener('click', () => {
+  choose(st.b, st.a);
+  if (REDUCED) return;
+  const tok = ++swTok, t0 = performance.now(), n = SW[0].length;
+  swapEl.classList.add('spin');
+  const step = t => {
+    if (tok !== swTok) return;
+    const p = Math.min(1, (t - t0) / 320);
+    swapArt(Math.round((1 - Math.pow(1 - p, 3)) * n));
+    if (p < 1) requestAnimationFrame(step); else swapEl.classList.remove('spin');
+  };
+  requestAnimationFrame(step);
+});
+/* the die: a cube with faces drawn in ascii; it leaps, spins over both axes and lands on a face; then the question turns to a new pair, mostly across groups */
+const PIPS = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]};   /* slots of a 3 by 3 grid */
+const dieArt = (n, p = n === 1 ? 'O' : 'o') => { const on = new Set(PIPS[n]);
+  return ['.-------.', ...[0, 1, 2].map(r => '| ' + [0, 1, 2].map(c => on.has(r * 3 + c) ? p : ' ').join(' ') + ' |'), "'-------'"].join('\n'); };
+const diceEl = $('dice'), hopEl = $('dieHop'), sqEl = $('dieSq'), cubeEl = $('cube'), shadowEl = diceEl.querySelector('.die-shadow'), dustEl = $('dust');
+cubeEl.innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<span class="f f${n}"><pre>${dieArt(n)}</pre></span>`).join('');   /* opposite faces add up to seven */
+shadowEl.textContent = '.:::::.';
+/* what flies off on impact: a mark, where it starts and where it ends, in px from the middle of the ground */
+const BITS = [['\\', -30, -20, -38, -27], ['/', 30, -20, 38, -27], ['-', -33, -5, -45, -5], ['-', 33, -5, 45, -5], ['.', -17, 0, -31, -8], ["'", 17, 0, 31, -10]];
+dustEl.innerHTML = BITS.map(([ch]) => `<b>${ch}</b>`).join('');
+const FACE_AT = {1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180]};   /* how the cube turns so that face looks at you */
+let dieNow = 5, rolling = false, rx = 0, ry = 90;
+const ahead = (from, to, turns) => from + (((to - from) % 360) + 360) % 360 + 360 * turns;   /* always onward, never back */
+const cubeTf = (x, y) => `rotateX(${x}deg) rotateY(${y}deg)`;
+cubeEl.style.transform = cubeTf(rx, ry);
+const POOL = GROUPS.flatMap(([, ids]) => ids).filter(id => id !== 'basket');
+const GROUP_OF = Object.fromEntries(GROUPS.flatMap(([g, ids]) => ids.map(id => [id, g])));
+const rolled = [];   /* the last pairs the die gave, so it does not repeat itself */
+function surprise() {
+  for (let k = 0; k < 300; k++) {
+    const a = POOL[Math.random() * POOL.length | 0], b = POOL[Math.random() * POOL.length | 0], key = a + '/' + b;
+    if (a === b || (a === st.a && b === st.b) || rolled.includes(key)) continue;
+    if (GROUP_OF[a] === GROUP_OF[b] && Math.random() < .75) continue;   /* mostly across groups: a house in coffee, gold in hours */
+    const s = ratio(a, b); let n = 0; for (const v of s) if (isFinite(v)) n++;
+    if (n < 240) continue;   /* at least twenty years where both prices exist */
+    rolled.push(key); if (rolled.length > 30) rolled.shift();
+    return [a, b];
+  }
+  return [st.b, st.a];
+}
+const AIR = 470, SPIN = 640, BOUNCE = 190;   /* ms in the air; ms until it stops rocking; ms of the little bounce after impact */
+function roll() {
+  if (rolling) return;
+  const [a, b] = surprise(), face = 1 + (Math.random() * 6 | 0), [bx, by] = FACE_AT[face];
+  const from = cubeTf(rx, ry);
+  rx = ahead(rx, bx, 1 + (Math.random() * 2 | 0)); ry = ahead(ry, by, 1 + (Math.random() * 2 | 0)); dieNow = face;
+  const to = cubeTf(rx, ry);
+  if (REDUCED) { cubeEl.style.transform = to; choose(a, b); return; }
+  rolling = true; diceEl.classList.add('roll');
+  const T = AIR + BOUNCE, top = .42 * AIR / T, hit = AIR / T, up = (AIR + 80) / T;
+  /* the spin: fast at first, past the face at the moment it lands, then it rocks back onto it */
+  const spin = cubeEl.animate([
+    {transform: from, easing: 'cubic-bezier(.2,.62,.35,1)'},
+    {offset: AIR / SPIN, transform: cubeTf(rx + 14, ry + 10), easing: 'cubic-bezier(.3,.6,.4,1)'},
+    {transform: to}], {duration: SPIN, fill: 'forwards'});
+  spin.onfinish = () => { cubeEl.style.transform = to; spin.cancel(); rolling = false; };
+  /* the leap: up quickly, down under gravity, then one small bounce */
+  hopEl.animate([
+    {transform: 'translateY(0)', easing: 'cubic-bezier(.15,.75,.4,1)'},
+    {offset: top, transform: 'translateY(-24px)', easing: 'cubic-bezier(.6,0,.9,.45)'},
+    {offset: hit, transform: 'translateY(0)', easing: 'cubic-bezier(.2,.7,.4,1)'},
+    {offset: up, transform: 'translateY(-4px)', easing: 'cubic-bezier(.6,0,.9,.5)'},
+    {transform: 'translateY(0)'}], {duration: T});
+  /* the shadow shrinks and fades while it is up, puffs out on impact */
+  shadowEl.animate([
+    {transform: 'scale(1)', opacity: .6, easing: 'cubic-bezier(.15,.75,.4,1)'},
+    {offset: top, transform: 'scale(.5,.8)', opacity: .25, easing: 'cubic-bezier(.6,0,.9,.45)'},
+    {offset: hit, transform: 'scale(1.35,1)', opacity: .85, easing: 'ease-out'},
+    {offset: up, transform: 'scale(.9,1)', opacity: .5},
+    {transform: 'scale(1)', opacity: .6}], {duration: T});
+  /* the impact, on the same clock: it squashes, then stretches; little marks fly off */
+  sqEl.animate([{transform: 'scale(1.18,.78)'}, {offset: .4, transform: 'scale(.95,1.07)'}, {transform: 'scale(1)'}], {delay: AIR, duration: 230, easing: 'ease-out'});
+  [...dustEl.children].forEach((d, k) => {
+    const [, x0, y0, x1, y1] = BITS[k];
+    d.animate([{transform: `translate(${x0}px,${y0}px)`, opacity: 1}, {transform: `translate(${x1}px,${y1}px)`, opacity: 0}], {delay: AIR + (k > 3 ? 20 : 0), duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)'});
+  });
+  spin.ready.then(() => setTimeout(() => {   /* landed: the pips flare up and settle, then the question turns */
+    const pre = cubeEl.querySelector(`.f${face} pre`);
+    pre.textContent = dieArt(face, '@');
+    setTimeout(() => { pre.textContent = dieArt(face, 'O'); }, 90);
+    setTimeout(() => { pre.textContent = dieArt(face); }, 190);
+    setTimeout(() => choose(a, b), 70);
+    setTimeout(() => diceEl.classList.remove('roll'), 320);
+  }, AIR));
+}
+diceEl.addEventListener('click', roll);
+window.addEventListener('hashchange', () => { const [a, b] = location.hash.slice(1).split('/'); if (ITEMS[a] && ITEMS[b] && (a !== st.a || b !== st.b)) choose(a, b); });
+
+/* ---------- range, scale, export ---------- */
+function rangeUI() {
+  document.querySelectorAll('#ranges button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r) === String(st.r)));
+  $('sLog').setAttribute('aria-pressed', st.scale === 'log'); $('sLin').setAttribute('aria-pressed', st.scale === 'lin');
+}
+function setRange(r) { st.r = r; store(); rangeUI(); status(); retarget(ser, 'ease'); }
+document.querySelectorAll('#ranges button').forEach(b => b.addEventListener('click', () => setRange(b.dataset.r)));
+function setScale(s) { if (st.scale === s) return; st.scale = s; store(); rangeUI(); retarget(ser, 'sweep'); }
+$('sLog').addEventListener('click', () => setScale('log'));
+$('sLin').addEventListener('click', () => setScale('lin'));
+$('png').addEventListener('click', () => {
+  const W = 1600, H = 1120, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), i = cursorIdx(), v = ser[i];
+  x.fillStyle = COL.bg; x.fillRect(0, 0, W, H);
+  x.fillStyle = COL.ink; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+  x.font = `46px VT323, ${MONOF}`; x.fillText(`WHAT IS ${ITEMS[st.a].thing} WORTH IN ${ITEMS[st.b].unit}?`.toUpperCase(), 60, 82);
+  const num = fmt(v), fs = Math.min(260, 1300 / numEm(num)), base = 130 + fs * .73;
+  x.font = `500 ${fs}px ${NUMF}`; x.fillText(num, 60, base);
+  x.font = `40px VT323, ${MONOF}`; x.fillText(`${ITEMS[st.b].unit} · ${mlab(i)}`.toUpperCase(), 60, base + 58);
+  const o = document.createElement('canvas'); o.width = W - 100; o.height = 600;
+  renderChart(o.getContext('2d'), o.width, o.height, {s: ser, v: target(), k: 1, fs: 24, marks: HL, bg: COL.bg});
+  x.strokeStyle = COL.ink; x.lineWidth = 3; x.strokeRect(48, 448, W - 96, 604); x.drawImage(o, 50, 450);
+  x.font = `26px VT323, ${MONOF}`; x.fillStyle = COL.dim; x.fillText('MEASURE IN GOODS · DATA: WORLD BANK PINK SHEET, FRED, SHILLER, AEI, USDA', 60, H - 22);
+  const a = document.createElement('a'); a.download = `${st.a}-in-${st.b}.png`; a.href = c.toDataURL('image/png'); a.click();
+});
+
+/* ---------- pointer and keys on the chart ---------- */
+const idxAt = e => {
+  const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, x = (e.clientX - r.left) * dpr;
+  return Math.max(ext[0], Math.min(ext[1], Math.round(geo.xToI(x))));
+};
+let down = null;
+cv.addEventListener('pointerdown', e => { if (e.button || !geo) return; down = {x0: e.offsetX}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!geo) return;
+  if (down && Math.abs(e.offsetX - down.x0) > 6) { brush = {x0: down.x0, x1: e.offsetX}; hover = null; }
+  else if (!down) hover = idxAt(e);
+  loop();
+});
+cv.addEventListener('pointerup', e => {
+  if (!down) return;
+  if (brush) { const Lf = cv.getBoundingClientRect().left, a = idxAt({clientX: Lf + Math.min(brush.x0, brush.x1)}), b = idxAt({clientX: Lf + Math.max(brush.x0, brush.x1)}); brush = null; if (b - a >= 6) setRange([a, b]); }
+  else { const i = idxAt(e); pin = pin === i ? null : i; }
+  down = null; loop();
+});
+cv.addEventListener('pointerleave', () => { if (!down) { hover = null; loop(); } });
+cv.addEventListener('dblclick', () => { pin = null; setRange('all'); });
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input') || pside) return;
+  if (e.key === 'Escape') { pin = null; brush = null; down = null; loop(); return; }
+  if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) { roll(); return; }
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault(); hover = null;
+  const d = (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 12 : 1);
+  pin = Math.max(ext[0], Math.min(ext[1], (pin ?? cursorIdx()) + d));
+  if (pin < view.i0 || pin > view.i1) { const w = view.i1 - view.i0, a = Math.max(ext[0], Math.min(ext[1] - w, pin < view.i0 ? pin : pin - w)); setRange([Math.round(a), Math.round(a + w)]); }
+  loop();
+});
+
+const toWeigh = () => $('t-weigh').scrollIntoView({behavior: REDUCED ? 'auto' : 'smooth', block: 'start'});
+
+/* ---------- stories ---------- */
+const STORIES = [
+  ['sp500', 'gold', 'stocks in gold', 'peaked in 1999, then lost most of it'],
+  ['house', 'year', 'a house in years of work', 'how long a wage takes to buy one'],
+  ['lot', 'year', 'a quarter-acre in years of work', 'land without the house got dear'],
+  ['stocks', 'tbond', 'stocks in treasuries', 'what owning shares paid over lending'],
+  ['house', 'gold', 'a house in gold', 'cheapest around 1980 and again lately'],
+  ['oil', 'hour', 'oil in hours of work', 'the 1970s shocks, in time'],
+  ['usd', 'gold', 'a dollar in gold', 'what leaving the gold standard did'],
+  ['farm', 'wheat', 'an acre of farmland in wheat', 'the land against what it grows'],
+  ['hour', 'wheat', 'an hour of work in wheat', 'food bought by an hour of work'],
+  ['gold', 'cpi', 'gold in 1983 dollars', 'the price of gold after inflation'],
+  ['ancap', 'cpi', 'ancap in 1983 dollars', 'hall\'s bundle: steady until 1980, then not'],
+  ['bitcoin', 'gold', 'bitcoin in gold', 'the new gold, weighed in the old'],
+];
+$('stories').innerHTML = STORIES.map(([a, b, t, d], j) => `<button type="button" class="story" data-j="${j}"><span class="sh"><span class="no">[${String(j + 1).padStart(2, '0')}]</span><span>${esc(t)}</span></span><canvas aria-hidden="true"></canvas><span class="d">&gt; ${esc(d)}</span></button>`).join('');
+$('stories').addEventListener('click', e => {
+  const bt = e.target.closest('.story'); if (!bt) return;
+  const [a, b] = STORIES[bt.dataset.j]; st.r = 'all'; rangeUI(); choose(a, b); toWeigh();
+});
+function storiesUI() { document.querySelectorAll('.story').forEach(bt => { const [a, b] = STORIES[bt.dataset.j]; bt.setAttribute('aria-current', a === st.a && b === st.b); }); }
+function drawStories() {
+  document.querySelectorAll('.story').forEach(bt => {
+    const cnv = bt.querySelector('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cnv.clientWidth * dpr), H = Math.round(cnv.clientHeight * dpr);
+    if (!W) return;
+    cnv.width = W; cnv.height = H;
+    const [a, b] = STORIES[bt.dataset.j], s = ratio(a, b), [i0, i1] = extent(s); if (i0 < 0) return;
+    const [lo, hi] = domain(s, i0, i1, Math.log10, false);
+    renderChart(cnv.getContext('2d'), W, H, {s, v: {i0, i1, lo, hi}, k: dpr, mini: true, tf: Math.log10, lin: false});
+  });
+}
+
+/* ---------- your basket: a ledger ---------- */
+let bver = 0;
+$('bask').innerHTML = BASKET_IDS.map(id => `<label class="lrow" data-id="${id}"><input inputmode="decimal" data-id="${id}" value="${basket[id] ?? 0}" aria-label="${esc(ITEMS[id].unit)}"><span>${BASKET_UNIT[id] || 'kg'}</span><span>${esc(BASKET_NAME(id))}</span><span class="pr"></span></label>`).join('');
+$('bkArt').textContent = ART.basket.join('\n');
+function receipt() {
+  const u = ratio('basket', 'usd'), [a, b] = extent(u), last = b >= 0 ? b : M - 1;
+  document.querySelectorAll('#bask .lrow').forEach(r => {
+    const id = r.dataset.id, q = basket[id] || 0, p = q * price(id, last);
+    r.classList.toggle('zero', !q); r.querySelector('.pr').textContent = q && isFinite(p) ? usd(p) : '';
+  });
+  $('rsum').innerHTML = a < 0 ? '<div>the basket is empty</div>' :
+    `<div class="big2"><span>total · ${mlab(b)}</span><span>${usd(u[b])}</span></div><div><span>same basket · ${mlab(a)}</span><span>${usd(u[a])}</span></div><div><span>change</span><span>${change(u[a], u[b])}</span></div>`;
+}
+$('bask').addEventListener('input', e => {
+  const inp = e.target.closest('input'); if (!inp) return;
+  const q = parseFloat(inp.value.replace(',', '.')); basket[inp.dataset.id] = isFinite(q) && q > 0 ? q : 0; save('mig-basket', basket); bver++; receipt(); notes();
+  if (st.a === 'basket' || st.b === 'basket') { ser = ratio(st.a, st.b); ext = extent(ser); status(); retarget(ser, 'instant'); }
+});
+$('useBk').addEventListener('click', () => { choose(st.a === 'basket' ? 'sp500' : st.a, 'basket'); toWeigh(); });
+
+/* ---------- about, ticker ---------- */
+$('sources').innerHTML = G.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.license ? ' · ' + esc(s.license) : ''}</li>`).join('') +
+  `<li>${G.items.filter(x => x.note).map(x => `${esc(x.unit)}: ${esc(x.note)}`).join(' · ')}</li><li>data built ${esc(G.built)}. prices are monthly averages in us dollars.</li>`;
+{
+  const TICK = ['gold', 'silver', 'platinum', 'oil', 'copper', 'wheat', 'rice', 'sugar', 'coffee', 'cocoa', 'beef', 'logs', 'bitcoin', 'sp500', 'house', 'farm', 'chf', 'eur', 'gbp', 'jpy', 'hour'];
+  const h = TICK.filter(id => ITEMS[id] && ITEMS[id].v).map(id => {
+    const v = ITEMS[id].v, a = v[v.length - 1], b = v[v.length - 2], c = b ? (a / b - 1) * 100 : 0;
+    return `<span>${esc(ITEMS[id].unit.toUpperCase())} ${usd(a)} <b>${c >= 0 ? '+' : '-'}${Math.abs(c).toFixed(1)}%</b></span>`;
+  }).join('<i>///</i>');
+  $('ticker').innerHTML = h + '<i>///</i>' + h + '<i>///</i>';
+}
+$('nGoods').textContent = G.items.length + 1;
+$('span').textContent = `${G.start.slice(0, 4)}-${mlab(M - 1).slice(4)}`;
+
+/* ---------- the colour wheel: five colour styles ---------- */
+const TKEYS = ['kaki', 'ai', 'sakura', 'koke', 'sumi'], dial = $('dial');
+function buildDial() {
+  const R = 100, r0 = 30, seg = 360 / TKEYS.length, pt = (a, r) => [+(r * Math.sin(a * Math.PI / 180)).toFixed(2), +(-r * Math.cos(a * Math.PI / 180)).toFixed(2)];
+  dial.innerHTML = '<svg viewBox="-112 -112 224 224">' + TKEYS.map((k, i) => {
+    const t = THEMES[k], a = i * seg, [x0, y0] = pt(a - seg / 2 + 1.2, R), [x1, y1] = pt(a + seg / 2 - 1.2, R), [x2, y2] = pt(a + seg / 2 - 1.2, r0), [x3, y3] = pt(a - seg / 2 + 1.2, r0);
+    const [dx, dy] = pt(a, 7);
+    return `<g class="seg" data-k="${k}" role="button" tabindex="-1" aria-label="Colour style ${i + 1}: ${esc(t.season.split(' · ').pop())}" style="--dx:${dx}px;--dy:${dy}px">` +
+      `<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 0 0 ${x3} ${y3}Z" fill="${t.bg}" stroke="${t.ink}"/>` +
+      `</g>`;
+  }).join('') + `<circle class="hub" r="${r0 - 6}"/></svg>`;
+  markDial();
+}
+function markDial() { const k = document.documentElement.dataset.theme; dial.querySelectorAll('.seg').forEach(g => { g.classList.toggle('on', g.dataset.k === k); g.setAttribute('aria-pressed', g.dataset.k === k); }); }
+function openDial(on) { dial.classList.toggle('open', on); dial.setAttribute('aria-expanded', on); dial.querySelectorAll('.seg').forEach(g => { g.tabIndex = on ? 0 : -1; }); }
+function setTheme(k) { applyTheme(k); save('mig-theme', k); setCOL(); markDial(); layout(); }
+dial.addEventListener('click', e => {
+  if (!dial.classList.contains('open')) return openDial(true);
+  const g = e.target.closest('.seg'); if (g) setTheme(g.dataset.k); else if (e.target.closest('.hub')) openDial(false);
+});
+dial.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { openDial(false); dial.focus(); return; }
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault(); const g = e.target.closest('.seg'); if (g) setTheme(g.dataset.k); else openDial(!dial.classList.contains('open'));
+});
+document.addEventListener('pointerdown', e => { if (dial.classList.contains('open') && !(e.target instanceof Element && dial.contains(e.target))) openDial(false); });
+buildDial();
+
+/* ---------- go ---------- */
+captions(); rangeUI(); status(); notes(); storiesUI(); receipt();
+/* on load, one thing after another: the banner unfolds; when it is done the question types; then the answer decodes and the line draws */
+const START = !REDUCED, INTRO_MS = 2650;
+if (START) { $('t-weigh').classList.add('held'); $('artA').dataset.id = st.a; $('artB').dataset.id = st.b; }
+else { typePrompt(false); showArt($('artA'), st.a, false); showArt($('artB'), st.b, false); }
+/* the banner folds into the bar: a copy of the big drawing shrinks onto the small one, then steps aside */
+function toMini(animate) {
+  if (bannerMini) return;
+  const hd = $('hd'), cnv = $('banner'), a = cnv.getBoundingClientRect();
+  const ghost = animate && !introOn && bannerImg && a.width ? document.createElement('canvas') : null;
+  if (ghost) {
+    ghost.width = bannerImg.width; ghost.height = bannerImg.height; ghost.getContext('2d').drawImage(bannerImg, 0, 0); ghost.className = 'ghost';
+    Object.assign(ghost.style, {left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px'});
+    document.body.appendChild(ghost);
+  }
+  bannerMini = true; hd.classList.add('mini'); drawBanner(); fitPrompt(); placePicker(); fitHq(); hqPlace();
+  if (!ghost) return;
+  const b = cnv.getBoundingClientRect(), end = () => { cnv.style.visibility = ''; ghost.remove(); };
+  cnv.style.visibility = 'hidden'; ghost.getBoundingClientRect();
+  ghost.style.transform = `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${b.width / a.width})`;
+  ghost.addEventListener('transitionend', end, {once: true}); setTimeout(end, 900);
+}
+let lastY = scrollY, hqP = 0;   /* hqP: how far the question has shrunk into the bar, 0 to 1 */
+addEventListener('scroll', () => {
+  const y = scrollY, hd = $('hd');
+  hd.classList.toggle('scrolled', y > 4);
+  if (Math.abs(y - lastY) < 6) return;
+  hd.classList.toggle('hide', bannerMini && y > lastY && y > 140 && hqP >= 1);   /* the bar stays while the question docks into it */
+  lastY = y;
+}, {passive: true});
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && e.clientY < 40 && $('hd').classList.contains('hide')) { $('hd').classList.remove('hide'); hqPlace(); } }, {passive: true});
+/* the docked question: as large as fits the bar, 22px at most */
+function fitHq() {
+  const t = $('hqT'); t.style.fontSize = '22px'; t.style.whiteSpace = '';
+  const w = t.offsetWidth, room = document.documentElement.clientWidth - 28; if (!w || w <= room) return;   /* not innerWidth: on phones that grows with anything too wide */
+  const fs = Math.max(12, 22 * room / w); t.style.fontSize = fs.toFixed(2) + 'px'; if (fs === 12) t.style.whiteSpace = 'normal';
+}
+/* the big question scrolls up with the page; when its top reaches the bar it stops there and shrinks into the bar's second row,
+   over the next 150px of scrolling; scrolling back it grows out again. Where the question wraps (narrow screens) the small one fades in instead */
+const HQ_RUN = 150;
+function hqPlace() {
+  if (!bannerMini) return;
+  const hd = $('hd'), hq = $('hq'), t = $('hqT'), pr = $('prompt');
+  const P = pr.getBoundingClientRect(), H = hq.getBoundingClientRect(), sec = $('t-weigh').getBoundingClientRect();
+  const G = H.top, wrap = pr.classList.contains('wrap');   /* G: the bar's lower edge, where the question row begins */
+  let p = Math.min(1, Math.max(0, (G - P.top) / HQ_RUN)); if (REDUCED) p = p > 0 ? 1 : 0;
+  const e = p * p * (3 - 2 * p), gone = sec.bottom < G + 180, on = p >= 1 && !gone;
+  hqP = p;
+  if (wrap) {
+    t.style.transform = p < 1 ? `translateY(${((1 - e) * 10).toFixed(1)}px)` : ''; t.style.opacity = p < 1 ? e.toFixed(3) : '';
+    pr.style.visibility = '';
+  } else {
+    t.style.opacity = '';
+    if (p > 0 && p < 1) {
+      const k0 = parseFloat(getComputedStyle(pr).fontSize) / parseFloat(t.style.fontSize || 22);
+      const tx = H.left + t.offsetLeft + t.offsetWidth / 2, ty = H.top + t.offsetTop;   /* the small one's top centre, unmoved */
+      const dx = (P.left + P.width / 2 - tx) * (1 - e), dy = (G - ty) * (1 - e), k = k0 + (1 - k0) * e;
+      t.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${k.toFixed(4)})`;
+    } else t.style.transform = '';
+    pr.style.visibility = p > 0 ? 'hidden' : '';
+  }
+  hq.classList.toggle('show', p > 0); hq.classList.toggle('on', on); hq.classList.toggle('gone', gone && p >= 1);
+  hq.style.setProperty('--hqp', e.toFixed(3)); hd.classList.toggle('docked', e > .5);
+  hq.setAttribute('aria-hidden', !on); t.querySelectorAll('button').forEach(b => { b.tabIndex = on ? 0 : -1; });
+}
+addEventListener('scroll', hqPlace, {passive: true});
+addEventListener('resize', () => { fitHq(); hqPlace(); });
+$('hq').addEventListener('click', e => {   /* back to the big question; a word opens its list once there */
+  if (hqP < 1) return;
+  const b = e.target.closest('button'); toWeigh();
+  if (!b) return;
+  let done = false; const go = () => { if (!done) { done = true; openPicker(b.dataset.side); } };   /* the list opens once the page is back */
+  addEventListener('scrollend', go, {once: true}); setTimeout(go, REDUCED ? 0 : 900);
+});
+$('banner').addEventListener('click', () => {   /* the small banner plays its unfolding again */
+  if (!bannerMini || introOn) return;
+  if (scrollY > 0) scrollTo({top: 0, behavior: REDUCED ? 'auto' : 'smooth'});
+  intro();
+});
+function layout() {
+  measure(); drawBanner(); drawHeads(); { const b = bigStr; bigStr = ''; setBig(b || '0', false); } fitArt($('artA')); fitArt($('artB'));
+  baseKey = ''; draw(); drawStories(); fitPrompt(); placePicker();
+}
+let roT = 0;
+new ResizeObserver(() => { cancelAnimationFrame(roT); roT = requestAnimationFrame(layout); }).observe($('screen'));
+layout();
+document.fonts?.ready.then(layout);
+intro();
+if (!START) toMini(false);
+else {
+  setTimeout(() => toMini(true), INTRO_MS + 150);
+  setTimeout(() => typePrompt(true), INTRO_MS + 650);
+  setTimeout(() => {
+    $('t-weigh').classList.remove('held'); flipNext = true;
+    showArt($('artA'), st.a, true); showArt($('artB'), st.b, true);
+    sweep = {t0: performance.now(), dur: 900}; loop();
+  }, INTRO_MS + 1170);
+}
+setInterval(sheen, 11000);
+</script>
+</body>
+</html>
