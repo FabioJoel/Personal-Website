@@ -8,6 +8,8 @@ Sources (all free, no key):
   - World Bank Commodity Price Data ("Pink Sheet"), monthly, 1960-   CC BY 4.0
   - FRED (St. Louis Fed) graph CSV export: hourly earnings, house prices, CPI, interest rates,
     exchange rates, bitcoin, producer price indexes for plywood and nitrogen fertilisers (ancap)
+  - BLS average retail prices (eggs, milk, bread, ground beef, bananas, chicken, gasoline,
+    electricity), via FRED
   - S&P 500 monthly index levels with dividends (datahub.io / GitHub)
   - residential land: AEI Housing Center (2012-) and Davis & Heathcote's land price index (1975-2018)
   - farmland: USDA (ERS history, NASS yearly Land Values report)
@@ -67,16 +69,16 @@ ITEMS = [
          note="average sales price of houses sold in the US (quarterly)"),
     dict(id="sp500",  thing="the s&p 500",          unit="s&p 500s",          kind="sp500",
          note="S&P 500 index level, monthly average"),
-    dict(id="stocks", thing="a 1960 dollar in stocks", unit="1960 dollars in stocks", kind="calc",
-         note="$1 put into the s&p 500 in january 1960, dividends reinvested (published monthly dividends)"),
-    dict(id="tbill",  thing="a 1960 dollar in t-bills", unit="1960 dollars in t-bills", kind="calc",
+    dict(id="stocks", thing="us stocks", unit="us stocks", kind="calc",
+         note="$1 put into us stocks (the s&p 500) in january 1960, dividends reinvested (published monthly dividends)"),
+    dict(id="tbill",  thing="us t-bills", unit="us t-bills", kind="calc",
          note="$1 in january 1960, rolled over in 3-month us treasury bills"),
-    dict(id="tbond",  thing="a 1960 dollar in treasuries", unit="1960 dollars in treasuries", kind="calc",
+    dict(id="tbond",  thing="us treasuries", unit="us treasuries", kind="calc",
          note="$1 in january 1960 in 10-year us treasuries, interest reinvested. worked out from the monthly yield"),
-    dict(id="aaa",    thing="a 1960 dollar in aaa bonds", unit="1960 dollars in aaa bonds", kind="calc",
+    dict(id="aaa",    thing="aaa bonds", unit="aaa bonds", kind="calc",
          note="$1 in january 1960 in top-rated (aaa) us corporate bonds, interest reinvested. worked out from the published yield "
               "as a 25-year bond, less an estimated 0.05% a year for defaults and downgrades"),
-    dict(id="baa",    thing="a 1960 dollar in baa bonds", unit="1960 dollars in baa bonds", kind="calc",
+    dict(id="baa",    thing="baa bonds", unit="baa bonds", kind="calc",
          note="$1 in january 1960 in medium-grade (baa) us corporate bonds, interest reinvested. worked out from the published "
               "yield as a 25-year bond, less an estimated 0.3% a year for defaults and downgrades"),
     dict(id="lot",    thing="a quarter-acre lot",   unit="quarter-acre lots", kind="calc",
@@ -88,6 +90,23 @@ ITEMS = [
               "months in between are interpolated"),
     dict(id="bitcoin", thing="a bitcoin",           unit="bitcoins",          kind="fred", key="CBBTCUSD",
          note="price, monthly average"),
+    # everyday goods: us city average retail prices (BLS average price data, via FRED)
+    dict(id="eggs",   thing="a dozen eggs",         unit="dozens of eggs",    kind="fred", key="APU0000708111",
+         note="grade a large, us city average retail price"),
+    dict(id="milk",   thing="a gallon of milk",     unit="gallons of milk",   kind="fred", key="APU0000709112",
+         note="fresh whole milk, us city average retail price, from 1995"),
+    dict(id="bread",  thing="a pound of white bread", unit="lbs of white bread", kind="fred", key="APU0000702111",
+         note="white pan bread, us city average retail price"),
+    dict(id="mince",  thing="a pound of ground beef", unit="lbs of ground beef", kind="fred", key="APU0000703112",
+         note="100% ground beef, us city average retail price, from 1984"),
+    dict(id="banana", thing="a pound of bananas",   unit="lbs of bananas",    kind="fred", key="APU0000711211",
+         note="us city average retail price"),
+    dict(id="chicken", thing="a pound of chicken",  unit="lbs of chicken",    kind="fred", key="APU0000706111",
+         note="fresh whole chicken, us city average retail price"),
+    dict(id="gas",    thing="a gallon of gasoline", unit="gallons of gasoline", kind="fred", key="APU000074714",
+         note="unleaded regular at the pump, us city average"),
+    dict(id="power",  thing="a month of electricity", unit="months of electricity", kind="fred", key="APU000072610", scale=900,
+         note="900 kwh, about what an average us home uses in a month, at the us city average price"),
     dict(id="gold",   thing="an ounce of gold",     unit="oz of gold",        kind="wb", key="Gold",               scale=1),
     dict(id="silver", thing="an ounce of silver",   unit="oz of silver",      kind="wb", key="Silver",             scale=1),
     dict(id="platinum", thing="an ounce of platinum", unit="oz of platinum",  kind="wb", key="Platinum",           scale=1),

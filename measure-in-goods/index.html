@@ -130,6 +130,16 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
 .foot{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:18px}
 .meta{display:flex;flex-wrap:wrap;justify-content:center;font:22px/1.2 var(--pix);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .meta span:empty{display:none}
+/* your hour: what you earn, so anything can be weighed in your own work */
+.you{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 10px;font:20px/1.2 var(--pix);letter-spacing:.06em;color:var(--dim)}
+.you[hidden]{display:none}
+.you input,.you select{font:inherit;letter-spacing:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:0;padding:1px 6px 0;margin:0;line-height:1.1;text-align:center}   /* boxed like the words in the question: something to change */
+.you input{width:5ch}
+.you select{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:20px;background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) right 9px top 52%/5px 5px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) right 5px top 52%/5px 5px no-repeat}
+.you input:hover,.you select:hover{background-color:var(--faint)}
+.you input:focus,.you select:focus{outline:none;border-color:var(--hi);color:var(--hi)}
+.you.ask input{animation:youAsk 1.2s steps(1) 4}
+@keyframes youAsk{50%{border-color:var(--hi);color:var(--hi)}}
 .meta span + span::before{content:"\00b7";margin:0 .6em}
 .btn{all:unset;cursor:pointer;font:24px/1 var(--pix);padding:6px 12px 5px;border:2px solid var(--ink);letter-spacing:.08em;white-space:nowrap}
 .btn:hover{background:var(--faint)}
@@ -195,7 +205,7 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
 
 /* ---------- basket ---------- */
 .ledger{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:1000px){.ledger{grid-template-columns:1fr}}   /* on a tablet the basket sits under the ledger, not squeezed beside it */
+@media(max-width:1180px){.ledger{grid-template-columns:1fr}}   /* on a tablet the basket sits under the ledger, not squeezed beside it */
 .sheet{border:2px solid var(--ink);padding:12px 16px 16px}
 .lhead,.lrow{display:grid;grid-template-columns:7ch 8ch 1fr 11ch;gap:12px;align-items:baseline}
 .lhead{font:22px var(--pix);letter-spacing:.1em;color:var(--dim);border-bottom:2px dashed var(--ink);padding-bottom:5px;margin-bottom:6px}
@@ -299,6 +309,7 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
           </div>
           <div class="foot">
             <div class="meta"><span id="when"></span><span id="chg"></span></div>
+            <div class="you" id="youBox" hidden><label for="youAmt">YOU EARN</label><input id="youAmt" inputmode="decimal" autocomplete="off" aria-label="What you earn an hour"><select id="youCur" aria-label="Currency"><option value="usd">USD</option><option value="chf">CHF</option><option value="eur">EUR</option><option value="gbp">GBP</option><option value="jpy">JPY</option></select><span>AN HOUR, BEFORE TAX</span></div>
             <div class="ctrls">
               <button type="button" class="swap" id="swap" aria-label="Turn it around" title="Turn it around"><span></span><span></span></button>
               <button type="button" class="dice" id="dice" aria-label="Roll the die: a surprising pair" title="Roll the die (R)"><span class="die-shadow" aria-hidden="true"></span><span class="die-hop" id="dieHop" aria-hidden="true"><span class="die-sq" id="dieSq"><span class="cube" id="cube"></span></span></span><span class="dust" id="dust" aria-hidden="true"></span></button>
@@ -346,10 +357,10 @@ header.mini .hq.gone{opacity:0;pointer-events:none}
             <p>Prices are usually quoted in money, and money itself changes. Here <b>anything is weighed against anything else</b>: the s&amp;p 500 in ounces of gold, a house in years of work, a barrel of oil in hours of work. Each number is a plain ratio of two monthly dollar prices, so the dollar cancels out.</p>
             <p>No single yardstick is the true one. Gold, wheat and wages each tell a different story, and switching between them is the point. <b>Your basket</b> becomes a yardstick of its own.</p>
             <p>The <b>bundles</b> come from an old idea: define money by a bundle of goods instead of by gold. Robert Hall's <b>ancap</b> (1982) was one concrete proposal: ammonium nitrate, copper, aluminium and plywood, worth one dollar at 1967 prices, chosen because together they followed consumer prices closely. The <b>new monetary economics</b> of Black, Fama and Hall (the "BFH system" of Greenfield and Yeager) went further and asked for a nearly comprehensive bundle as the unit of account; the closest thing here is <b>1983 dollars</b>, the consumer price index. The other bundles are fixed amounts of six metals, six staple foods or three fuels, each worth one dollar in 1967.</p>
-            <p><b>Assets that pay something</b> (stocks with their dividends, treasury bills, treasuries and corporate bonds) are counted as what <b>one dollar put in in January 1960</b> has become. The bonds are worked out from their monthly yields, a close model of a bond fund rather than a real one. <b>Land</b> is weighed without the house on it: a standard quarter-acre lot, from the land data of Morris Davis and the AEI Housing Center. <b>Farmland</b> is the USDA's average value of an acre, buildings included.</p>
+            <p><b>Assets that pay something</b> (us stocks, t-bills, treasuries and corporate bonds) come with what they pay: <b>dividends and interest are reinvested</b>. One unit is what one dollar put in in January 1960 has become. The bonds are worked out from their monthly yields, a close model of a bond fund rather than a real one. <b>Land</b> is weighed without the house on it: a standard quarter-acre lot, from the land data of Morris Davis and the AEI Housing Center. <b>Farmland</b> is the USDA's average value of an acre, buildings included.</p>
           </div>
           <ul class="src" id="sources"></ul>
-          <p class="legal">Prices come from the public sources listed above. The 1960-dollar series (stocks, t-bills, treasuries, aaa and baa bonds) are own calculations: total-return indexes worked out here from published yields, index levels and dividends, not figures published by anyone else. Everything is shown as ratios, for non-commercial and educational use, and is not offered for download. Nothing here is investment advice. If you hold rights to any of it and object, it will be taken down on request.</p>
+          <p class="legal">Prices come from the public sources listed above. The stock and bond series (us stocks, t-bills, treasuries, aaa and baa bonds) are own calculations: total-return indexes worked out here from published yields, index levels and dividends, not figures published by anyone else. Everything is shown as ratios, for non-commercial and educational use, and is not offered for download. Nothing here is investment advice. If you hold rights to any of it and object, it will be taken down on request.</p>
         </section>
       </main>
     <button type="button" class="more" id="more" aria-label="Scroll down to the chart" tabindex="-1"><span>\   /</span>
@@ -382,20 +393,36 @@ const NUMF = '"Inter", "Helvetica Neue", Helvetica, Arial, sans-serif';   /* the
 /* ---------- what can be weighed ---------- */
 const ITEMS = Object.fromEntries(G.items.map(x => [x.id, x]));
 ITEMS.basket = {id: 'basket', thing: 'your basket', unit: 'baskets'};
+ITEMS.youmin = {id: 'youmin', thing: 'a minute of your work', unit: 'minutes of your work'};
+ITEMS.you = {id: 'you', thing: 'an hour of your work', unit: 'hours of your work'};
+ITEMS.youyr = {id: 'youyr', thing: 'a year of your work', unit: 'years of your work'};
+const isAre = id => /^[^ ]+ [^ ]+s$/.test(ITEMS[id].thing) && !/^an? /.test(ITEMS[id].thing) ? 'ARE' : 'IS';   /* us stocks ARE, a house IS */
 const GROUPS = [
-  ['money & work', ['usd', 'cpi', 'chf', 'eur', 'gbp', 'jpy', 'hour', 'year']],
-  ['assets', ['sp500', 'stocks', 'tbill', 'tbond', 'aaa', 'baa', 'house', 'lot', 'farm', 'bitcoin']],
+  ['money & work', ['usd', 'cpi', 'chf', 'eur', 'gbp', 'jpy', 'hour', 'you', 'youmin', 'year', 'youyr']],
+  ['assets', ['stocks', 'tbill', 'tbond', 'aaa', 'baa', 'house', 'lot', 'farm', 'bitcoin']],
+  ['everyday', ['eggs', 'milk', 'bread', 'mince', 'chicken', 'banana', 'gas', 'power']],
   ['goods', ['gold', 'silver', 'platinum', 'oil', 'copper', 'logs', 'wheat', 'rice', 'sugar', 'coffee', 'cocoa', 'beef']],
   ['bundles', ['ancap', 'metals', 'food', 'energy', 'basket']],
 ];
 const SYM = {usd: '$', cpi: 'Cp', chf: 'Fr', eur: 'Eu', gbp: 'Gb', jpy: 'Jp', hour: 'Hr', year: 'Yr',
   sp500: 'Sp', stocks: 'St', tbill: 'Tb', tbond: 'Tn', aaa: 'Aa', baa: 'Ba', house: 'Ho', lot: 'Ld', farm: 'Fm', bitcoin: 'Bt',
   gold: 'Au', silver: 'Ag', platinum: 'Pt', oil: 'Oi', copper: 'Cu', logs: 'Lg', wheat: 'Wh', rice: 'Ri', sugar: 'Su', coffee: 'Cf', cocoa: 'Cc', beef: 'Bf',
-  ancap: 'An', metals: 'Mt', food: 'Fd', energy: 'En', basket: 'Bk'};
+  ancap: 'An', metals: 'Mt', food: 'Fd', energy: 'En', basket: 'Bk',
+  you: 'Yu', youyr: 'Yy', youmin: 'Ym', eggs: 'Eg', milk: 'Mk', bread: 'Br', mince: 'Mn', chicken: 'Ck', banana: 'Bn', gas: 'Gs', power: 'Kw'};
 const BASKET_IDS = ['beef', 'coffee', 'rice', 'wheat', 'sugar', 'cocoa', 'oil', 'copper', 'gold', 'silver', 'hour', 'usd'];
 const BASKET_UNIT = {usd: 'dollars', hour: 'hours', oil: 'barrels', gold: 'oz', silver: 'oz'};
 const BASKET_NAME = id => ITEMS[id].unit.replace(/^(kg|oz|barrels|hours) of /, '').replace(/^dollars$/, 'cash');
 let basket = load('mig-basket', {beef: 1, coffee: 0.5, rice: 5, wheat: 10, sugar: 2, oil: 0.2});
+/* your hour: what you earn now, carried back and forth in time with the average us hourly wage. youK is how many average hours yours is */
+const lastOf = id => { const it = ITEMS[id]; for (let i = M - 1; i >= 0; i--) if (it.v[i - it.from] != null) return i; return -1; };
+const HOUR_NOW = (() => { const i = lastOf('hour'); return ITEMS.hour.v[i - ITEMS.hour.from]; })();
+let you = load('mig-you', null), youK = 1;
+function youSet() {
+  const y = you || {amt: Math.round(HOUR_NOW), cur: 'usd'}, cur = ITEMS[y.cur] && y.cur !== 'usd' ? y.cur : 'usd';
+  const fx = cur === 'usd' ? 1 : ITEMS[cur].v[lastOf(cur) - ITEMS[cur].from];   /* dollars for one unit of the currency, latest month */
+  youK = y.amt > 0 && fx > 0 ? y.amt * fx / HOUR_NOW : 1;
+}
+youSet();
 
 function price(id, i) {
   if (id === 'basket') {
@@ -403,6 +430,7 @@ function price(id, i) {
     for (const k in basket) { const q = basket[k]; if (!(q > 0)) continue; const p = price(k, i); if (!(p > 0)) return NaN; s += q * p; any = true; }
     return any ? s : NaN;
   }
+  if (/^you/.test(id)) return price('hour', i) * youK * (id === 'youyr' ? 2000 : id === 'youmin' ? 1 / 60 : 1);
   const it = ITEMS[id]; if (it.one) return 1;
   const v = it.v[i - it.from]; return v == null ? NaN : v;
 }
@@ -863,10 +891,12 @@ function clockArt() {
 const ART = {
   usd: coin('$ 1'), chf: coin('CHF'), eur: coin('EUR'), gbp: coin('GBP'), jpy: coin('JPY'), bitcoin: coin('BTC'),
   cpi: R(String.raw`
-     _______________________
-    /  ()                   |
-   <    ${ctr('WHAT $1 BOUGHT', 18)}  |
-    \_______${ctr('IN 1982-84', 10).replace(/ /g, '_')}______|`),
+      ________________________
+     /  ()                    |
+    /                         |
+   <      WHAT $1 BOUGHT      |
+    \        IN 1982-84       |
+     \________________________|`),
   hour: clockArt(),
   year: R(String.raw`
    .--[]-------[]--.
@@ -878,11 +908,11 @@ const ART = {
    | #  #  #  #  # |
    '---------------'`),
   sp500: candles(),
-  stocks: cert('STOCK CERTIFICATE', 'S&P 500 + DIVIDENDS', 'ONE DOLLAR OF 1960'),
-  tbill: cert('TREASURY BILL', '3 MONTHS, ROLLED OVER', 'ONE DOLLAR OF 1960'),
-  tbond: cert('TREASURY NOTE', '10 YEARS', 'ONE DOLLAR OF 1960'),
-  aaa: cert('CORPORATE BOND', 'RATED  A A A', 'ONE DOLLAR OF 1960'),
-  baa: cert('CORPORATE BOND', 'RATED  B A A', 'ONE DOLLAR OF 1960'),
+  stocks: cert('STOCK CERTIFICATE', 'S&P 500', 'DIVIDENDS REINVESTED'),
+  tbill: cert('TREASURY BILL', '3 MONTHS, ROLLED OVER', 'INTEREST REINVESTED'),
+  tbond: cert('TREASURY NOTE', '10 YEARS', 'INTEREST REINVESTED'),
+  aaa: cert('CORPORATE BOND', 'RATED  A A A', 'INTEREST REINVESTED'),
+  baa: cert('CORPORATE BOND', 'RATED  B A A', 'INTEREST REINVESTED'),
   house: R(String.raw`
               (
                )
@@ -950,6 +980,90 @@ const ART = {
   |       '--'       |
    \    ~~~~~~~~    /
     '.____________.'`),
+  eggs: R(String.raw`
+     _______________________
+    / () () () () () ()   /|
+   / () () () () () ()   / |
+  /_____________________/  |
+  |                     |  /
+  |   A DOZEN  EGGS     | /
+  |_____________________|/`),
+  milk: R(String.raw`
+        _____
+       |_____|
+      /       \_____
+     /         \    \
+    |           |    |
+    |   MILK    |    |
+    |   1 GAL   |    |
+    |           |___/
+    |___________|`),
+  bread: R(String.raw`
+      .-~~~~~~~~~~~~~-.
+    .'  ~    ~    ~    '.
+   /  ~    ~    ~    ~   \
+  |_______________________|
+  |      W H I T E        |
+  |      B R E A D        |
+  |_______________________|`),
+  mince: R(String.raw`
+  .------------------------.
+  | @@@@@@@@@@@@@@@@@@@@@@ |
+  | @@@@@@@@@@@@@@@@@@@@@@ |
+  | @@@  GROUND  BEEF  @@@ |
+  | @@@@@@@@@@@@@@@@@@@@@@ |
+  '------------------------'
+   \______________________/`),
+  chicken: R(String.raw`
+            .--.
+       ____/  ()\
+     .'          |
+    /             |
+   |    WHOLE    /
+    \  CHICKEN .'
+     '-.____.-'`),
+  banana: R(String.raw`
+     _
+    ( \
+     \ \
+      \ \
+       \ '.
+        '. '-._
+          '-.__'-._____
+               '-.____ )
+                     ''`),
+  gas: R(String.raw`
+    .-------------.
+    |  GASOLINE   |__
+    |=============|  \
+    |   [ 888 ]   |   |
+    |             |   |
+    |    1 GAL    |  _|_
+    |             | |___|
+   _|_____________|_
+  [_________________]`),
+  power: R(String.raw`
+        .-''''-.
+       /        \
+      |   .--.   |
+      |  /    \  |
+       \ \_/\_/ /
+        '. || .'
+         |====|
+         |====|
+          '--'
+       900  KWH`),
+  youmin: (() => { const c = clockArt(); c[10] = c[10].slice(0, 13) + 'YOU' + c[10].slice(16); return c; })(),
+  you: (() => { const c = clockArt(); c[10] = c[10].slice(0, 13) + 'YOU' + c[10].slice(16); return c; })(),
+  youyr: R(String.raw`
+   .--[]-------[]--.
+   |   YOUR  YEAR  |
+   |---------------|
+   | M  T  W  T  F |
+   | #  #  #  #  # |
+   | #  #  #  #  # |
+   | #  #  #  #  # |
+   '---------------'`),
   ancap: box(['A N C A P', '33 NITRATE  12 CU', '36 ALU  19 PLYWOOD'], 20),
   metals: box(['M E T A L S', 'AL  CU  PB', 'NI  SN  ZN'], 18),
   food: box(['F O O D', 'WHEAT MAIZE RICE', 'SOY SUGAR BEEF'], 18),
@@ -1228,6 +1342,10 @@ function status() {
 function notes() {
   const line = id => {
     const it = ITEMS[id];
+    if (/^you/.test(id)) {
+      const y = you || {amt: Math.round(HOUR_NOW), cur: 'usd'};
+      return `<div><b>${esc(it.thing)}</b>: ${esc(String(y.amt))} ${esc(y.cur.toUpperCase())} an hour${id === 'youyr' ? ', 2000 hours a year' : ''}, ${Math.abs(youK - 1) < .02 ? 'about' : youK >= 1 ? +youK.toFixed(2) + ' times' : +(youK * 100).toFixed(0) + '% of'} the average us wage. back in time it moves with the average wage, as if you had always earned the same share of it${you ? '' : ' · put in what you earn above'}</div>`;
+    }
     if (id === 'basket') {
       const p = Object.entries(basket).filter(([, q]) => q > 0).map(([k, q]) => `${+q.toPrecision(3)} ${BASKET_UNIT[k] || 'kg'} ${BASKET_NAME(k)}`);
       return p.length ? `<div><b>your basket</b> = ${esc(p.join(' + '))}</div>` : '';
@@ -1239,6 +1357,9 @@ function notes() {
   };
   const h = [...new Set([st.a, st.b])].map(line).join('');
   $('notes').innerHTML = h; $('notes').hidden = !h;
+  const yb = $('youBox'), on = /^you/.test(st.a) || /^you/.test(st.b);
+  if (on && yb.hidden) { const y = you || {amt: Math.round(HOUR_NOW), cur: 'usd'}; $('youAmt').value = y.amt; $('youCur').value = y.cur; }
+  yb.hidden = !on; yb.classList.toggle('ask', on && !you);
 }
 
 /* ---------- the question: typed on load; a new choice decodes in place ---------- */
@@ -1259,7 +1380,7 @@ function fitPrompt() {
   if (fs >= 20) el.style.fontSize = fs.toFixed(2) + 'px'; else { el.style.fontSize = ''; el.classList.add('wrap'); }
 }
 function typePrompt(animate, changed) {
-  const parts = [['WHAT IS ', ''], [word('a'), 'a'], [' WORTH IN ', ''], [word('b'), 'b'], ['?', '']];
+  const parts = [[`WHAT ${isAre(st.a)} `, ''], [word('a'), 'a'], [' WORTH IN ', ''], [word('b'), 'b'], ['?', '']];
   const total = parts.reduce((n, p) => n + p[0].length, 0);
   const render = n => {
     let left = n;
@@ -1268,6 +1389,7 @@ function typePrompt(animate, changed) {
   const tok = ++typeTok;
   if (changed) {   /* the buttons stay (and keep focus); only the word that changed runs through noise */
     if (!pnBtn('a') || !pnBtn('b') || !$('prompt').textContent.includes('?')) render(total);
+    const lead = $('prompt').firstChild; if (lead && lead.nodeType === 3) lead.data = parts[0][0];   /* IS or ARE, as the new thing needs */
     for (const s of ['a', 'b']) { pnBtn(s).setAttribute('aria-label', 'Change: ' + word(s).toLowerCase()); pnBtn(s).textContent = word(s); }
     keepFull(); fitPrompt();
     if (!animate || REDUCED || !changed.length) return;
@@ -1443,7 +1565,7 @@ function hqDecode(el) {   /* a word writes itself out of noise, left to right */
 }
 function captions() {
   const was = [...$('hqT').querySelectorAll('.pn')].map(b => b.textContent);
-  $('hqT').innerHTML = `WHAT IS <button type="button" class="pn" data-side="a" tabindex="-1">${esc(word('a'))}</button> WORTH IN <button type="button" class="pn" data-side="b" tabindex="-1">${esc(word('b'))}</button>?`;   /* the question exactly as above, to dock in the bar */
+  $('hqT').innerHTML = `WHAT ${isAre(st.a)} <button type="button" class="pn" data-side="a" tabindex="-1">${esc(word('a'))}</button> WORTH IN <button type="button" class="pn" data-side="b" tabindex="-1">${esc(word('b'))}</button>?`;   /* the question exactly as above, to dock in the bar */
   if (hqDocked && !hqRun && !REDUCED) $('hqT').querySelectorAll('.pn').forEach((b, i) => { if (was[i] != null && was[i] !== b.textContent) hqDecode(b); });
   fitHq(); hqPlace();
   $('unit').textContent = ITEMS[st.b].unit;
@@ -1563,7 +1685,7 @@ $('png').addEventListener('click', () => {
   const x = c.getContext('2d'), i = cursorIdx(), v = ser[i];
   x.fillStyle = COL.bg; x.fillRect(0, 0, W, H);
   x.fillStyle = COL.ink; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  x.font = `46px VT323, ${MONOF}`; x.fillText(`WHAT IS ${ITEMS[st.a].thing} WORTH IN ${ITEMS[st.b].unit}?`.toUpperCase(), 60, 82);
+  x.font = `46px VT323, ${MONOF}`; x.fillText(`WHAT ${isAre(st.a)} ${ITEMS[st.a].thing} WORTH IN ${ITEMS[st.b].unit}?`.toUpperCase(), 60, 82);
   const num = numArt(fmt(v)), fs = Math.min(260, 1300 / (num.length * PADV)), base = 130 + fs * .73;
   x.font = `300 ${fs}px "IBM Plex Mono", ${MONOF}`; x.fillText(num, 60, base);
   x.font = `40px VT323, ${MONOF}`; x.fillText(`${ITEMS[st.b].unit} · ${mlab(i)}`.toUpperCase(), 60, base + 58);
@@ -1611,7 +1733,7 @@ const toWeigh = () => $('t-weigh').scrollIntoView({behavior: REDUCED ? 'auto' : 
 
 /* ---------- stories ---------- */
 const STORIES = [
-  ['sp500', 'gold', 'stocks in gold', 'peaked in 1999, then lost most of it'],
+  ['stocks', 'gold', 'stocks in gold', 'peaked in 2000, then lost most of it'],
   ['house', 'year', 'a house in years of work', 'how long a wage takes to buy one'],
   ['lot', 'year', 'a quarter-acre in years of work', 'land without the house got dear'],
   ['stocks', 'tbond', 'stocks in treasuries', 'what owning shares paid over lending'],
@@ -1659,20 +1781,28 @@ $('bask').addEventListener('input', e => {
   const q = parseFloat(inp.value.replace(',', '.')); basket[inp.dataset.id] = isFinite(q) && q > 0 ? q : 0; save('mig-basket', basket); bver++; receipt(); notes();
   if (st.a === 'basket' || st.b === 'basket') { ser = ratio(st.a, st.b); ext = extent(ser); status(); retarget(ser, 'instant'); }
 });
-$('useBk').addEventListener('click', () => { choose(st.a === 'basket' ? 'sp500' : st.a, 'basket'); toWeigh(); });
+function youInput() {
+  const q = parseFloat($('youAmt').value.replace(/[^\d.,]/g, '').replace(',', '.'));
+  if (!(q > 0)) return;
+  you = {amt: q, cur: $('youCur').value}; save('mig-you', you); youSet(); $('youBox').classList.remove('ask'); notes();
+  if (/^you/.test(st.a) || /^you/.test(st.b)) { ser = ratio(st.a, st.b); ext = extent(ser); slotFor = null; status(); retarget(ser, 'instant'); }
+}
+$('youAmt').addEventListener('input', youInput);
+$('youCur').addEventListener('change', youInput);
+$('useBk').addEventListener('click', () => { choose(st.a === 'basket' ? 'stocks' : st.a, 'basket'); toWeigh(); });
 
 /* ---------- about, ticker ---------- */
 $('sources').innerHTML = G.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.license ? ' · ' + esc(s.license) : ''}</li>`).join('') +
-  `<li>${G.items.filter(x => x.note).map(x => `${esc(x.unit)}: ${esc(x.note)}`).join(' · ')}</li><li>data built ${esc(G.built)}. prices are monthly averages in us dollars.</li>`;
+  `<li>${G.items.filter(x => x.note && GROUPS.some(g => g[1].includes(x.id))).map(x => `${esc(x.unit)}: ${esc(x.note)}`).join(' · ')}</li><li>data built ${esc(G.built)}. prices are monthly averages in us dollars.</li>`;
 {
-  const TICK = ['gold', 'silver', 'platinum', 'oil', 'copper', 'wheat', 'rice', 'sugar', 'coffee', 'cocoa', 'beef', 'logs', 'bitcoin', 'sp500', 'house', 'farm', 'chf', 'eur', 'gbp', 'jpy', 'hour'];
+  const TICK = ['gold', 'silver', 'platinum', 'oil', 'copper', 'wheat', 'rice', 'sugar', 'coffee', 'cocoa', 'beef', 'logs', 'eggs', 'milk', 'gas', 'bitcoin', 'stocks', 'house', 'farm', 'chf', 'eur', 'gbp', 'jpy', 'hour'];
   const h = TICK.filter(id => ITEMS[id] && ITEMS[id].v).map(id => {
     const v = ITEMS[id].v, a = v[v.length - 1], b = v[v.length - 2], c = b ? (a / b - 1) * 100 : 0;
     return `<span>${esc(ITEMS[id].unit.toUpperCase())} ${usd(a)} <b>${c >= 0 ? '+' : '-'}${Math.abs(c).toFixed(1)}%</b></span>`;
   }).join('<i>///</i>');
   $('ticker').innerHTML = h + '<i>///</i>' + h + '<i>///</i>';
 }
-$('nGoods').textContent = G.items.length + 1;
+$('nGoods').textContent = GROUPS.reduce((n, g) => n + g[1].length, 0);   /* what the lists offer (the bare s&p 500 index is kept only for old links) */
 $('span').textContent = `${G.start.slice(0, 4)}-${mlab(M - 1).slice(4)}`;
 
 /* ---------- the colour wheel: five colour styles ---------- */
