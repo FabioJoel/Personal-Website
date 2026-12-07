@@ -56,7 +56,7 @@ header{text-align:center;margin-bottom:50px}
 /* after the intro the banner folds into a slim bar: it slips away while you scroll down and comes back when you scroll up */
 header.mini{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 28px;margin:-22px -28px clamp(34px,8vh,84px);padding:12px 28px 10px;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
 header.mini::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);border-bottom:2px dashed transparent;transition:background-color .2s,border-color .2s}
-header.mini.scrolled::before{background:color-mix(in srgb,var(--scr) 92%,transparent);border-bottom-color:var(--faint);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+header.mini.scrolled::before{background:color-mix(in srgb,var(--scr) 92%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 header.mini.hide{transform:translateY(-100%)}   /* the question row, if docked, ends up at the very top */
 header.mini .banner{grid-column:2;grid-row:1;margin:0;cursor:pointer}
 header.mini .sub{display:contents;font-size:18px}
@@ -64,16 +64,21 @@ header.mini .tag{grid-column:1;grid-row:1;justify-self:start}
 header.mini .facts{grid-column:3;grid-row:1;justify-self:end}
 header.mini .tag,header.mini .facts{animation:subIn .45s .35s both}
 @keyframes subIn{from{opacity:0}}
-/* the question docks into the bar: when the big one reaches the bar it shrinks, in place, into a second row of it
-   (the same sentence, drawn smaller, so the change is a plain scale). Past the chart it fades away */
+/* the question docks into the bar: once the big one slips under the bar its letters jump out, tumble through noise and fly
+   up into a second row of the bar, left to right; scrolling back they fly down into the big question again. Past the chart it fades */
 .hq{display:none}
 header.mini .hq{display:block;position:absolute;top:100%;left:50%;width:100vw;transform:translateX(-50%);padding:5px 16px 8px;text-align:center;pointer-events:none;transition:opacity .2s}
-header.mini .hq::before{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--hqp,0);background:color-mix(in srgb,var(--scr) 92%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:2px dashed var(--faint)}
+header.mini .hq::before{content:"";position:absolute;inset:0;z-index:-1;visibility:hidden;background:color-mix(in srgb,var(--scr) 92%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}   /* no line under the bar: the shade alone sets it apart */
+header.mini .hq.row::before{visibility:visible}
 header.mini .hq.on{pointer-events:auto}
 header.mini .hq.gone{opacity:0;pointer-events:none}
-header.mini.docked::before{border-bottom-color:transparent}
-.hq-t{display:inline-block;font:22px/1.25 var(--pix);letter-spacing:.02em;white-space:nowrap;color:var(--dim);transform-origin:50% 0;visibility:hidden;cursor:pointer}
+.hq-t{display:inline-block;font:22px/1.25 var(--pix);letter-spacing:.02em;white-space:nowrap;color:var(--dim);visibility:hidden;cursor:pointer}
 .hq.show .hq-t{visibility:visible}
+.hq.lit .pn,.prompt.lit .pn{animation:pnLit .34s steps(4)}   /* the boxes round the two words flicker on as the letters land */
+@keyframes pnLit{0%,35%{border-color:transparent}55%{border-color:var(--hi);color:var(--hi)}}
+.swarm{left:0;top:0;width:0;height:0;z-index:32;pointer-events:none;font-family:var(--pix);color:var(--dim);text-shadow:var(--glow)}
+.swarm span{position:absolute;line-height:normal;white-space:pre}
+.swarm .ink{color:var(--ink)}
 .ghost{position:fixed;z-index:35;transform-origin:0 0;transition:transform .6s cubic-bezier(.65,0,.25,1);pointer-events:none}
 @media(max-width:1000px){header.mini .tag{display:none}}
 .panel + .panel{margin-top:76px}
@@ -85,7 +90,7 @@ header.mini.docked::before{border-bottom-color:transparent}
 
 /* ---------- weigh: the question; its two words open the picker ---------- */
 #t-weigh{position:relative;scroll-margin-top:72px}
-.prompt{font:clamp(30px,3.4vw,54px)/1.25 var(--pix);font-weight:400;margin:6px auto 26px;letter-spacing:.02em;min-height:1.25em;text-align:center;white-space:nowrap;color:var(--dim)}
+.prompt{font:clamp(30px,3.4vw,54px)/1.25 var(--pix);font-weight:400;margin:6px auto clamp(64px,11vh,120px);letter-spacing:.02em;min-height:1.25em;text-align:center;white-space:nowrap;color:var(--dim)}
 .prompt.wrap{white-space:normal}
 .pn{all:unset;cursor:pointer;color:var(--ink);font-size:1.2em;line-height:1.1;border:.065em solid var(--ink);padding:0 .2em;margin:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;white-space:inherit;transition:background .08s}
 .pn:hover,.pn:focus-visible{background:var(--faint)}
@@ -94,6 +99,7 @@ header.mini.docked::before{border-bottom-color:transparent}
 
 /* ---------- the picker: a list that writes itself out of noise and breaks back into it ---------- */
 .picker{position:absolute;z-index:20;width:min(470px,100%);display:flex;flex-direction:column;max-height:min(580px,72vh);background:var(--scr);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--shade)}
+.picker.inbar{position:fixed;z-index:31}
 .picker.in{animation:pIn .15s steps(5) both}
 .picker.out{animation:pOut .21s steps(6) both;pointer-events:none}
 @keyframes pIn{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
@@ -163,7 +169,7 @@ header.mini.docked::before{border-bottom-color:transparent}
 .notes b{font-weight:500;color:var(--ink)}
 
 /* ---------- weigh: the chart ---------- */
-.chartbox{margin-top:16px}
+.chartbox{margin-top:clamp(80px,18vh,200px)}   /* far enough below the die that the chart can be looked at on its own */
 .chead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:14px 0 0}
 .chead h2{margin:0;font:30px/1 var(--pix);font-weight:400;letter-spacing:.1em}
 .ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font:20px/1 var(--pix);color:var(--dim);letter-spacing:.08em}
@@ -189,6 +195,7 @@ header.mini.docked::before{border-bottom-color:transparent}
 
 /* ---------- basket ---------- */
 .ledger{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.ledger{grid-template-columns:1fr}}   /* on a tablet the basket sits under the ledger, not squeezed beside it */
 .sheet{border:2px solid var(--ink);padding:12px 16px 16px}
 .lhead,.lrow{display:grid;grid-template-columns:7ch 8ch 1fr 11ch;gap:12px;align-items:baseline}
 .lhead{font:22px var(--pix);letter-spacing:.1em;color:var(--dim);border-bottom:2px dashed var(--ink);padding-bottom:5px;margin-bottom:6px}
@@ -210,6 +217,7 @@ header.mini.docked::before{border-bottom-color:transparent}
 .src{margin:18px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--dim)}
 .src li{margin:0 0 6px}.src li::before{content:"> "}
 .src a{color:var(--ink)}
+.legal{margin:14px 0 0;max-width:72ch;font-size:12.5px;line-height:1.55;color:var(--dim);text-shadow:none}
 .cols,.src,.notes{text-shadow:none}   /* the glow suits the pictures, not the reading */
 
 /* ---------- ticker ---------- */
@@ -228,7 +236,8 @@ header.mini.docked::before{border-bottom-color:transparent}
   header.mini .hq{padding:4px 10px 6px}
   .panel + .panel{margin-top:52px}
   .sub{font-size:17px;gap:2px 12px}
-  .prompt{font-size:28px;margin-bottom:20px}
+  .prompt{font-size:28px;margin-bottom:50px}
+  .chartbox{margin-top:70px}
   .picker{width:100%}
   .unit{font-size:24px}
   .ticker{margin:20px -12px 0}
@@ -304,7 +313,6 @@ header.mini.docked::before{border-bottom-color:transparent}
 
         <section class="panel" id="t-stories" aria-label="Stories">
           <canvas class="ahead" data-fig="STORIES" aria-hidden="true"></canvas>
-          <p class="lead">Twelve lines worth a look. Pick one to put it on the screen above.</p>
           <div class="stories" id="stories"></div>
         </section>
 
@@ -333,6 +341,7 @@ header.mini.docked::before{border-bottom-color:transparent}
             <p><b>Assets that pay something</b> (stocks with their dividends, treasury bills, treasuries and corporate bonds) are counted as what <b>one dollar put in in January 1960</b> has become. The bonds are worked out from their monthly yields, a close model of a bond fund rather than a real one. <b>Land</b> is weighed without the house on it: a standard quarter-acre lot, from the land data of Morris Davis and the AEI Housing Center. <b>Farmland</b> is the USDA's average value of an acre, buildings included.</p>
           </div>
           <ul class="src" id="sources"></ul>
+          <p class="legal">The data belongs to its owners and is shown here, with its sources, for non-commercial and educational use only. Some series are &copy; Moody's Investors Service (aaa and baa yields), &copy; Coinbase (bitcoin) and S&amp;P Dow Jones Indices (the s&amp;p 500, via Robert Shiller's data); they appear only in derived form, as ratios and worked-out indexes, and are not offered for download. Nothing here is investment advice. If you hold rights to any of it and object, it will be taken down on request.</p>
         </section>
       </main>
 
@@ -670,7 +679,7 @@ function drawAnsi(cnv, rows, w, dprOverride) {
 /* ---------- the banner: MIG unfolds into MEASURE IN GOODS ---------- */
 const NOISE_CH = '#%&@$*+=/\\|<>~:;?';
 const noiseCh = () => NOISE_CH[(Math.random() * NOISE_CH.length) | 0];
-let bannerMini = false;   /* after the intro: one small line in the bar at the top */
+let bannerMini = false, hqDocked = false, hqRun = null;   /* hqDocked: the question sits in the bar; hqRun: its letters are in flight */   /* after the intro: one small line in the bar at the top */
 const bannerDpr = () => bannerMini ? 4 : undefined;
 function bannerLayout() {
   const W = $('banner').parentElement.clientWidth - 4; if (W <= 0) return null;
@@ -1137,7 +1146,7 @@ function slotRef() {
 }
 function ansGeom() {   /* wide: picture | number | picture, close together and centred. narrow: the two pictures above the number */
   const box = $('answer'), W = box.clientWidth, wide = W >= 720;
-  const gap = wide ? Math.round(Math.max(20, Math.min(44, W * 0.03))) : 16;
+  const gap = wide ? Math.round(Math.max(48, Math.min(110, W * 0.065))) : 16;   /* the number gets air on both sides */
   const artW = wide ? Math.min(W * 0.2, 250) : (W - gap) / 2, room = wide ? Math.min(W - 2 * artW - 2 * gap, 1000) : W - 8;
   const fs = Math.min(wide ? 210 : 160, room / numEm('0000.00'));   /* up to about six figures the size stays put */
   const numW = Math.ceil(Math.min(room, numEm(slotRef()) * fs)) + 8, artH = wide ? fs * .76 : Math.max(fs * .66, 110);   /* a picture is as tall as the digits */
@@ -1155,14 +1164,14 @@ function setBig(str, animate) {
   const el = $('big');
   if (str === bigStr && !animate) return;
   bigStr = str; el.setAttribute('aria-label', str); fitBig(str);
-  if (!animate || REDUCED) { bigTok++; el.innerHTML = bigHTML(str); return; }
+  if (!animate || REDUCED) { bigTok++; el.innerHTML = bigHTML(str); crumble(); return; }
   /* roll-in: every digit spins through other digits and lands, left to right with a little scatter */
   const tok = ++bigTok, t0 = performance.now(), chars = [...str], n = chars.length, lock = chars.map((_, q) => 60 + q / n * 260 + Math.random() * 90);
   const step = t => {
     if (tok !== bigTok) return;
     const e = t - t0; let done = true;
     el.innerHTML = bigHTML(chars.map((ch, q) => !/\d/.test(ch) || e > lock[q] ? ch : (done = false, String(Math.random() * 10 | 0))).join(''));
-    if (!done) requestAnimationFrame(step);
+    if (!done) requestAnimationFrame(step); else crumble();
   };
   requestAnimationFrame(step);
 }
@@ -1173,13 +1182,13 @@ function fitArt(pre) {
 function showArt(pre, id, animate) {
   const L = artOf(id), text = L.join('\n');
   pre.dataset.id = id; fitArt(pre);
-  if (!animate || REDUCED) { pre.tok = (pre.tok || 0) + 1; pre.textContent = text; return; }
+  if (!animate || REDUCED) { pre.tok = (pre.tok || 0) + 1; pre.textContent = text; crumble(); return; }
   const chars = [...text], order = chars.map(() => Math.random()), t0 = performance.now(), dur = 400, tok = pre.tok = (pre.tok || 0) + 1;
   const step = t => {
     if (pre.tok !== tok) return;
     const p = Math.min(1.15, (t - t0) / dur);
     pre.textContent = chars.map((ch, i) => ch === '\n' || ch === ' ' ? ch : order[i] < p - 0.15 ? ch : order[i] < p ? noiseCh() : ' ').join('');
-    if (p < 1.15) requestAnimationFrame(step); else pre.textContent = text;
+    if (p < 1.15) requestAnimationFrame(step); else { pre.textContent = text; crumble(); }
   };
   requestAnimationFrame(step);
 }
@@ -1189,6 +1198,7 @@ function hero(i) {
   $('when').textContent = (isFinite(v) ? mlab(i) : 'no data') + (pin != null && hover == null ? ' · pinned' : '');
   const s0 = Math.max(ext[0], Math.ceil(view.i0)), chg = isFinite(v) && isFinite(ser[s0]) && i !== s0 ? change(ser[s0], v) : '';
   $('chg').textContent = chg ? `${chg} since ${mlab(s0)}` : '';
+  crumble();
 }
 function status() {
   const [i0, i1] = rangeOf(st.r); let hi = -1, lo = -1;
@@ -1301,12 +1311,13 @@ function blip(el) {
 
 /* ---------- the picker ---------- */
 const picker = $('picker'), pf = $('pf'), plist = $('plist'), FINE = matchMedia('(pointer: fine)').matches;
-let pside = null, pTimer = 0;
+let pside = null, pTimer = 0, pAnchor = null;   /* pAnchor: the word it was opened from, in the big question or in the bar */
 const rowText = r => r.classList.contains('opt') ? r.firstChild : r;
 const inView = r => r.offsetTop + r.offsetHeight >= plist.scrollTop && r.offsetTop <= plist.scrollTop + plist.clientHeight;
-function openPicker(side) {
+function openPicker(side, anchor) {
   if (pside === side) return closePicker(true);
-  clearTimeout(pTimer); pside = side; const key = side === 'a' ? 'thing' : 'unit';
+  clearTimeout(pTimer); pside = side; pAnchor = anchor || pnBtn(side);
+  picker.classList.toggle('inbar', !!pAnchor?.closest('#hq'));   /* from the bar: it opens right under it, the chart stays in view */ const key = side === 'a' ? 'thing' : 'unit';
   plist.setAttribute('aria-label', side === 'a' ? 'What to weigh' : 'What to weigh it in');
   plist.innerHTML = GROUPS.map(([lab, ids]) => `<div class="grp">${esc(lab.toUpperCase())}</div>` +
     ids.map(id => `<button type="button" class="opt" role="option" data-id="${id}" aria-selected="${id === st[side]}" tabindex="-1"><span class="t">${esc(ITEMS[id][key])}</span></button>`).join('')).join('') +
@@ -1320,14 +1331,14 @@ function openPicker(side) {
   let k = 0;   /* the rows in view write themselves, top to bottom */
   plist.querySelectorAll('.grp, .opt').forEach(r => { if (inView(r)) scribe(rowText(r), {delay: 25 + k++ * 11}); });
   (FINE ? pf : sel || pf).focus({preventScroll: true});
-  const over = picker.getBoundingClientRect().bottom - innerHeight + 16;
+  const over = picker.classList.contains('inbar') ? 0 : picker.getBoundingClientRect().bottom - innerHeight + 16;
   if (over > 0) scrollBy({top: over, behavior: REDUCED ? 'auto' : 'smooth'});
 }
 function closePicker(back, keep) {
   if (!pside) return;
   const side = pside; pside = null;
   document.querySelectorAll('.pn').forEach(b => b.setAttribute('aria-expanded', 'false'));
-  if (back) pnBtn(side)?.focus({preventScroll: true});
+  if (back) (pAnchor?.isConnected ? pAnchor : pnBtn(side))?.focus({preventScroll: true});
   if (REDUCED) { picker.hidden = true; return; }
   /* everything but the chosen row breaks back into noise, bottom up; then the box folds away */
   [...plist.querySelectorAll('.grp, .opt')].filter(r => r !== keep && !r.hidden && inView(r)).reverse()
@@ -1337,7 +1348,13 @@ function closePicker(back, keep) {
 }
 function placePicker() {
   if (!pside) return;
-  const b = pnBtn(pside); if (!b) return;
+  const b = pAnchor?.isConnected ? pAnchor : pnBtn(pside); if (!b) return;
+  if (picker.classList.contains('inbar')) {
+    const r = b.getBoundingClientRect(), top = $('hq').getBoundingClientRect().bottom + 8;
+    Object.assign(picker.style, {left: Math.max(8, Math.min(innerWidth - picker.offsetWidth - 8, r.left)) + 'px', top: top + 'px', maxHeight: Math.max(200, Math.min(520, innerHeight * .6, innerHeight - top - 16)) + 'px'});
+    return;
+  }
+  picker.style.maxHeight = '';
   const sec = $('t-weigh').getBoundingClientRect(), r = b.getBoundingClientRect();
   picker.style.left = Math.max(0, Math.min(sec.width - picker.offsetWidth, r.left - sec.left)) + 'px';
   picker.style.top = (r.bottom - sec.top + 10) + 'px';
@@ -1396,8 +1413,20 @@ function choose(a, b, instant) {
   ser = ratio(a, b); ext = extent(ser);
   captions(); status(); retarget(ser, instant ? 'instant' : 'sweep'); notes(); storiesUI();
 }
+function hqDecode(el) {   /* a word writes itself out of noise, left to right */
+  const w = el.textContent, t0 = performance.now(), per = Math.min(16, 200 / w.length);
+  const step = t => {
+    if (!el.isConnected) return;
+    const e = t - t0; let done = true;
+    el.textContent = [...w].map((ch, j) => ch === ' ' || e > 45 + j * per ? ch : (done = false, noiseCh())).join('');
+    if (!done) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 function captions() {
+  const was = [...$('hqT').querySelectorAll('.pn')].map(b => b.textContent);
   $('hqT').innerHTML = `WHAT IS <button type="button" class="pn" data-side="a" tabindex="-1">${esc(word('a'))}</button> WORTH IN <button type="button" class="pn" data-side="b" tabindex="-1">${esc(word('b'))}</button>?`;   /* the question exactly as above, to dock in the bar */
+  if (hqDocked && !hqRun && !REDUCED) $('hqT').querySelectorAll('.pn').forEach((b, i) => { if (was[i] != null && was[i] !== b.textContent) hqDecode(b); });
   fitHq(); hqPlace();
   $('unit').textContent = ITEMS[st.b].unit;
   document.title = `${ITEMS[st.a].thing} in ${ITEMS[st.b].unit} · measure in goods`;
@@ -1694,39 +1723,131 @@ function fitHq() {
   const w = t.offsetWidth, room = document.documentElement.clientWidth - 28; if (!w || w <= room) return;   /* not innerWidth: on phones that grows with anything too wide */
   const fs = Math.max(12, 22 * room / w); t.style.fontSize = fs.toFixed(2) + 'px'; if (fs === 12) t.style.whiteSpace = 'normal';
 }
-/* the big question scrolls up with the page; when its top reaches the bar it stops there and shrinks into the bar's second row,
-   over the next 150px of scrolling; scrolling back it grows out again. Where the question wraps (narrow screens) the small one fades in instead */
-const HQ_RUN = 150;
+/* every visible character of el (spaces left out): its box on screen, its size, and whether it sits in one of the word boxes */
+function charBoxes(el) {
+  const out = [], r = document.createRange(), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) {
+    const fs = parseFloat(getComputedStyle(n.parentElement).fontSize), ink = !!n.parentElement.closest('.pn');
+    for (let i = 0; i < n.data.length; i++) {
+      if (/\s/.test(n.data[i])) continue;
+      r.setStart(n, i); r.setEnd(n, i + 1);
+      const b = r.getBoundingClientRect(); out.push({ch: n.data[i], x: b.left, y: b.top, fs, ink});
+    }
+  }
+  return out;
+}
+/* letters in flight: each character of `from` jumps out, tumbles through noise and lands on the same character of `to`,
+   in a wave from left to right. fixed: it lands in the bar (screen coordinates); else in the page (page coordinates, so scrolling
+   cannot shake the letters off their places) */
+function fly(from, to, fixed, done) {
+  const A = charBoxes(from), B = charBoxes(to);
+  if (REDUCED || !A.length || A.length !== B.length || A.some((a, i) => a.ch !== B[i].ch)) { done(); return null; }
+  const ox = fixed ? 0 : scrollX, oy = fixed ? 0 : scrollY, box = document.createElement('div');
+  box.className = 'swarm'; box.style.position = fixed ? 'fixed' : 'absolute'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = A.map(a => `<span${a.ink ? ' class="ink"' : ''} style="font-size:${a.fs}px">${esc(a.ch)}</span>`).join('');
+  document.body.appendChild(box);
+  const spans = [...box.children], r = document.createRange();
+  const off = spans.map(sp => { const sr = sp.getBoundingClientRect(); r.selectNodeContents(sp); const g = r.getBoundingClientRect(); return [g.left - sr.left, g.top - sr.top]; });
+  const n = A.length; let last = 0;
+  const parts = spans.map((sp, i) => {
+    const a = A[i], b = B[i], [gx, gy] = off[i], k = b.fs / a.fs;
+    const go = i / n * 200 + Math.random() * 70, dur = 340 + Math.random() * 130;
+    const jx = (Math.random() - .5) * 26, jy = (fixed ? 1 : -1) * (6 + Math.random() * 14), rot = (Math.random() - .5) * 70;   /* a little hop the other way first, then off */
+    Object.assign(sp.style, {left: (a.x - gx + ox).toFixed(2) + 'px', top: (a.y - gy + oy).toFixed(2) + 'px', transformOrigin: `${gx}px ${gy}px`});
+    sp.animate([
+      {transform: 'none', easing: 'cubic-bezier(.2,.8,.4,1)'},
+      {offset: .3, transform: `translate(${jx.toFixed(1)}px,${jy.toFixed(1)}px) scale(${(1 + (k - 1) * .2).toFixed(3)}) rotate(${rot.toFixed(0)}deg)`, easing: 'cubic-bezier(.55,0,.3,1)'},
+      {transform: `translate(${(b.x - a.x).toFixed(2)}px,${(b.y - a.y).toFixed(2)}px) scale(${k.toFixed(4)})`}], {duration: dur, delay: go, fill: 'both'});
+    last = Math.max(last, go + dur);
+    return {sp, ch: a.ch, go, land: go + dur * .78};
+  });
+  let alive = true, tick = 0; const t0 = performance.now();
+  const end = () => { if (!alive) return; alive = false; box.remove(); done(); };
+  const step = t => {
+    if (!alive) return;
+    const e = t - t0;
+    if (t - tick > 40) { tick = t; for (const q of parts) q.sp.textContent = e > q.go + 30 && e < q.land ? noiseCh() : q.ch; }
+    if (e < last) requestAnimationFrame(step); else end();
+  };
+  requestAnimationFrame(step); setTimeout(end, last + 500);   /* frames may be held back in a hidden tab */
+  return {end};
+}
+/* the bar's second row unfolds in a few steps, or folds away */
+function hqRow(open) {
+  const hq = $('hq'), kf = [{clipPath: 'inset(0 0 100% 0)'}, {clipPath: 'inset(0 0 0 0)'}];
+  if (open) hq.classList.add('row');
+  if (REDUCED) { if (!open) hq.classList.remove('row'); return; }
+  try {
+    const an = hq.animate(open ? kf : kf.reverse(), {duration: 180, easing: 'steps(4)', pseudoElement: '::before', fill: 'forwards'});
+    an.onfinish = () => { if (!open && !hqDocked) hq.classList.remove('row'); an.cancel(); };
+  } catch (e) { if (!open) hq.classList.remove('row'); }
+}
+const lit = el => { el.classList.remove('lit'); void el.offsetWidth; el.classList.add('lit'); setTimeout(() => el.classList.remove('lit'), 400); };
+function dock(on) {
+  if (on === hqDocked) return;
+  if (hqRun) hqRun.end();   /* a flight still under way lands at once */
+  hqDocked = on; hqP = 0;
+  const hd = $('hd'), hq = $('hq'), t = $('hqT'), pr = $('prompt');
+  if (on) {
+    hd.classList.add('docked'); hqRow(true); pr.style.visibility = 'hidden';
+    hqRun = fly(pr, t, true, () => { hqRun = null; hq.classList.add('show'); hqP = 1; lit(hq); hqPlace(); });
+  } else {
+    hq.classList.remove('show'); hqRow(false);
+    hqRun = fly(t, pr, false, () => { hqRun = null; pr.style.visibility = ''; hd.classList.remove('docked'); lit(pr); hqPlace(); });
+  }
+}
+/* the question docks once the big one's top slips a little under the bar, and comes back once it is a little below it */
 function hqPlace() {
   if (!bannerMini) return;
-  const hd = $('hd'), hq = $('hq'), t = $('hqT'), pr = $('prompt');
-  const P = pr.getBoundingClientRect(), H = hq.getBoundingClientRect(), sec = $('t-weigh').getBoundingClientRect();
-  const G = H.top, wrap = pr.classList.contains('wrap');   /* G: the bar's lower edge, where the question row begins */
-  let p = Math.min(1, Math.max(0, (G - P.top) / HQ_RUN)); if (REDUCED) p = p > 0 ? 1 : 0;
-  const e = p * p * (3 - 2 * p), gone = sec.bottom < G + 180, on = p >= 1 && !gone;
-  hqP = p;
-  if (wrap) {
-    t.style.transform = p < 1 ? `translateY(${((1 - e) * 10).toFixed(1)}px)` : ''; t.style.opacity = p < 1 ? e.toFixed(3) : '';
-    pr.style.visibility = '';
-  } else {
-    t.style.opacity = '';
-    if (p > 0 && p < 1) {
-      const k0 = parseFloat(getComputedStyle(pr).fontSize) / parseFloat(t.style.fontSize || 22);
-      const tx = H.left + t.offsetLeft + t.offsetWidth / 2, ty = H.top + t.offsetTop;   /* the small one's top centre, unmoved */
-      const dx = (P.left + P.width / 2 - tx) * (1 - e), dy = (G - ty) * (1 - e), k = k0 + (1 - k0) * e;
-      t.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${k.toFixed(4)})`;
-    } else t.style.transform = '';
-    pr.style.visibility = p > 0 ? 'hidden' : '';
-  }
-  hq.classList.toggle('show', p > 0); hq.classList.toggle('on', on); hq.classList.toggle('gone', gone && p >= 1);
-  hq.style.setProperty('--hqp', e.toFixed(3)); hd.classList.toggle('docked', e > .5);
+  const hq = $('hq'), t = $('hqT'), G = hq.getBoundingClientRect().top, P = $('prompt').getBoundingClientRect(), sec = $('t-weigh').getBoundingClientRect();
+  if (!hqDocked && P.top < G - 6) dock(true); else if (hqDocked && P.top > G + 6) dock(false);
+  const gone = sec.bottom < G + 180, on = hqDocked && !hqRun && !gone;
+  hq.classList.toggle('on', on); hq.classList.toggle('gone', hqDocked && gone);
   hq.setAttribute('aria-hidden', !on); t.querySelectorAll('button').forEach(b => { b.tabIndex = on ? 0 : -1; });
+  if (pside && picker.classList.contains('inbar')) { if (!on) closePicker(false); else placePicker(); }   /* the list opened from the bar goes with it */
 }
 addEventListener('scroll', hqPlace, {passive: true});
+
+/* ---------- the answer crumbles: scrolled up to the bar, the pictures, the number, the lines below it and the controls fall apart
+   character by character, row by row from the top: into noise, then crumbs, then dots, then nothing. Scrolled back they build up again ---------- */
+const CRUMBS = ":;,'`", crumbOrig = new WeakMap();
+const hash = (i, k) => { let h = Math.imul(i + 1, 374761393) ^ Math.imul(k + 1, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function crumbleIn(el, r, line, num) {
+  if (r.bottom < -20 || (r.top > line + 8 && !el.crumbled)) return;   /* off screen, or whole and still below the line */
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+  for (let n; (n = walk.nextNode());) { if (!crumbOrig.has(n)) crumbOrig.set(n, n.data); nodes.push(n); }
+  const rows = 1 + nodes.reduce((k, n) => k + (crumbOrig.get(n).match(/\n/g) || []).length, 0), rowH = r.height / rows;
+  let row = 0, i = 0, any = false;
+  for (const n of nodes) {
+    let out = '';
+    for (const ch of crumbOrig.get(n)) {
+      i++;
+      if (ch === '\n') { row++; out += ch; continue; }
+      const c = (line - (r.top + (row + .5) * rowH) - hash(i, 7) * 36) / 46, stage = c <= 0 ? 0 : Math.min(4, 1 + (c * 4 | 0));   /* 0 whole … 4 gone */
+      if (!stage || ch === ' ') { out += ch; continue; }
+      any = true;
+      out += num ? (stage < 3 ? (/\d/.test(ch) ? String(hash(i, stage) * 10 | 0) : ch) : /[.,]/.test(ch) ? ' ' : ' ')   /* figures keep their width */
+        : stage === 1 ? NOISE_CH[hash(i, 1) * NOISE_CH.length | 0] : stage === 2 ? CRUMBS[hash(i, 2) * CRUMBS.length | 0] : stage === 3 ? '.' : ' ';
+    }
+    if (n.data !== out) n.data = out;
+  }
+  el.crumbled = any;
+}
+function crumble() {
+  if (REDUCED || !bannerMini) return;
+  const line = (hqDocked ? $('hq') : $('hd')).getBoundingClientRect().bottom + 30;   /* it starts a little below the bar */
+  const els = ['artA', 'big', 'artB', 'unit', 'when', 'chg', 'swap'].map($), faces = [...$('cube').querySelectorAll('pre')];
+  const rects = els.map(e => e.getBoundingClientRect()), cube = $('cube').getBoundingClientRect();   /* every rect first, then the writing */
+  els.forEach((e, k) => crumbleIn(e, rects[k], line, e.id === 'big'));
+  faces.forEach(f => crumbleIn(f, cube, line, false));
+}
+addEventListener('scroll', crumble, {passive: true});
 addEventListener('resize', () => { fitHq(); hqPlace(); });
 $('hq').addEventListener('click', e => {   /* back to the big question; a word opens its list once there */
   if (hqP < 1) return;
-  const b = e.target.closest('button'); toWeigh();
+  const b = e.target.closest('button');
+  if (b) { openPicker(b.dataset.side, b); return; }   /* a word: choose right here, the chart stays in view */
+  toWeigh();
   if (!b) return;
   let done = false; const go = () => { if (!done) { done = true; openPicker(b.dataset.side); } };   /* the list opens once the page is back */
   addEventListener('scrollend', go, {once: true}); setTimeout(go, REDUCED ? 0 : 900);
