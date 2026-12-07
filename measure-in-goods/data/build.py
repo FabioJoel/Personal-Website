@@ -385,6 +385,32 @@ def nass_farm_values(txt: str) -> dict[int, float]:
 
 # ---------- put it together ----------
 
+def previous(item_id: str) -> dict[str, float]:
+    """The series as the last goods.js has it; empty if there is none."""
+    try:
+        old = json.loads(OUT.read_text().split("window.GOODS = ", 1)[1].strip().rstrip(";"))
+    except (OSError, IndexError, ValueError):
+        return {}
+    t0 = int(old["start"][:4]) * 12 + int(old["start"][5:]) - 1
+    at = lambda i: ym((t0 + i) // 12, (t0 + i) % 12 + 1)
+    for it in old.get("items", []):
+        if it.get("id") == item_id and "v" in it:
+            return {at(it["from"] + j): v for j, v in enumerate(it["v"]) if v is not None}
+    return {}
+
+
+def or_last(item_id: str, fetch) -> dict[str, float]:
+    """Some sites refuse a cloud runner (AEI does): then keep the item's values from the last build, and say so."""
+    try:
+        return fetch()
+    except Exception as e:  # noqa: BLE001 - any failure of that one source
+        old = previous(item_id)
+        if not old:
+            raise
+        print(f"{item_id}: could not fetch ({str(e)[:160]}); keeping the values from the last build", file=sys.stderr)
+        return old
+
+
 def sig(x: float, n: int = 5) -> float:
     return float(f"{x:.{n}g}")
 
@@ -413,8 +439,8 @@ def main() -> None:
         "tbond": rebase(bond_index(done(source("fred", "GS10")), 10)),
         "aaa": rebase(bond_index(done(source("fred", "AAA")), 25, CREDIT_LOSS["aaa"])),
         "baa": rebase(bond_index(done(source("fred", "BAA")), 25, CREDIT_LOSS["baa"])),
-        "lot": land_lot(),
-        "farm": farmland(),
+        "lot": or_last("lot", land_lot),      # scraped from web pages, the likeliest to fail
+        "farm": or_last("farm", farmland),
     }
     raw: dict[str, dict[str, float]] = {}
     for it in ITEMS:
