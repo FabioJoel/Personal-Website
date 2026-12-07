@@ -71,9 +71,9 @@ ITEMS = [
          note="S&P 500 index level, monthly average"),
     dict(id="stocks", thing="us stocks", unit="us stocks", kind="calc",
          note="$1 put into us stocks (the s&p 500) in january 1960, dividends reinvested (published monthly dividends)"),
-    dict(id="tbill",  thing="us t-bills", unit="us t-bills", kind="calc",
+    dict(id="tbill",  thing="3-month t-bills", unit="3-month t-bills", kind="calc",
          note="$1 in january 1960, rolled over in 3-month us treasury bills"),
-    dict(id="tbond",  thing="us treasuries", unit="us treasuries", kind="calc",
+    dict(id="tbond",  thing="10-year treasuries", unit="10-year treasuries", kind="calc",
          note="$1 in january 1960 in 10-year us treasuries, interest reinvested. worked out from the monthly yield"),
     dict(id="aaa",    thing="aaa bonds", unit="aaa bonds", kind="calc",
          note="$1 in january 1960 in top-rated (aaa) us corporate bonds, interest reinvested. worked out from the published yield "
