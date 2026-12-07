@@ -1,0 +1,34 @@
+# Once a month: fetch fresh prices for measure in goods and commit measure-in-goods/data/goods.js. No keys, no packages.
+# measure-in-goods/data/build.py is a copy of data/build.py from the Measure-in-Goods repo (private, so it cannot be fetched from there).
+name: measure in goods data
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 5 * *"   # the 5th, 06:00 UTC: the World Bank Pink Sheet is out by then
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build measure-in-goods/data/goods.js
+        run: python3 measure-in-goods/data/build.py
+      - name: Commit if prices changed
+        id: commit
+        run: |
+          if git diff --quiet -- measure-in-goods/data/goods.js; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "measure in goods: monthly data update" -- measure-in-goods/data/goods.js
+          git push
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+      - name: Rebuild the site   # a push made with the workflow's own token may not start a Pages build by itself
+        if: steps.commit.outputs.pushed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
