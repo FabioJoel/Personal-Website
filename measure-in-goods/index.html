@@ -1823,7 +1823,8 @@ function receipt() {
     const want = Array.isArray(st.r) ? st.r[0] : st.r === 'all' || st.r == null ? a : b - +st.r; fi = Math.max(a, Math.min(b, want));
     from = mlab(fi) + (want < a && st.r !== 'all' ? ' (first month with all prices)' : ''); head = mlab(fi); then = u[fi];
   }
-  $('bkH4').textContent = head.toUpperCase(); $('bkH5').textContent = b >= 0 ? mlab(b).toUpperCase() : 'NOW';
+  $('bkH4').textContent = head.slice(-4); $('bkH5').textContent = b >= 0 ? mlab(b).slice(-4) : 'NOW';   /* years only: the months are in the totals below */
+  $('bkH4').title = head; $('bkH5').title = b >= 0 ? mlab(b) : '';
   document.querySelectorAll('#bask .lrow[data-n]').forEach(r => {
     const [id, v] = bk.rows[+r.dataset.n], qq = q.get(id), p = qq * price(id, last), t = fi >= 0 ? qq * price(id, fi) : qq * avgIn(id, bk.base);
     r.classList.toggle('zero', !(v > 0));
