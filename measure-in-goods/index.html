@@ -1351,8 +1351,8 @@ function slotRef() {
 }
 function ansGeom() {   /* wide: picture | number | picture, close together and centred. narrow: the two pictures above the number */
   const box = $('answer'), W = box.clientWidth, wide = W >= 720;
-  const gap = wide ? Math.round(Math.max(48, Math.min(110, W * 0.065))) : 16;   /* the number gets air on both sides */
-  const artW = wide ? Math.min(W * 0.2, 250) : (W - gap) / 2, room = wide ? Math.min(W - 2 * artW - 2 * gap, 1000) : W - 8;
+  const gap = wide ? Math.round(Math.max(48, Math.min(110, W * 0.065))) : Math.round(Math.max(32, W * 0.12));   /* the number gets air on both sides; on a phone the two pictures keep apart */
+  const artW = wide ? Math.min(W * 0.2, 250) : (W - gap) / 2 * .9, room = wide ? Math.min(W - 2 * artW - 2 * gap, 1000) : W - 8;
   const fs = Math.min(wide ? 190 : 140, room / numEmP(wide ? '0000.00' : '000.00'));   /* up to about six figures the size stays put */
   const numW = Math.ceil(Math.min(room, numEmP(slotRef()) * fs)) + 8, artH = wide ? fs * .74 : Math.max(fs * .64, 110);   /* a picture is as tall as the digits */
   box.classList.toggle('stack', !wide);
