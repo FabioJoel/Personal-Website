@@ -14,9 +14,9 @@
 <style>
 @font-face { font-family: "EB Garamond Web"; src: url(fonts/EBGaramond-Regular.woff) format("woff"); font-display: swap; }
 @font-face { font-family: "EB Garamond Web"; src: url(fonts/EBGaramond-Italic.woff) format("woff"); font-style: italic; font-display: swap; }
-:root { color-scheme: dark; --bg:#061a16; --text:#e8e6dc; --dim:#9dcab9; --line:#1c443a; --accent:#a9e9d4; --panel:#0b221d; --nav:rgba(6,26,22,.8); }
-:root[data-theme=dark] { --bg:#000; --text:#e5e5e5; --dim:#9ca3af; --line:#262626; --accent:#e5e5e5; --panel:#0c0c0c; --nav:rgba(0,0,0,.75); }
-:root[data-theme=light] { color-scheme: light; --bg:#f4f1ea; --text:#2c2c2c; --dim:#6b675f; --line:#d9d3c6; --accent:#1b5e4b; --panel:#fbf9f5; --nav:rgba(244,241,234,.85); }
+:root { color-scheme: dark; --bg:#061a16; --text:#e8e6dc; --dim:#9dcab9; --line:#1c443a; --accent:#a9e9d4; --panel:#0b221d; --nav:rgba(6,26,22,.8); --hl:rgba(169,233,212,.13); }
+:root[data-theme=dark] { --bg:#000; --text:#e5e5e5; --dim:#9ca3af; --line:#262626; --accent:#e5e5e5; --panel:#0c0c0c; --nav:rgba(0,0,0,.75); --hl:rgba(255,255,255,.13); }
+:root[data-theme=light] { color-scheme: light; --bg:#f4f1ea; --text:#2c2c2c; --dim:#6b675f; --line:#d9d3c6; --accent:#1b5e4b; --panel:#fbf9f5; --nav:rgba(244,241,234,.85); --hl:rgba(27,94,75,.11); }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 20px/1.6 "EB Garamond Web", Garamond, Georgia, serif; font-feature-settings: "onum", "pnum", "liga", "kern"; transition: background .3s, color .3s; }
@@ -56,9 +56,28 @@ sup { font-size: .68em; line-height: 0; vertical-align: .5em; }
 .fnref.on { background: var(--accent); color: var(--bg); padding-block: .1em; }
 
 .margin { display: none; }
-.margin div { position: absolute; left: 0; width: 100%; font-size: 14.5px; line-height: 1.42; color: var(--dim); padding-left: 24px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; transition: color .15s; }
+.margin div { position: absolute; left: 0; width: 100%; font-size: 14.5px; line-height: 1.42; color: var(--dim); padding-left: 24px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; border-radius: 2px; transition: color .15s, background .15s, box-shadow .15s; }
 .margin b { position: absolute; left: 0; font-weight: 400; color: var(--accent); }
-.margin div.on { color: var(--text); }
+.margin div.on { color: var(--text); background: var(--hl); box-shadow: 0 0 0 6px var(--hl); }
+
+.fig { margin: 0 0 1.15em; font-size: 14.5px; line-height: 1.35; }
+.fig summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-block: 1px solid var(--line); font-size: 17px; font-style: italic; color: var(--dim); hyphens: manual; -webkit-hyphens: manual; }
+.fig summary::-webkit-details-marker { display: none; }
+.fig summary::before { content: "+"; font-style: normal; color: var(--accent); width: 12px; flex: none; }
+.fig[open] summary::before { content: "–"; }
+.fig summary:hover, .fig[open] summary { color: var(--text); }
+.fig figure { margin: 22px 0 0; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.fig p, .fig dl, .fig dd { margin: 0; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; align-items: end; }
+.plus { font-style: italic; color: var(--accent); text-align: center; padding: 0 4px 7px; text-wrap: balance; }
+.step { height: calc(380px - var(--i) * 24px); border: 1px solid var(--dim); padding: 9px 8px; display: flex; flex-direction: column; }
+.steps li:last-child .step { background: var(--hl); border-color: var(--accent); }
+.no { display: flex; justify-content: space-between; color: var(--dim); font-size: 13.5px; }
+.fig .name { font-size: 17px; line-height: 1.15; margin-top: 5px; hyphens: manual; -webkit-hyphens: manual; }
+.step dl { margin-top: auto; } .step dt { color: var(--dim); font-size: 13px; }
+.step dd { min-height: 78px; } .step dd + dt { border-top: 1px solid var(--line); padding-top: 6px; }
+.fig .gist { font-style: italic; font-size: 17px; text-align: center; text-wrap: balance; margin: 16px 0 14px; }
+.fig figcaption { color: var(--dim); }
 
 .notes { border-top: 1px solid var(--line); margin-top: 64px; padding: 26px 0 72px; font-size: 16px; line-height: 1.48; color: var(--dim); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .notes h2 { font-size: 23px; color: var(--text); margin: 0 0 .7em; }
@@ -83,6 +102,9 @@ sup { font-size: .68em; line-height: 0; vertical-align: .5em; }
   .cap { height: 106px; margin: 6px 12px 0 0; } .first { min-height: 0; }
   blockquote { padding-left: 16px; font-size: 17.5px; } .source { padding-left: 17px; }
   nav .tabs { gap: 14px; }
+  .fig { font-size: 16px; } .steps { grid-template-columns: 1fr; gap: 0; } .plus { padding: 9px 14px; text-align: left; }
+  .step { height: auto; width: calc(100% - var(--i) * 15px); padding: 11px 14px 13px; } .fig .name { font-size: 20px; margin: 2px 0 8px; } .no, .step dt { font-size: 14.5px; }
+  .step dd { min-height: 0; } .step dd + dt { margin-top: 8px; }
 }
 @media print {
   nav, #sheet, .margin, .back { display: none !important; }
@@ -123,6 +145,16 @@ sup { font-size: .68em; line-height: 0; vertical-align: .5em; }
 <p>Dass ausgerechnet Friedman Widerspruch einlegte, versteht sich. Der Monetarismus beruht auf der Überzeugung, dass die Zentralbank eine Geldmenge steuert und mit ihr auf Dauer die Preise. Black bestritt, dass es diese Größe gibt. Nachzulesen ist das in dem Aufsatz, mit dem Tyler Cowen, der der Schule ein ganzes Buch gewidmet hat, ihre Geschichte beginnen lässt, nämlich in „Banking and Interest Rates in a World Without Money“ von 1970.<sup><a class="fnref" id="ref9" href="#fn9" aria-label="Fußnote 9">9</a></sup></p>
 <p>Man kommt seinem Gedanken am leichtesten von einem heutigen Depot aus bei. Angenommen, niemand hält mehr Bargeld, und auch auf dem Girokonto liegt nichts Unverzinstes mehr. Alles Vermögen steckt in Anleihen, Aktien und Fondsanteilen, und wer einkauft, lässt im Hintergrund den passenden Betrag davon verkaufen und dem Händler gutschreiben, der ihn sofort wieder anlegt. In einer solchen Wirtschaft wird unentwegt bezahlt, nur lässt sich nichts mehr benennen, was als Geld von den übrigen Vermögenswerten zu unterscheiden wäre. Kauft die Zentralbank Anleihen und gibt dafür verzinste Guthaben aus, so hat sie ein Wertpapier gegen ein sehr ähnliches getauscht, und es ist nicht ohne Weiteres einzusehen, warum deshalb das Brot teurer werden sollte.</p>
 <p>Black selbst, der drei Jahre später mit Myron Scholes die Optionspreisformel veröffentlichte, denkt bereits 1970 ganz vom Portfolio her. Ein Guthaben ist bei ihm ein risikoloses Wertpapier und ein Kredit dieselbe Position mit negativem Vorzeichen. Er geht der Reihe nach durch, was in einer Welt des reinen Scheckverkehrs die Geldmenge sein könnte. Die Summe der positiven Salden wäre eine willkürliche Abgrenzung, die Summe aller Salden bloß das Eigenkapital der Banken, und nähme man die Kreditlinien hinzu, so landete man im Grenzfall beim Gesamtvermögen der Volkswirtschaft.<sup><a class="fnref" id="ref10" href="#fn10" aria-label="Fußnote 10">10</a></sup> Seine Absage an den Monetarismus ist deshalb grundsätzlicher als der übliche Streit über die Stabilität der Umlaufgeschwindigkeit, denn der Quantitätstheorie fehlt bei ihm schon die Quantität. Eine Notenbank, die sie steuern soll, wird folgerichtig nicht mehr gebraucht.<sup><a class="fnref" id="ref11" href="#fn11" aria-label="Fußnote 11">11</a></sup></p>
+<details class="fig"><summary>Abbildung: Blacks Weg von der Ware zur Buchung in fünf Stufen</summary>
+<figure><ol class="steps">
+<li style="--i:0"><div class="step"><p class="no"><span>I</span><span>S. 10 f.</span></p><p class="name">Warengeld</p><dl><dt>Zahlungsmittel</dt><dd>haltbare, leicht tragbare Waren</dd><dt>Nachteil</dt><dd>Übergabe umständlich; Waren fehlen für andere Zwecke</dd></dl></div></li>
+<li style="--i:1"><p class="plus">+ Aktienmarkt</p><div class="step"><p class="no"><span>II</span><span>S. 11</span></p><p class="name">Portfoliogeld</p><dl><dt>Zahlungsmittel</dt><dd>Anteile an einem Standardportfolio von Aktien</dd><dt>Nachteil</dt><dd>Preise in Anteilen schwanken ständig</dd></dl></div></li>
+<li style="--i:2"><p class="plus">+ Borgen und Leihen</p><div class="step"><p class="no"><span>III</span><span>S. 11 f.</span></p><p class="name">Schuldscheine</p><dl><dt>Zahlungsmittel</dt><dd>kurzfristige persönliche Schuldscheine</dd><dt>Nachteil</dt><dd>Ausfallrisiko; Eintreiben kostet</dd></dl></div></li>
+<li style="--i:3"><p class="plus">+ Banken als Bürgen</p><div class="step"><p class="no"><span>IV</span><span>S. 12 f.</span></p><p class="name">Garantiertes Geld</p><dl><dt>Zahlungsmittel</dt><dd>Schuldscheine mit Bankgarantie</dd><dt>Nachteil</dt><dd>viele Sorten; Wert läuft mit den Zinsen; Diebstahl</dd></dl></div></li>
+<li style="--i:4"><p class="plus">+ Verrechnung über Konten</p><div class="step"><p class="no"><span>V</span><span>S. 13</span></p><p class="name">Bankgeld</p><dl><dt>Zahlungsmittel</dt><dd>Buchung zwischen verzinsten Konten</dd><dt>Nachteil</dt><dd>Black nennt keinen</dd></dl></div></li>
+</ol>
+<p class="gist">In keiner der fünf Welten gibt es eine klar definierte Geldmenge oder eine Aufgabe für eine Zentralbank.</p>
+<figcaption>Eigene Darstellung nach Black (1970), Wiederabdruck 2010, S. 10–14. Die fallenden Stufen stehen für die sinkenden Kosten des Zahlens; ihre Größe ist schematisch und nicht gemessen. Mit Plus: die jeweils neu hinzukommende Einrichtung. Farbig hinterlegt: die Stufe, die der Welt ohne Geld entspricht.</figcaption></figure></details>
 <p>Er zahlt dafür mit einem unbestimmten Preisniveau und sagt das auch offen.<sup><a class="fnref" id="ref12" href="#fn12" aria-label="Fußnote 12">12</a></sup> Merkwürdiger ist, dass er weiterhin in Dollar rechnet, ohne angeben zu können, was in dieser Welt ein Dollar ist. An einer Stelle verlangt er eine Recheneinheit, deren Wert nicht allzu sehr schwankt, und lässt es dabei bewenden.<sup><a class="fnref" id="ref13" href="#fn13" aria-label="Fußnote 13">13</a></sup> Der Gründungstext der Schule steht Montesquieu damit erstaunlich nahe, denn Blacks Dollar ist genau besehen eine Makute.</p>
 <p>Fama hat die Lücke zehn Jahre später in „Banking in the Theory of Finance“ geschlossen, dem wohl wichtigsten Aufsatz der Schule, und zwar mit einem Satz aus der Unternehmensfinanzierung. Modigliani und Miller hatten gezeigt, dass es für den Wert eines Unternehmens unter idealen Bedingungen gleichgültig ist, ob es sich mit Eigenkapital oder mit Schulden finanziert. Miller erklärte das gern mit dem Baseballspieler Yogi Berra, der auf die Frage, ob man seine Pizza in vier oder in acht Stücke schneiden solle, acht verlangt, weil er so hungrig sei.<sup><a class="fnref" id="ref14" href="#fn14" aria-label="Fußnote 14">14</a></sup> Fama wendet das auf die Banken an. Auch sie schneiden nur zurecht, was Unternehmen und Haushalte an realen Vermögenswerten hervorbringen, und bieten es in verschiedenen Stückelungen als Einlagen an. Auf das Preisniveau hat das keinen Einfluss. Unbestimmt erscheint es nur, weil man die Einlagen für Geld hält und dieses Geld dann auch noch zur Recheneinheit machen will. Ansprüche auf beliebig zusammengesetzte Portfolios taugen jedoch als Maßstab so wenig wie „Wertpapiere“ im Allgemeinen.<sup><a class="fnref" id="ref15" href="#fn15" aria-label="Fußnote 15">15</a></sup></p>
 <p>Der Numeraire, also das Gut, in dem alle anderen Preise ausgedrückt werden, muss folglich von außerhalb des Bankensystems kommen, und weil bei einer Buchung nichts übergeben wird, darf er denkbar unpraktisch sein. Fama nennt frisches Rindfleisch, tonnenweise, und Rohöl in Fässern.<sup><a class="fnref" id="ref16" href="#fn16" aria-label="Fußnote 16">16</a></sup> Ein Auto kostet dann vielleicht vierhundert Fass, und wer es kauft, überträgt Fondsanteile, die am selben Tag vierhundert Fass wert sind. Das Preisniveau bestimmt sich auf dem Ölmarkt wie jeder andere relative Preis, und für eine eigene Geldtheorie bleibt kein Gegenstand übrig. Kevin Hoover hat das Verfahren treffend beschrieben: Fama löse das alte Problem, Geld- und Werttheorie zu verbinden, indem er die Geldtheorie abschaffe.<sup><a class="fnref" id="ref17" href="#fn17" aria-label="Fußnote 17">17</a></sup></p>
@@ -262,6 +294,7 @@ sup { font-size: .68em; line-height: 0; vertical-align: .5em; }
   var order = ['mint', 'dark', 'light'], cur = 0;
   document.getElementById('theme').addEventListener('click', function () { cur = (cur + 1) % 3; document.documentElement.dataset.theme = order[cur]; });
   place(); addEventListener('resize', function () { close(false); place(); });
+  [].forEach.call(document.querySelectorAll('details'), function (d) { d.addEventListener('toggle', place); });
   if (document.fonts) document.fonts.ready.then(place);
 })();
 </script>
