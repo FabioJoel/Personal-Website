@@ -23,6 +23,9 @@
     <div id="root"></div>
 
     <script type="text/babel" data-presets="react">
+      // Sections hidden for now. Remove a name from this list to bring its tab and page back.
+      const HIDDEN = ['reading'];
+
       function App() {
         const [route, setRoute] = React.useState("home");
         const [reader, setReader] = React.useState(null);
@@ -41,7 +44,7 @@
           const trimmed = h ? h.replace(/^#/, '') : '/home';
           const seg = trimmed.split('/').filter(Boolean);
           const rCand = seg[0];
-          const r = (rCand==='home'||rCand==='reading'||rCand==='writings'||rCand==='projects'||rCand==='about') ? rCand : 'home';
+          const r = ['home','reading','writings','about','projects'].includes(rCand) && !HIDDEN.includes(rCand) ? rCand : 'home';
           if (r==='writings' && seg[1]==='series' && seg.length>=4) {
             const si = parseInt(seg[2],10); const pi = parseInt(seg[3],10);
             const s = content.series[si]; const p = s && s.parts[pi];
@@ -345,10 +348,10 @@
                 </div>
                 <div className="tabs">
                   <button className={`tab ${route==='home'?'active':''}`} onClick={()=> setRoute('home')}>home</button>
-                  <button className={`tab ${route==='projects'?'active':''}`} onClick={()=> setRoute('projects')}>projects</button>
-                  <button className={`tab ${route==='reading'?'active':''}`} onClick={()=> setRoute('reading')}>reading</button>
-                  <button className={`tab ${route==='writings'?'active':''}`} onClick={()=> setRoute('writings')}>writings</button>
+                  {!HIDDEN.includes('reading') && <button className={`tab ${route==='reading'?'active':''}`} onClick={()=> setRoute('reading')}>reading</button>}
+                  {!HIDDEN.includes('writings') && <button className={`tab ${route==='writings'?'active':''}`} onClick={()=> setRoute('writings')}>writings</button>}
                   <button className={`tab ${route==='about'?'active':''}`} onClick={()=> setRoute('about')}>about</button>
+                  <button className={`tab ${route==='projects'?'active':''}`} onClick={()=> setRoute('projects')}>fun projects</button>
                 </div>
               </div>
             </div>
@@ -366,35 +369,7 @@
         );
       }
 
-      function Reveal({ children }){   // fades in when scrolled into view, like the chart
-        const [visible, setVisible] = React.useState(false);
-        const ref = React.useRef(null);
-        React.useEffect(()=>{
-          const el = ref.current;
-          if (!el) return;
-          const io = new IntersectionObserver((entries)=>{
-            entries.forEach(e=>{ if(e.isIntersecting){ setVisible(true); }});
-          }, { rootMargin: '0px 0px -10% 0px', threshold: 0.35 });
-          io.observe(el);
-          return ()=> io.disconnect();
-        }, []);
-        return <div ref={ref} className={`reveal ${visible ? 'visible' : ''}`}>{children}</div>;
-      }
-
       function Home(){
-        const [visible, setVisible] = React.useState(false);
-        const chartRef = React.useRef(null);
-
-        React.useEffect(()=>{
-          const el = chartRef.current;
-          if (!el) return;
-          const io = new IntersectionObserver((entries)=>{
-            entries.forEach(e=>{ if(e.isIntersecting){ setVisible(true); }});
-          }, { rootMargin: '0px 0px -10% 0px', threshold: 0.35 });
-          io.observe(el);
-          return ()=> io.disconnect();
-        }, []);
-
         return (
           <>
             <main className="wrap main" style={{minHeight:'75vh'}}>
@@ -406,23 +381,7 @@
               <div style={{ marginTop: '56px' }}>
                 <Note>note: this site is new. i'll keep adding to it in the future.</Note>
               </div>
-              
-              <div className="scroll-cue">
-                <span className="chev" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="var(--dim)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                </span>
-              </div>
             </main>
-            <Reveal>
-              <section className="wrap main">
-                <h2>projects</h2>
-                <p className="dim" style={{marginTop: -4, marginBottom: 24}}>small things i build for fun.</p>
-                <ProjectList />
-              </section>
-            </Reveal>
-            <div ref={chartRef} className={`reveal ${visible ? 'visible' : ''}`} style={{marginTop: 0}}>
-              <LandTaxChartDemo />
-            </div>
           </>
         );
       }
@@ -595,25 +554,29 @@
         );
       }
 
+      const WRITINGS = [
+        { title: 'Die Makute', href: '/writings/die-makute/', pdf: '/writings/die-makute/die-makute.pdf',
+          date: '24. Juni 2024, ergänzt am 6. Jänner 2025 und im Dezember 2026',
+          blurb: 'Über Montesquieus perfektes Geld, die New Monetary Economics und die Macht der Zentralbanken' }
+      ];
+
       function Writings(){
-        const slot = (label, i) => (
-          <div key={i} style={{border:'1px dashed var(--border)',borderRadius:10,padding:'10px 12px',background:'var(--card-bg)'}}>
-            <span style={{opacity:.9}}>{label} #{i+1}</span>
-          </div>
-        );
         return (
-          <main className="wrap main">
+          <main className="wrap main" style={{minHeight:'60vh'}}>
             <h2>writings</h2>
-            <p className="dim" style={{marginTop: -4, marginBottom: 24}}>nothing here yet. writings will show up here soon.</p>
-            <div className="list">
-              <div className="card">
-                <div style={{fontWeight:600}}>series</div>
-                <div className="list" style={{marginTop:8}}>{[0,1].map(i => slot('series', i))}</div>
-              </div>
-              <div className="card">
-                <div style={{fontWeight:600}}>single essays</div>
-                <div className="list" style={{marginTop:8}}>{[0,1,2].map(i => slot('essay', i))}</div>
-              </div>
+            <div className="list" style={{marginTop:20}}>
+              {WRITINGS.map(w => (
+                <div key={w.title} className="card" lang="de" style={{padding:'18px 20px'}}>
+                  <a href={w.href} style={{display:'block',textDecoration:'none'}}>
+                    <div style={{fontWeight:600,fontSize:18}}>{w.title}</div>
+                    <div className="dim" style={{marginTop:6,lineHeight:1.45}}>{w.blurb}</div>
+                  </a>
+                  <div className="dim" style={{display:'flex',justifyContent:'space-between',gap:16,marginTop:14,fontSize:13}}>
+                    <span>{w.date}</span>
+                    <a className="link" href={w.pdf}>PDF</a>
+                  </div>
+                </div>
+              ))}
             </div>
           </main>
         );
@@ -693,11 +656,14 @@
 
       function Projects(){
         return (
-          <main className="wrap main">
-            <h2>projects</h2>
-            <p className="dim" style={{marginTop: -4, marginBottom: 24}}>small things i build for fun.</p>
-            <ProjectList />
-          </main>
+          <>
+            <main className="wrap main" style={{paddingBottom:40}}>
+              <h2>fun projects</h2>
+              <p className="dim" style={{marginTop: -4, marginBottom: 24}}>small things i build for fun.</p>
+              <ProjectList />
+            </main>
+            <LandTaxChartDemo />
+          </>
         );
       }
 
@@ -755,8 +721,8 @@
         }, [tax, regime]);
 
         return (
-          <main className="wrap main">
-            <h2>tax regimes in econ 101</h2>
+          <section className="wrap main" style={{paddingTop:0}}>
+            <h3 style={{fontSize:20,margin:'0 0 12px 0'}}>tax regimes in econ 101</h3>
             <p className="dim">lvt: fixed land; no dwl. property tax: q falls; dwl hatched.</p>
             <div style={{overflow:'visible'}}>
               <svg width={width} height={height} role="img" aria-label="Tax comparison" style={{display:'block',width:'100%',height:'auto'}}>
@@ -830,7 +796,7 @@
                 <span className="dim" style={{marginLeft:'auto',fontSize:12}}>{regime==='lvt'?'quantity unchanged; incidence on landowners':'quantity falls; DWL from distorted margin'}</span>
               </div>
             </div>
-          </main>
+          </section>
         );
       }
 
