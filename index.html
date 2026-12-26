@@ -24,7 +24,7 @@
 
     <script type="text/babel" data-presets="react">
       // Sections hidden for now. Remove a name from this list to bring its tab and page back.
-      const HIDDEN = ['reading'];
+      const HIDDEN = ['reading', 'writings'];
 
       function App() {
         const [route, setRoute] = React.useState("home");
@@ -557,11 +557,7 @@
         );
       }
 
-      const WRITINGS = [
-        { title: 'Die Makute', href: '/writings/die-makute/', pdf: '/writings/die-makute/die-makute.pdf',
-          date: '12. Februar 2025',
-          blurb: 'Über Montesquieus perfektes Geld, die New Monetary Economics und die Macht der Zentralbanken' }
-      ];
+      const WRITINGS = [];
 
       function Writings(){
         return (
