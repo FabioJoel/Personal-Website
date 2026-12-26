@@ -150,12 +150,12 @@ sup { font-size: .68em; line-height: 0; vertical-align: .5em; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .kopf { display: flex; flex-direction: column; }
 .muenze { position: relative; filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
-:root[data-theme=light] .muenze { filter: drop-shadow(0 14px 16px rgba(60,45,20,.3)); }
+:root[data-theme=light] .muenze, :root[data-theme=light] .buehne canvas { filter: drop-shadow(0 14px 16px rgba(60,45,20,.3)); }
 .muenze img { display: block; width: 100%; height: auto; }
 .held { margin: 0 0 34px; } .held .muenze { max-width: 340px; margin: 0 auto; }
 .held figcaption { margin-top: 20px; font-size: 14.5px; line-height: 1.42; color: var(--dim); text-align: center; }
 .buehne { position: relative; margin: 0 auto; } .held .buehne { max-width: 340px; } .buehne .muenze { cursor: pointer; transition: opacity .4s; } .buehne.an .muenze { opacity: 0; pointer-events: none; }
-.buehne canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: pan-y; cursor: grab; outline-offset: -8px; animation: da .4s; } .buehne canvas:active { cursor: grabbing; } @keyframes da { from { opacity: 0; } }
+.buehne canvas { filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: pan-y; cursor: grab; outline-offset: -8px; animation: da .4s; } .buehne canvas:active { cursor: grabbing; } @keyframes da { from { opacity: 0; } }
 .tasten { position: relative; display: flex; justify-content: center; gap: 10px; margin: 22px 0 0; min-height: 36px; } .tasten button { font: inherit; font-size: 16px; line-height: 1; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 99px; padding: 9px 18px 10px; cursor: pointer; } .tasten button:hover { border-color: var(--accent); } .tasten button[disabled] { opacity: .6; cursor: wait; } .held figcaption { margin-top: 14px !important; } .stufe .tasten { margin-top: 16px; min-height: 34px; } .stufe .tasten button { font-size: 15px; padding: 8px 15px 9px; } .stufe .rs { margin-top: 8px; } [hidden] { display: none !important; }
 .erst { margin-top: 34px !important; } .stufe { margin: 1.2em 0 1.5em; display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 38px; align-items: center; hyphens: manual; -webkit-hyphens: manual; }
 .stufe p { margin: 0; } .stufe figcaption { font-size: 15px; line-height: 1.4; color: var(--dim); }
