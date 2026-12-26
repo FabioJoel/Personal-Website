@@ -24,7 +24,7 @@
 
     <script type="text/babel" data-presets="react">
       // Sections hidden for now. Remove a name from this list to bring its tab and page back.
-      const HIDDEN = ['reading', 'writings'];
+      const HIDDEN = ['reading'];
 
       function App() {
         const [route, setRoute] = React.useState("home");
@@ -557,7 +557,11 @@
         );
       }
 
-      const WRITINGS = [];
+      const WRITINGS = [
+        { title: 'Vom Silber zum Kupfer', href: '/writings/rom-muenzen-demo/',
+          date: 'Test mit Platzhaltertext',
+          blurb: 'Vier Münzen und die Entwertung des römischen Geldes' }
+      ];
 
       function Writings(){
         return (
@@ -572,7 +576,7 @@
                   </a>
                   <div className="dim" style={{display:'flex',justifyContent:'space-between',gap:16,marginTop:14,fontSize:13}}>
                     <span>{w.date}</span>
-                    <a className="link" href={w.pdf}>PDF</a>
+                    {w.pdf && <a className="link" href={w.pdf}>PDF</a>}
                   </div>
                 </div>
               ))}
