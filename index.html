@@ -67,7 +67,10 @@
           window.addEventListener('hashchange', onHash);
           return ()=> window.removeEventListener('hashchange', onHash);
         }, []);
+        // Skip the first run: the address has not been read yet, writing it now would send direct links to home.
+        const firstRun = React.useRef(true);
         React.useEffect(()=>{
+          if (firstRun.current) { firstRun.current = false; return; }
           const next = buildHash(route, reader);
           if (window.location.hash !== next) window.location.hash = next;
         }, [route, reader]);
