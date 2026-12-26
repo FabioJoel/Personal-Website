@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vom Silber zum Kupfer – joel</title>
+<meta name="description" content="Vier Münzen und die Entwertung des römischen Geldes" />
+<meta name="author" content="Fabio Joel Lindner" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Vom Silber zum Kupfer" />
+<meta property="og:description" content="Vier Münzen und die Entwertung des römischen Geldes" />
+<meta name="robots" content="noindex" />
+<link rel="preload" href="fonts/EBGaramond-Regular.woff" as="font" type="font/woff" crossorigin />
+<style>
+@font-face { font-family: "EB Garamond Web"; src: url(fonts/EBGaramond-Regular.woff) format("woff"); font-display: swap; }
+@font-face { font-family: "EB Garamond Web"; src: url(fonts/EBGaramond-Italic.woff) format("woff"); font-style: italic; font-display: swap; }
+:root { color-scheme: dark; --bg:#061a16; --text:#e8e6dc; --dim:#9dcab9; --line:#1c443a; --accent:#a9e9d4; --panel:#0b221d; --nav:rgba(6,26,22,.8); --hl:rgba(169,233,212,.13); }
+:root[data-theme=dark] { --bg:#000; --text:#e5e5e5; --dim:#9ca3af; --line:#262626; --accent:#e5e5e5; --panel:#0c0c0c; --nav:rgba(0,0,0,.75); --hl:rgba(255,255,255,.13); }
+:root[data-theme=light] { color-scheme: light; --bg:#f4f1ea; --text:#2c2c2c; --dim:#6b675f; --line:#d9d3c6; --accent:#1b5e4b; --panel:#fbf9f5; --nav:rgba(244,241,234,.85); --hl:rgba(27,94,75,.11); }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 20px/1.6 "EB Garamond Web", Garamond, Georgia, serif; font-feature-settings: "onum", "pnum", "liga", "kern"; transition: background .3s, color .3s; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.page { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 20px; }
+
+nav { position: sticky; top: 0; z-index: 5; background: var(--nav); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); font: 13px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+nav .page { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+nav a { text-decoration: none; color: var(--dim); }
+nav a:hover, nav a[aria-current] { color: var(--text); }
+nav .tabs { display: flex; gap: 16px; }
+#theme { font: inherit; font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: var(--text); background: none; border: 0; padding: 8px 0; cursor: pointer; }
+
+header { padding: 72px 0 0; }
+h1 { font-weight: 400; font-size: 58px; line-height: 1.05; margin: 0 0 14px; letter-spacing: -.01em; }
+.sub { font-style: italic; font-size: 23px; line-height: 1.35; margin: 0 0 26px; text-wrap: balance; }
+.meta { display: flex; justify-content: space-between; gap: 24px; color: var(--dim); font-size: 17px; line-height: 1.4; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.meta p { margin: 0; }
+
+article { position: relative; hyphens: auto; -webkit-hyphens: auto; hanging-punctuation: first; }
+article p { margin: 0 0 1em; }
+.epigraph { margin: 34px 0 44px; }
+blockquote { margin: 0; padding-left: 24px; border-left: 1px solid var(--accent); font-size: 18.5px; line-height: 1.5; }
+blockquote p { margin: 0 0 .7em; } blockquote p:last-child { margin: 0; }
+blockquote [lang=fr] { font-style: italic; color: var(--dim); }
+.source { margin: 12px 0 0 !important; padding-left: 25px; font-size: 17px; color: var(--dim); }
+h2 { font-weight: 400; font-size: 29px; line-height: 1.2; margin: 1.7em 0 .6em; hyphens: manual; -webkit-hyphens: manual; text-wrap: balance; }
+article > h3 { font-weight: 400; font-style: italic; font-size: 24px; line-height: 1.25; margin: 1.5em 0 .5em; hyphens: manual; -webkit-hyphens: manual; text-wrap: balance; }
+h2 + h3 { margin-top: -.1em !important; }
+.first { min-height: 160px; }
+.cap { float: left; height: 143px; width: auto; margin: 7px 16px 0 0; fill: var(--accent); }
+.lead { font-feature-settings: "smcp", "onum"; letter-spacing: .04em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+sup { font-size: .68em; line-height: 0; vertical-align: .5em; }
+.fnref { color: var(--accent); text-decoration: none; padding: .5em .22em; margin: 0 -.1em; border-radius: 3px; }
+.fnref.on { background: var(--accent); color: var(--bg); padding-block: .1em; }
+
+.margin { display: none; }
+.margin div { position: absolute; left: 0; width: 100%; font-size: 14.5px; line-height: 1.42; color: var(--dim); padding-left: 24px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; border-radius: 2px; transition: color .15s, background .15s, box-shadow .15s; }
+.margin b { position: absolute; left: 0; font-weight: 400; color: var(--accent); }
+.margin div.on { color: var(--text); background: var(--hl); box-shadow: 0 0 0 6px var(--hl); }
+
+.fig { margin: 0 0 1.15em; font-size: 14.5px; line-height: 1.35; }
+.fold summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-block: 1px solid var(--line); font-size: 17px; font-style: italic; color: var(--dim); hyphens: manual; -webkit-hyphens: manual; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "+"; font-style: normal; color: var(--accent); width: 12px; flex: none; }
+.fold[open] summary::before { content: "–"; }
+.fold summary:hover, .fold[open] summary { color: var(--text); }
+.fig figure { margin: 22px 0 0; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.tlkey { display: grid; grid-template-columns: 1fr 1fr; gap: 76px; font-style: italic; font-size: 16px; }
+.tlkey .l { text-align: right; } .tlkey .l, .tl li.l .name { color: var(--accent); }
+.tl { position: relative; font-size: 15.5px; height: 910px; margin: 8px 0 18px; hyphens: manual; -webkit-hyphens: manual; }
+.tl ol { list-style: none; margin: 0; padding: 0; }
+.tl svg { position: absolute; left: calc(50% - 60px); top: 0; fill: none; stroke-width: 1.2; }
+.tl .ax { stroke: var(--text); stroke-width: 2; } .tl .tick, .tl .lead-r { stroke: var(--text); }
+.tl .lead-l { stroke: var(--accent); } .tl .soft { stroke: var(--dim); opacity: .55; } .tl text { fill: var(--dim); font-size: 13px; }
+.tl circle { stroke: var(--bg); stroke-width: 2; } .tl .pt-l { fill: var(--accent); } .tl .pt-r { fill: var(--text); }
+.tl li { position: absolute; top: calc(var(--y) - 11px); width: calc(50% - 52px); }
+.tl li.l { right: calc(50% + 52px); text-align: right; } .tl li.r { left: calc(50% + 52px); }
+.tl .halo { fill: var(--bg); stroke: none; } .tl .pt-open { fill: var(--bg); stroke: var(--text); }
+.fig .tlring { font-style: italic; color: var(--dim); margin: 0 0 10px; } .tlring::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border: 2px solid var(--text); border-radius: 50%; }
+.fig .tl .name { margin: 0 0 2px; line-height: 20px; }
+.m { white-space: nowrap; }
+.portrait { display: none; position: absolute; left: 698px; width: 252px; margin: -250px 0 0; font-size: 14.5px; line-height: 1.42; color: var(--dim); hyphens: manual; -webkit-hyphens: manual; }
+.portrait img { display: block; width: 220px; height: auto; border-radius: 50%; margin: 0 0 14px; cursor: zoom-in; } .portrait a { border-radius: 50%; }
+.coin { width: 240px; margin: 1.3em 0 1.5em; font-size: 14.5px; line-height: 1.42; color: var(--dim); hyphens: manual; -webkit-hyphens: manual; }
+.coin img { display: block; width: 100%; height: auto; margin-bottom: 10px; }
+.coin.cloth img { width: 240px; cursor: zoom-in; }
+.plate { margin: 1.6em 0 1.7em; } .plate a { text-decoration-color: var(--line); } .plate img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.plate figcaption { margin-top: 10px; font-size: 15px; line-height: 1.4; color: var(--dim); hyphens: manual; -webkit-hyphens: manual; }
+.lit { hyphens: manual; -webkit-hyphens: manual; margin: 44px 0 0; font-size: 17px; line-height: 1.45; overflow-wrap: break-word; }
+.fold.lit summary { font-size: 20px; color: var(--text); padding: 14px 0; }
+.lit h3 { font-weight: 400; font-size: 21px; margin: 26px 0 10px; }
+.lit ul { list-style: none; margin: 0; padding: 0; } .lit li { margin: 0 0 10px; padding-left: 24px; }
+.fig p, .fig dl, .fig dd { margin: 0; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; align-items: end; }
+.plus { font-style: italic; color: var(--accent); text-align: center; padding: 0 4px 7px; text-wrap: balance; }
+.step { height: calc(380px - var(--i) * 24px); border: 1px solid var(--dim); padding: 9px 8px; display: flex; flex-direction: column; }
+.steps li:last-child .step { background: var(--hl); border-color: var(--accent); }
+.no { display: flex; justify-content: space-between; color: var(--dim); font-size: 13.5px; }
+.fig .name { font-size: 17px; line-height: 1.15; margin-top: 5px; hyphens: manual; -webkit-hyphens: manual; }
+.step dl { margin-top: auto; } .step dt { color: var(--dim); font-size: 13px; }
+.step dd { min-height: 78px; } .step dd + dt { border-top: 1px solid var(--line); padding-top: 6px; }
+.fig .gist { font-style: italic; font-size: 17px; text-align: center; text-wrap: balance; margin: 16px 0 14px; }
+.fig figcaption { color: var(--dim); }
+
+.notes { border-top: 1px solid var(--line); margin-top: 64px; padding: 26px 0 72px; font-size: 16px; line-height: 1.48; color: var(--dim); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.notes h2 { font-size: 23px; color: var(--text); margin: 0 0 .7em; }
+.notes ol { margin: 0; padding-left: 30px; } .notes li { margin-bottom: .55em; padding-left: 4px; }
+.notes li::marker { color: var(--accent); } .notes li:target { color: var(--text); }
+.back { text-decoration: none; color: var(--accent); padding: 0 4px; }
+
+#sheet { position: fixed; inset: auto 0 0; z-index: 9; background: var(--panel); border-top: 1px solid var(--accent); padding: 18px 20px calc(22px + env(safe-area-inset-bottom)); font-size: 17px; line-height: 1.48; max-height: 60vh; overflow: auto; }
+#sheet[hidden] { display: none; }
+#sheet .in { max-width: 600px; margin: 0 auto; position: relative; padding-right: 44px; overflow-wrap: break-word; }
+#sheet b { font-weight: 400; color: var(--accent); margin-right: 8px; }
+#sheet button { position: absolute; top: -8px; right: -8px; width: 44px; height: 44px; border: 0; background: none; color: var(--dim); font: 26px/1 inherit; cursor: pointer; }
+
+@media (min-width: 1080px) {
+  .page { max-width: 990px; }
+  header, article, .notes { width: 630px; }
+  .portrait { display: block; } .coin { position: absolute; left: 698px; width: 252px; margin: 0; } .coin img { width: 200px; } .coin.cloth img { width: 220px; }
+  .margin { display: block; position: absolute; top: 0; left: 674px; width: 276px; }
+}
+@media (min-width: 641px) and (max-width: 1079px) { .tl { font-size: 15px; } }
+@media (max-width: 640px) {
+  .tl { height: auto; border-left: 2px solid var(--dim); margin: 14px 0 20px 5px; font-size: 16px; } .tl svg, .scale { display: none; }
+  .tl li, .tl li.l, .tl li.r { position: relative; inset: auto; width: auto; text-align: left; padding: 0 0 16px 20px; } .tl li:last-child { padding-bottom: 0; }
+  .tl li::before { content: ""; position: absolute; left: -6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--text); }
+  .tl li.l::before { background: var(--accent); } .tl li.open::before { background: var(--bg); box-shadow: inset 0 0 0 2px var(--text); }
+  .tlkey { display: flex; justify-content: center; gap: 22px; }
+}
+@media (max-width: 520px) {
+  body { font-size: 19px; line-height: 1.55; }
+  header { padding-top: 44px; } h1 { font-size: 46px; } .sub { font-size: 21px; } h2 { font-size: 26px; }
+  .cap { height: 106px; margin: 6px 12px 0 0; } .first { min-height: 0; }
+  blockquote { padding-left: 16px; font-size: 17.5px; } .source { padding-left: 17px; }
+  nav .tabs { gap: 14px; }
+  .fig { font-size: 16px; } .steps { grid-template-columns: 1fr; gap: 0; } .plus { padding: 9px 14px; text-align: left; }
+  .step { height: auto; width: calc(100% - var(--i) * 15px); padding: 11px 14px 13px; } .fig .name { font-size: 20px; margin: 2px 0 8px; } .no, .step dt { font-size: 14.5px; }
+  .step dd { min-height: 0; } .step dd + dt { margin-top: 8px; }
+}
+@media print {
+  nav, #sheet, .margin, .portrait, .back { display: none !important; }
+  :root, :root[data-theme] { --bg:#fff; --text:#000; --dim:#333; --accent:#1b5e4b; --line:#bbb; }
+  body { font-size: 11pt; } .page, header, article, .notes { width: auto; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.kopf { display: flex; flex-direction: column; }
+.muenze { position: relative; transform: perspective(900px) rotateX(calc(var(--y, 0) * 1deg)) rotateY(calc(var(--x, 0) * 1deg)); transition: transform .35s ease-out; filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
+:root[data-theme=light] .muenze { filter: drop-shadow(0 14px 16px rgba(60,45,20,.3)); }
+.muenze img { display: block; width: 100%; height: auto; }
+.muenze::after { content: ""; position: absolute; inset: 0; opacity: var(--an, 0); transition: opacity .35s; mix-blend-mode: soft-light; background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), #fff, transparent 55%); -webkit-mask: var(--m) center/100% 100%; mask: var(--m) center/100% 100%; }
+.held { margin: 0 0 34px; } .held .muenze { max-width: 340px; margin: 0 auto; }
+.held figcaption { margin-top: 20px; font-size: 14.5px; line-height: 1.42; color: var(--dim); text-align: center; }
+.buehne { position: relative; margin: 0 auto; } .held .buehne { max-width: 340px; } .buehne .muenze { cursor: pointer; transition: transform .35s ease-out, opacity .4s; } .buehne.an .muenze { opacity: 0; pointer-events: none; }
+.buehne canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: pan-y; cursor: grab; outline-offset: -8px; animation: da .4s; } .buehne canvas:active { cursor: grabbing; } @keyframes da { from { opacity: 0; } }
+.tasten { position: relative; display: flex; justify-content: center; gap: 10px; margin: 22px 0 0; min-height: 36px; } .tasten button { font: inherit; font-size: 16px; line-height: 1; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 99px; padding: 9px 18px 10px; cursor: pointer; } .tasten button:hover { border-color: var(--accent); } .tasten button[disabled] { opacity: .6; cursor: wait; } .held figcaption { margin-top: 14px !important; } .stufe .tasten { margin-top: 16px; min-height: 34px; } .stufe .tasten button { font-size: 15px; padding: 8px 15px 9px; } .stufe .rs { margin-top: 8px; } [hidden] { display: none !important; }
+.erst { margin-top: 34px !important; } .stufe { margin: 1.2em 0 1.5em; display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 38px; align-items: center; hyphens: manual; -webkit-hyphens: manual; }
+.stufe p { margin: 0; } .stufe figcaption { font-size: 15px; line-height: 1.4; color: var(--dim); }
+.zahl { font-size: 76px; line-height: .95; color: var(--text); font-feature-settings: "lnum", "kern"; letter-spacing: -.02em; white-space: nowrap; }
+.von { font-style: italic; font-size: 20px; } .balken { height: 3px; background: var(--line); margin: 14px 0 16px; } .balken i { display: block; height: 100%; background: var(--accent); }
+.stufe .wer { font-size: 19px; color: var(--text); margin-bottom: 2px; }
+.bilder { font-size: 15px; line-height: 1.45; color: var(--dim); border-top: 1px solid var(--line); margin-top: 48px; padding-top: 16px; hyphens: manual; -webkit-hyphens: manual; }
+@media (min-width: 1080px) {
+  header.kopf { width: auto; display: grid; grid-template-columns: 1fr 470px; column-gap: 50px; align-items: center; padding-top: 56px; }
+  .kopf .held { grid-column: 2; margin: 0; } .kopf .held .muenze, .kopf .held .buehne { max-width: none; } .kopf .titel { grid-column: 1; grid-row: 1; }
+  .kopf h1 { font-size: 76px; } .kopf .sub { font-size: 26px; } .erst { margin-top: 64px !important; }
+}
+@media (max-width: 480px) { .stufe { grid-template-columns: minmax(0, 1fr) 128px; gap: 18px; } .zahl { font-size: 46px; } .stufe .wer { font-size: 17px; line-height: 1.2; } .von { font-size: 17px; } .stufe figcaption { font-size: 14px; } .stufe .tasten { gap: 6px; } .stufe .tasten button { font-size: 14px; padding: 8px 11px 9px; } .held .muenze, .held .buehne { max-width: 280px; } }
+@media (prefers-reduced-motion: reduce) { .muenze { transform: none; } }
+</style>
+</head>
+<body>
+<nav aria-label="Website"><div class="page">
+  <button id="theme" type="button" title="Farben wechseln" aria-label="joel, Farben wechseln">joel</button>
+  <div class="tabs" lang="en"><a href="/#/home">home</a><a href="/#/writings" aria-current="true">writings</a><a href="/#/about">about</a><a href="/#/projects">fun projects</a></div>
+</div></nav>
+<main class="page">
+<header class="kopf">
+  <figure class="held"><div class="buehne" data-3d="aureus-augustus" data-label="Drehbare 3D-Ansicht: Aureus des Augustus. Pfeiltasten drehen die Münze."><div class="muenze" style="--m:url(aureus-augustus.webp)"><img src="aureus-augustus.webp" width="1200" height="1150" alt="Goldmünze mit dem Kopf des Augustus mit Lorbeerkranz, Umschrift CAESAR AVGVSTVS DIVI F PATER PATRIAE." /></div></div>
+<p class="tasten"><button type="button" class="auf">In 3D drehen</button><button type="button" class="um" hidden>Rückseite</button><button type="button" class="zu" hidden>Foto</button></p>
+  <figcaption>Aureus des Augustus, Lugdunum (Lyon), ab 2 v.&nbsp;Chr. Gold, 7,77&nbsp;g, etwa 2&nbsp;cm groß.<span class="rs" hidden> Rückseite: Gaius und Lucius Caesar, die Enkel und Adoptivsöhne des Augustus, mit Schilden und Speeren.</span></figcaption></figure>
+  <div class="titel"><h1>Vom Silber zum Kupfer</h1>
+  <p class="sub">Vier Münzen und die Entwertung des römischen Geldes</p>
+  <div class="meta"><p>Demo mit Platzhaltertext</p></div></div>
+</header>
+<article>
+<p class="erst"><span class="lead">Wer unter Augustus</span> eine Goldmünze in der Hand hielt, hatte knapp acht Gramm fast reines Metall vor sich und den Kopf des Mannes, der dafür einstand. 25 Silberdenare gab es für ein solches Stück.<sup><a class="fnref" id="ref1" href="#fn1" aria-label="Fußnote 1">1</a></sup> Das Verhältnis blieb lange dasselbe. Die Denare blieben es nicht.</p>
+<p>Man kann die Geschichte des Kaiserreichs an seinen Schlachten erzählen oder an seinen Kaisern. Hier wird sie an vier Silbermünzen erzählt, von denen jede weniger Silber enthält als die vorige.</p>
+<h2>Reines Silber</h2>
+<figure class="stufe"><div><div class="buehne" data-3d="denar-augustus" data-label="Drehbare 3D-Ansicht: Augustus. Pfeiltasten drehen die Münze."><div class="muenze" style="--m:url(denar-augustus.webp)"><img src="denar-augustus.webp" width="900" height="882" alt="Silberdenar mit dem Kopf des Augustus nach rechts, Umschrift CAESAR AVGVSTVS." loading=lazy /></div></div>
+<p class="tasten"><button type="button" class="auf">In 3D drehen</button><button type="button" class="um" hidden>Rückseite</button><button type="button" class="zu" hidden>Foto</button></p></div>
+<figcaption><p class="zahl">100&#8239;%</p><p class="von">Silber</p><div class="balken" aria-hidden="true"><i style="width:100%"></i></div><p class="wer">Augustus</p><p>Denar, Caesaraugusta (Saragossa), 19–18&nbsp;v.&nbsp;Chr.</p><p class="rs" hidden>Rückseite: Komet mit acht Strahlen und Schweif, DIVVS IVLIVS, der vergöttlichte Caesar.</p></figcaption></figure>
+<p>Die späten Denare des Augustus aus Lyon bestehen aus Silber, dem nichts zugesetzt wurde. Chemisch rein sind sie nicht, etwas Blei und Gold ist immer dabei, aber besser konnte man damals nicht raffinieren.<sup><a class="fnref" id="ref2" href="#fn2" aria-label="Fußnote 2">2</a></sup> Das Bild auf der Münze und das Metall darunter versprachen dasselbe.</p>
+<h2>Nero nimmt ein Fünftel</h2>
+<figure class="stufe"><div><div class="buehne" data-3d="denar-nero" data-label="Drehbare 3D-Ansicht: Nero. Pfeiltasten drehen die Münze."><div class="muenze" style="--m:url(denar-nero.webp)"><img src="denar-nero.webp" width="900" height="897" alt="Silberdenar mit dem Kopf des Nero mit Lorbeerkranz, Umschrift NERO CAESAR AVGVSTVS." loading=lazy /></div></div>
+<p class="tasten"><button type="button" class="auf">In 3D drehen</button><button type="button" class="um" hidden>Rückseite</button><button type="button" class="zu" hidden>Foto</button></p></div>
+<figcaption><p class="zahl">80&#8239;%</p><p class="von">Silber</p><div class="balken" aria-hidden="true"><i style="width:80%"></i></div><p class="wer">Nero</p><p>Denar, Rom, 64–68&nbsp;n.&nbsp;Chr.</p><p class="rs" hidden>Rückseite: die sitzende Roma, in der Hand eine kleine Victoria.</p></figcaption></figure>
+<p>Im Jahr 64 brennt Rom, und Nero reformiert die Währung. Der Denar wird leichter und enthält bald nur noch rund 80 Prozent Silber. Gegen Ende seiner Herrschaft bessert Nero ihn wieder etwas auf, vielleicht, weil die schlechten Stücke nicht beliebt waren.<sup><a class="fnref" id="ref3" href="#fn3" aria-label="Fußnote 3">3</a></sup> Auch später geht es nicht nur abwärts: Domitian kehrt für einige Jahre zum reinen Silber zurück.</p>
+<h2>Weniger als die Hälfte</h2>
+<figure class="stufe"><div><div class="buehne" data-3d="denar-caracalla" data-label="Drehbare 3D-Ansicht: Septimius Severus. Pfeiltasten drehen die Münze."><div class="muenze" style="--m:url(denar-caracalla.webp)"><img src="denar-caracalla.webp" width="900" height="824" alt="Silberdenar mit dem jugendlichen Caracalla nach rechts, der Rand ist mehrfach eingerissen." loading=lazy /></div></div>
+<p class="tasten"><button type="button" class="auf">In 3D drehen</button><button type="button" class="um" hidden>Rückseite</button><button type="button" class="zu" hidden>Foto</button></p></div>
+<figcaption><p class="zahl">46&#8239;%</p><p class="von">Silber</p><div class="balken" aria-hidden="true"><i style="width:46%"></i></div><p class="wer">Septimius Severus</p><p>Denar mit dem Bild seines Sohnes Caracalla, Rom, 196–197 n.&nbsp;Chr.</p><p class="rs" hidden>Rückseite: Priestergeräte, darunter Krummstab, Krug und Schöpfkelle.</p></figcaption></figure>
+<p>Um 194 senkt Septimius Severus den Silberanteil von knapp 70 auf etwa 46 Prozent.<sup><a class="fnref" id="ref4" href="#fn4" aria-label="Fußnote 4">4</a></sup> Der Denar besteht nun zum größeren Teil aus Kupfer. Anzusehen ist es ihm kaum, denn die Oberfläche glänzt weiterhin silbern.</p>
+<h2>Ein Hauch von Silber</h2>
+<figure class="stufe"><div><div class="buehne" data-3d="antoninian-claudius" data-label="Drehbare 3D-Ansicht: Claudius Gothicus. Pfeiltasten drehen die Münze."><div class="muenze" style="--m:url(antoninian-claudius.webp)"><img src="antoninian-claudius.webp" width="900" height="894" alt="Dunkelbraune Münze mit dem Kopf des Claudius Gothicus mit Strahlenkrone." loading=lazy /></div></div>
+<p class="tasten"><button type="button" class="auf">In 3D drehen</button><button type="button" class="um" hidden>Rückseite</button><button type="button" class="zu" hidden>Foto</button></p></div>
+<figcaption><p class="zahl">2&#8239;%</p><p class="von">Silber</p><div class="balken" aria-hidden="true"><i style="width:2%"></i></div><p class="wer">Claudius Gothicus</p><p>Antoninian, Antiochia, 268–270 n.&nbsp;Chr.</p><p class="rs" hidden>Rückseite: der Gott Serapis, CONSER AVG, Bewahrer des Kaisers.</p></figcaption></figure>
+<p>Zwei Generationen später ist vom Silber fast nichts übrig. Der Antoninian, der den Denar verdrängt hat, enthält unter Claudius Gothicus nach einer oft zitierten Messung noch zwei Prozent.<sup><a class="fnref" id="ref5" href="#fn5" aria-label="Fußnote 5">5</a></sup> Der Kaiser trägt eine Strahlenkrone, die Münze ist braun.</p>
+<h2>Und das Gold?</h2>
+<p>Beim Gold ging man anders vor. Man streckte es kaum, man machte die Münzen kleiner. Caesar prägte 40 Stück aus einem römischen Pfund, vor Constantin waren es 60, und sein Solidus wog noch etwa viereinhalb Gramm.<sup><a class="fnref" id="ref6" href="#fn6" aria-label="Fußnote 6">6</a></sup> Wer Silber annahm, musste dem Kaiser glauben. Wer Gold annahm, brauchte nur eine Waage.</p>
+<p class="bilder">Bilder: Aureus, <a href="https://numismatics.org/collection/1944.100.39118">American Numismatic Society 1944.100.39118</a>; Denare, <a href="https://numismatics.org/collection/1944.100.39031">1944.100.39031</a>, <a href="https://numismatics.org/collection/1944.100.39426">1944.100.39426</a>, <a href="https://numismatics.org/collection/1944.100.51373">1944.100.51373</a>, ebenda; alle gemeinfrei oder CC0. Antoninian: DmVlKam, <a href="https://commons.wikimedia.org/wiki/File:Antoninianus_-_Claudius_II_Gothicus,_CONSER_AVG,_Serapis,_Antioch,_268-270.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC&nbsp;BY-SA&nbsp;4.0</a>, das 3D-Modell danach unter derselben Lizenz. 3D-Ansichten: Relief aus den Fotos geschätzt, Rand frei gestaltet. Alle Münzen freigestellt und verkleinert, nicht im gleichen Maßstab.</p>
+</article>
+<section class="notes" aria-labelledby="fn-h"><h2 id="fn-h">Fußnoten</h2><ol>
+<li id="fn1"><span class="note"><a href="https://numismatics.org/rome-a-thousand-years-of-monetary-history/"><i lang="en">Rome: A Thousand Years of Monetary History</i></a>, American Numismatic Society.</span> <a class="back" href="#ref1" aria-label="Zurück zum Text">↩</a></li>
+<li id="fn2"><span class="note">Kevin Butcher und Matthew Ponting, „The Denarius in the First Century“, in: <i lang="en">Proceedings of the XIVth International Numismatic Congress</i>, Glasgow 2011, S. 557 f. Untersucht wurden die Denare aus Lyon; das abgebildete Stück stammt aus Spanien.</span> <a class="back" href="#ref2" aria-label="Zurück zum Text">↩</a></li>
+<li id="fn3"><span class="note">Butcher und Ponting, „The Denarius in the First Century“, S. 561 f., zu Domitian S. 566.</span> <a class="back" href="#ref3" aria-label="Zurück zum Text">↩</a></li>
+<li id="fn4"><span class="note">Kevin Butcher und Matthew Ponting, „The Beginning of the End? The Denarius in the Second Century“, <i lang="en">Numismatic Chronicle</i> 172, 2012, S. 77, nach Haim Gitler und Matthew Ponting, <i lang="en">The Silver Coinage of Septimius Severus and His Family</i>, Mailand 2003.</span> <a class="back" href="#ref4" aria-label="Zurück zum Text">↩</a></li>
+<li id="fn5"><span class="note">Kevin Butcher und Matthew Ponting, <i lang="en">The Metallurgy of Roman Silver Coinage</i>, Cambridge 2014, S. 6, Anm. 8, nach Cope (1969). Der Wert bezieht sich auf die Münzen dieses Kaisers allgemein, nicht auf das abgebildete Stück.</span> <a class="back" href="#ref5" aria-label="Zurück zum Text">↩</a></li>
+<li id="fn6"><span class="note"><a href="https://numismatics.org/rome-a-thousand-years-of-monetary-history/"><i lang="en">Rome: A Thousand Years of Monetary History</i></a>, American Numismatic Society, mit den Gewichten der einzelnen Stücke.</span> <a class="back" href="#ref6" aria-label="Zurück zum Text">↩</a></li>
+</ol></section>
+</main>
+<div id="sheet" role="dialog" aria-label="Fußnote" hidden><div class="in"><b></b><span></span><button type="button" aria-label="Schließen">×</button></div></div>
+<script>
+(function () {
+  // Without this script every footnote still links to the list at the end.
+  var art = document.querySelector('article'), sheet = document.getElementById('sheet'), wide = matchMedia('(min-width: 1080px)');
+  var figs = [].slice.call(document.querySelectorAll('.coin'));
+  var refs = [].slice.call(document.querySelectorAll('.fnref')), box = document.createElement('div'), last = null;
+  box.className = 'margin'; box.setAttribute('aria-hidden', 'true'); art.appendChild(box);
+  var text = function (r) { return document.querySelector(r.getAttribute('href') + ' .note').innerHTML; };
+  var side = refs.map(function (r, i) {
+    var d = document.createElement('div'); d.innerHTML = '<b>' + r.textContent + '</b>' + text(r);
+    [].forEach.call(d.querySelectorAll('a'), function (a) { a.tabIndex = -1; });
+    box.appendChild(d);
+    [r, d].forEach(function (x) {
+      x.addEventListener('mouseenter', function () { mark(i, true); });
+      x.addEventListener('mouseleave', function () { mark(i, false); });
+    });
+    return d;
+  });
+  function mark(i, on) { refs[i].classList.toggle('on', on); side[i].classList.toggle('on', on); }
+  // each note sits beside its line, or right below the previous note
+  function place() {
+    if (!wide.matches) return;
+    var top = art.getBoundingClientRect().top, end = -1e9;
+    refs.forEach(function (r, i) {
+      // small pictures stand beside the start of their paragraph, between the notes
+      var p = r.closest('p'), coin = figs.filter(function (f) { return f.previousElementSibling === p; })[0];
+      if (coin && p.querySelector('.fnref') === r) {
+        var c = Math.max(p.getBoundingClientRect().top - top + 6, end + 26);
+        coin.style.top = c + 'px'; end = c + coin.offsetHeight + 8;
+      }
+      var y = Math.max(r.getBoundingClientRect().top - top - 1, end + 12);
+      side[i].style.top = y + 'px'; end = y + side[i].offsetHeight;
+    });
+    art.style.minHeight = end + 'px';
+  }
+  function close(back) { if (sheet.hidden) return; sheet.hidden = true; if (last) { last.classList.remove('on'); if (back) last.focus({ preventScroll: true }); last = null; } }
+  refs.forEach(function (r, i) {
+    r.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (wide.matches) { mark(i, true); setTimeout(function () { mark(i, false); }, 1600); return; }
+      if (last === r) return close(true);
+      close(false); last = r; r.classList.add('on');
+      sheet.querySelector('b').textContent = r.textContent; sheet.querySelector('span').innerHTML = text(r);
+      sheet.hidden = false; sheet.scrollTop = 0;
+    });
+  });
+  sheet.querySelector('button').addEventListener('click', function () { close(true); });
+  sheet.addEventListener('click', function (ev) { if (ev.target.closest('.ref')) close(false); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') close(true); });
+  document.addEventListener('click', function (ev) { if (!ev.target.closest('#sheet, .fnref')) close(false); });
+  var order = ['mint', 'dark', 'light'], cur = 0;
+  document.getElementById('theme').addEventListener('click', function () { cur = (cur + 1) % 3; document.documentElement.dataset.theme = order[cur]; });
+  place(); addEventListener('resize', function () { close(false); place(); });
+  // links to the reading list open it, wherever they are clicked
+  function reveal() { var d = document.getElementById('weiterlesen'); if (location.hash === '#weiterlesen') { d.open = true; d.scrollIntoView(); } }
+  document.addEventListener('click', function (ev) { if (ev.target.closest('a[href="#weiterlesen"]')) setTimeout(reveal); });
+  addEventListener('hashchange', reveal); reveal();
+  [].forEach.call(document.querySelectorAll('details'), function (d) { d.addEventListener('toggle', place); });
+  if (document.fonts) document.fonts.ready.then(place);
+})();
+// coins lean towards the pointer and catch the light
+if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) [].forEach.call(document.querySelectorAll('.muenze'), function (m) {
+  var s = m.style, set = function (x, y, on) { s.setProperty('--x', (x - .5) * 22); s.setProperty('--y', (.5 - y) * 22); s.setProperty('--lx', x * 100 + '%'); s.setProperty('--ly', y * 100 + '%'); s.setProperty('--an', on); };
+  m.addEventListener('pointermove', function (e) { var r = m.getBoundingClientRect(); set((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, 1); });
+  m.addEventListener('pointerleave', function () { set(.5, .5, 0); });
+});
+// 3D coins are only loaded when someone asks for one, and only one runs at a time
+(function () {
+  var open = null, busy = false;
+  [].forEach.call(document.querySelectorAll('[data-3d]'), function (st) {
+    var fig = st.closest('figure'), q = function (c) { return fig.querySelector(c); }, auf = q('.auf'), um = q('.um'), zu = q('.zu'), rs = q('.rs'), coin = null;
+    function show(on) { st.classList.toggle('an', on); auf.hidden = on; um.hidden = zu.hidden = rs.hidden = !on; dispatchEvent(new Event('resize')); }
+    function close() { if (coin) coin.end(); coin = null; open = null; show(false); }
+    function start() {
+      if (busy || coin) return; busy = true; auf.disabled = true; auf.textContent = 'Lädt …';
+      import('./3d/muenze3d.js').then(function (m) { return m.start(st, '3d/' + st.getAttribute('data-3d') + '/', { label: st.getAttribute('data-label'), onside: function (b) { var t = b ? 'Vorderseite' : 'Rückseite'; if (um.textContent !== t) um.textContent = t; } }); })
+        .then(function (c) { if (open) open(); coin = c; open = close; show(true); auf.textContent = 'In 3D drehen'; }, function (e) { console.error(e); auf.textContent = '3D geht hier nicht'; [].forEach.call(st.querySelectorAll('canvas'), function (x) { x.remove(); }); })
+        .then(function () { busy = false; auf.disabled = false; });
+    }
+    auf.addEventListener('click', start); st.querySelector('.muenze').addEventListener('click', start);
+    um.addEventListener('click', function () { if (coin) coin.flip(); });
+    zu.addEventListener('click', function () { close(); auf.focus(); });
+  });
+})();
+</script>
+</body>
+</html>
