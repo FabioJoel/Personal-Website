@@ -1,0 +1,296 @@
+% Übersetzen mit: lualatex die-makute.tex (zweimal)
+\documentclass[11pt, a4paper]{article}
+
+\usepackage{fontspec}            % Latin Modern ist hier die Standardschrift
+\usepackage[french, main=ngerman]{babel}
+\usepackage[
+    left=2.9cm,
+    right=2.9cm,
+    top=3cm,
+    bottom=2.7cm,
+    headheight=15pt,
+    headsep=0.8cm
+]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{lettrine}
+\usepackage{graphicx, adjustbox, tikz}
+\usepackage{titlesec}
+\usepackage[bottom, hang]{footmisc}
+\usepackage[colorlinks=true, allcolors=akzent]{hyperref}
+\usepackage{bookmark}
+\hypersetup{
+    pdftitle={Die Makute. Über Montesquieus perfektes Geld, die New Monetary Economics und die Macht der Zentralbanken},
+    pdfauthor={Fabio Joel Lindner},
+    pdflang={de-AT}
+}
+
+\definecolor{akzent}{HTML}{1B5E4B}
+\newfontfamily\initialfont{yfrak.otf}
+\newcommand{\initiale}{\initialfont\color{akzent}}
+\setlength{\footnotemargin}{1.3em}
+\setlength{\footnotesep}{0.75\baselineskip}
+\linespread{1.05}
+\frenchspacing
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\emergencystretch=1.5em
+
+% --- Überschriften ---
+\setcounter{secnumdepth}{0}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.5em}
+
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.3em}
+\newcommand{\literatur}[1]{{\small\raggedright\hangindent=1.3em\hangafter=1 #1\par}\vspace{-0.38em}}
+
+\newfontfamily\kyrillisch{CMU Serif}
+\newcommand{\bildtext}[2]{{\small\raggedright\textbf{Abb.~#1:} #2\par}}
+
+% --- Kopf- und Fußzeilen ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Fabio Joel Lindner}
+\fancyhead[R]{\small\itshape Die Makute}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+    {\LARGE\bfseries Die Makute\par}
+    \vspace{0.35cm}
+    {\large\itshape Über Montesquieus perfektes Geld, die New Monetary Economics\\ und die Macht der Zentralbanken\par}
+    \vspace{0.45cm}
+    Fabio Joel Lindner\\[0.1cm]
+    {\small 12.~Februar 2025\par}
+\end{center}
+\vspace{0.4cm}
+
+\begin{quote}
+\begin{otherlanguage}{french}\itshape «~Les noirs de la côte d’Afrique ont un signe des valeurs, sans monnoie~: c’est un signe purement idéal [\dots{}]. Une certaine denrée ou marchandise vaut trois macutes~; une autre, six macutes~; une autre, dix macutes~: c’est comme s’ils disoient simplement trois, six, dix.~»\end{otherlanguage}
+
+„Die Schwarzen an der Küste Afrikas haben ein Wertmaß, aber kein Geld. Es ist ein rein gedachtes Maß [\dots{}]. Eine Ware ist drei Makuten wert, eine andere sechs, eine dritte zehn; es ist, als sagten sie einfach: drei, sechs, zehn.“
+
+\hfill Montesquieu, \emph{Vom Geist der Gesetze} (1748)\footnote{\label{fn:1}Montesquieu, \emph{De l’esprit des lois}, Buch~XXII, Kap.~8, in der Schreibweise der Ausgabe London (Nourse) 1772, Bd.~2. Im Original steht „signe“, wörtlich also „Zeichen“. Mit demselben Wort bestimmt Montesquieu in Kap.~2 auch das Geld: „un signe qui représente la valeur de toutes les marchandises“. Zur Stelle vgl. A. Sommer, „Die Makute, ein Irrtum der Geldlehre“, \emph{Jahrbücher für Nationalökonomie und Statistik} 131, 1929, S.~1–32, hier S.~2. Übersetzungen aus dem Französischen und Englischen stammen von mir.}
+\end{quote}
+\bigskip
+
+\lettrine[lines=4, findent=0.35em, nindent=0pt]{\initiale D}{ie Makute}, von der Montesquieu hier erzählt, ist ein merkwürdiges Geld. Niemand hat je eine besessen, sie wurde nicht geprägt, und niemand schuldet sie einem anderen. Die Händler an der Küste zwischen dem heutigen Gabun und Angola sollen trotzdem in ihr gerechnet haben. Kostet ein Gewehr dreißig Makuten und ein Ballen Stoff zehn, so gibt man drei Ballen für das Gewehr und ist sich einig, ohne dass eine einzige Makute auf den Tisch käme. Unser Geld leistet beides in einem: Man rechnet in Euro, und man bezahlt mit Euro, weshalb kaum auffällt, dass es sich um zwei verschiedene Leistungen handelt. Bei der Makute ist nur die eine übrig, das Rechnen, und das Bezahlen haben die Waren selbst übernommen.
+
+Für Montesquieu war das eine Illustration, mit der er erklären wollte, warum die Preise steigen, wenn sich das Geld vermehrt. Seine Nachfolger lasen aus der Stelle etwas viel Größeres heraus, nämlich den Beweis, dass man Preise in einer Einheit bilden kann, hinter der überhaupt nichts steht. In dieser Rolle ist die Makute durch die Geldtheorie des 18. und 19. Jahrhunderts gewandert, bis 1929 ein Ökonom namens A. Sommer zu dem Schluss kam, die Theorie habe fast zwei Jahrhunderte lang fälschlicherweise ein Stück Tuch für eine abstrakte Währungseinheit gehalten. Ganz schlüssig ist das nicht, wie sich noch zeigen wird. Vor allem aber ist es für den Gedanken selbst nebensächlich, denn auch wenn die historische Makute keine abstrakte Recheneinheit gewesen sein sollte, ist Montesquieus Vorstellung einer solchen Einheit noch lange nicht undenkbar.
+
+Ein halbes Jahrhundert später kehrte sie in Amerika wieder. In den siebziger und achtziger Jahren überlegten einige Ökonomen, darunter Fischer Black, Eugene Fama, Robert Hall und Leland Yeager, wie unser Geld aussehen würde, wenn man das Bankwesen vollständig sich selbst überließe, in einer Art anarchistischem Geldwesen ohne regulatorischen Einfluss des Staates, in dem alle Zahlungen nur noch gebucht werden. Ihre Antwort, die bald New Monetary Economics hieß, lautete ungefähr so: Geld im gewohnten Sinn verschwindet, und seine Funktionen verteilen sich auf verschiedene Dinge. Zahlungen erfolgen in dieser stilisierten Welt mit verbrieften Ansprüchen auf Wertpapiere, gerechnet wird in etwas ganz anderem, zum Beispiel in Rohöl oder Güterbündeln.\footnote{\label{fn:2}Einen spannenden Einstieg in die New Monetary Economics bietet das Gespräch von Tyler Cowen und Alex Tabarrok, \href{https://www.mercatus.org/marginal-revolution-podcast/new-monetary-economics}{„The New Monetary Economics“}, \emph{Marginal Revolution Podcast}, 3. Dezember 2024.} Dass die beiden Gedanken zusammengehören, haben Tyler Cowen und Randall Kroszner schon 1987 bemerkt, als sie die Vorgeschichte der Schule aufschrieben und Montesquieu samt seiner Makute unter die frühesten Vorläufer einreihten.\footnote{\label{fn:3}Tyler Cowen und Randall Kroszner, „The Development of the New Monetary Economics“, \emph{Journal of Political Economy} 95, 1987, S.~567–590, hier S.~574~f.}
+
+Zur herrschenden Lehre hat es das nie gebracht. Die New Monetary Economics ist heterodox, obwohl zwei ihrer Autoren zu den bekanntesten Namen der Finanztheorie gehören, und im deutschen Sprachraum ist sie meines Wissens über Fachkreise kaum hinausgekommen. Ich möchte sie deshalb zunächst so vorstellen, wie sie gemeint war. Einwände gibt es genug, sie kommen später zu ihrem Recht.
+
+Von Interesse ist das heute vor allem wegen der Zentralbanken. An den Märkten wird jeder Halbsatz aus Frankfurt und Washington ausgelegt, als hinge das Wirtschaftsleben davon ab. Die Schule behauptete dagegen, dass Notenbanken entbehrlich werden, sobald es keine Geldmenge mehr gibt, die zu steuern wäre, und inzwischen spielt die Geldmenge in ihrer Praxis tatsächlich kaum noch eine Rolle. Haben die Zentralbanken also weniger Macht, als wir denken? Beantworten lässt sich das erst, wenn man weiß, worüber eine Zentralbank eigentlich verfügt, und dabei hilft ausgerechnet die Makute.
+
+\section{Die Makute und ihre Geschichte}
+
+\subsection{Vollkommenes Geld}
+
+Montesquieus eigentliche Einsicht steht gleich nach der zitierten Stelle. Der Preis, schreibt er, bildet sich dadurch, dass die Händler alle Waren untereinander vergleichen, und jede Ware ist dabei das Geld der anderen.\footnote{\label{fn:4}\hyperref[fn:1]{Montesquieu}, a.~a.~O.: „Le prix se forme par la comparaison qu’ils font de toutes les marchandises entre elles“.} Wer die moderne Preistheorie kennt, sieht darin ohne Mühe ein System relativer Preise, wie es Léon Walras gut hundert Jahre später in Gleichungen gefasst hat. Kostet das Gewehr dreimal so viel wie der Ballen Stoff, so ist das Wesentliche gesagt, und die Zahlen dreißig und zehn drücken dieses Verhältnis nur bequem aus. Für eine Nebenbemerkung in einem Buch über Gesetze ist das erstaunlich viel, und ich gestehe, dass ich sie für genial halte.
+
+Gebraucht hat Montesquieu die Makute allerdings für etwas Bestimmtes. Um zu zeigen, wie der Geldwert von der Geldmenge abhängt, stellte er alle Waren eines Landes seinem gesamten Geld gegenüber, und dafür kam ihm ein Drittes gelegen, das weder Ware noch Geld ist. Entspricht der Warenvorrat einer bestimmten Zahl von Makuten und verdoppelt sich das Geld, so entfällt auf jede Makute doppelt so viel davon, während sich an den Waren und ihren Verhältnissen nichts geändert hat.\footnote{\label{fn:5}\hyperref[fn:1]{Montesquieu}, a.~a.~O., dazu \hyperref[fn:1]{Sommer}, S.~25–27. Dass das Dritte gerade deshalb abstrakt sein musste, ist Sommers Deutung.} Die Makute kam also im Dienst der Quantitätstheorie zur Welt. Später wurde sie zur Vorläuferin einer Schule, die dieser Theorie den Gegenstand abspricht.
+
+Dass aus einer Randbemerkung eine Lehre wurde, ist vor allem James Steuart zu verdanken. Der schottische Merkantilist suchte 1767 nach einem Geld, dessen Wert nicht mit dem Silber schwankt, und fand zwei Beispiele. Das eine war das Bankgeld von Amsterdam, in dem die Kaufleute der Republik ihre Wechsel verrechneten. Das andere fand er an der Küste von Angola, wo man in Makuten rechne und damit über einen „Maßstab von gleichen Teilen“ verfüge.\footnote{\label{fn:6}James Steuart, \emph{Grundsätze der Staatswirtschaft}, Hamburg 1769 (engl. 1767), 3. Buch, 1. Teil, S.~648, zit. nach \hyperref[fn:1]{Sommer}, S.~3.} Die Zusammenstellung ist kühn, und sie hatte Erfolg. In Hamburg übertrug sie Johann Georg Büsch auf die eigene Bank und nannte den Bancotaler die „vollkommenste Makute für den großen Handel aller Staaten in und außer Europa“.\footnote{\label{fn:7}Johann Georg Büsch, \emph{Abhandlung von dem Geldumlaufe} (1780), zit. nach \hyperref[fn:1]{Sommer}, S.~4~f.}
+
+Verständlich wird diese Begeisterung, wenn man an die Münzverhältnisse der Zeit denkt. Wer täglich mit beschnittenen, abgenutzten und vom Landesherrn verdünnten Münzen zu tun hatte, dem musste eine Einheit gefallen, die sich nicht beschneiden lässt. Die Makute war gewissermaßen das Reinheitsgebot der Geldtheorie. Dass Bankgeld gerade nicht aus der Luft kam, sondern gegen eingelegtes Silber gutgeschrieben wurde, ging bei dem Vergleich verloren.\footnote{\label{fn:8}Darauf weist \hyperref[fn:1]{Sommer}, S.~28, hin: Für das Bankgeld sei „die strenge Bindung an die konkrete Grundlage entscheidend“.}
+
+In Frankreich fragte man genauer, was eine solche Einheit leistet. Sismondi nannte die Makute eine abstrakte Größe, die nirgends körperlich vorkomme. Man könne sie weder geben noch nehmen, sie sei das Maß der Werte, aber weder ihr Zeichen noch ihr Pfand.\footnote{\label{fn:9}Simonde de Sismondi, \emph{Nouveaux principes d’économie politique}, Paris 1827, Bd.~II, Buch~6, Kap.~1, zit. nach \hyperref[fn:1]{Sommer}, S.~8~f.} Joseph Droz bemerkte 1829, dieses Geld erfülle nur eine einzige Funktion des Geldes.\footnote{\label{fn:10}Joseph Droz, \emph{Économie politique}, Paris 1829, S.~203, zit. nach \hyperref[fn:1]{Sommer}, S.~9: „elle ne remplit qu’une de[s] fonctions du numéraire“.} Er meinte das wohl als Einschränkung, doch es ist eben die Unterscheidung, auf der die New Monetary Economics aufbaut.
+
+Endgültig durchgesetzt hat sich die Makute mit John Stuart Mill, der sie 1848 als Beispiel für eine Recheneinheit anführt, der kein wirkliches Ding entspricht. Von dort aus kam sie in alle Welt.\footnote{\label{fn:11}John Stuart Mill, \emph{Principles of Political Economy} (1848), Buch~III, Kap.~7. Auch Marx kommt in \emph{Zur Kritik der politischen Ökonomie} (1859) bei der Behandlung Steuarts auf das „Angolageld“ zu sprechen, MEW~13, S.~63.} Noch Ezra Pound, der von Geld besessen war, ohne viel davon zu verstehen, hat 1938 darüber gegrübelt, ob Mill mit seiner Makute wohl recht habe.\footnote{\label{fn:12}Ezra Pound, \emph{Guide to Kulchur}, London 1938.}
+
+\subsection{Ein Irrtum der Geldlehre?}
+
+Zweifel an der Makute gab es früh. Der Münzkundler Busse wollte schon 1796 wissen, was das Wort in der Landessprache eigentlich bedeute, denn wenn vier und neun Makuten nichts weiter besagten als vier und neun, dann sei Steuarts vollkommenes Geld bloß „ein vollkommenes Zahlensystem“.\footnote{\label{fn:13}Busse, \emph{Kenntnisse und Betrachtungen des neueren Münzwesens}, Leipzig 1796, §~22, zit. nach \hyperref[fn:1]{Sommer}, S.~5.} Karl Heinrich Rau fragte 1820, wie man in Makuten auch nur einen einzigen Preis nennen solle, „wenn eine Unze Goldstaub beliebig für 2 oder 200 Makuten geboten werden könnte“.\footnote{\label{fn:14}Rau in seiner Übersetzung von Heinrich Storch, \emph{Handbuch der Nationalwirtschaftslehre}, Bd.~III, Hamburg 1820, S.~254, zit. nach \hyperref[fn:1]{Sommer}, S.~9.} Das ist der ernsteste Einwand, denn aus dem Vergleich der Waren untereinander folgt zwar, dass ein Gewehr dreimal so viel kostet wie ein Ballen Stoff, aber nicht, ob man dafür dreißig oder dreitausend sagt. Immanuel Kant wiederum zählt in der \emph{Rechtslehre} von 1797 unter dem, was in der Welt als Geld dient, für den Kongo „eine Art Matten, Makuten genannt“ auf.\footnote{\label{fn:15}Immanuel Kant, \emph{Metaphysische Anfangsgründe der Rechtslehre} (1797), §~31, „Was ist Geld?“.}
+
+Sommers Aufsatz von 1929 trägt sein Ergebnis im Titel: „Die Makute, ein Irrtum der Geldlehre“. Er hat getan, was die Theoretiker vor ihm in der Regel unterließen, und die Reiseberichte gelesen. Makute hieß demnach ursprünglich ein Lendenschurz aus Pflanzenfasern, der getragen wurde und nebenbei als Geld diente. Die Portugiesen versahen die Tücher im 17. Jahrhundert mit Stempeln, und ab 1694 gaben sie Makuten aus Kupfer aus, die so unbeliebt waren, dass es zu einer Militärrevolte kam.\footnote{\label{fn:16}\hyperref[fn:1]{Sommer}, S.~15~f.} Ein rein gedachtes Maß sei sie also nie gewesen.
+
+Die Belege dafür sind handfest. Für 1666 wird der Wert einer Makute mit 10 portugiesischen Reis angegeben, gegen Ende des Jahrhunderts mit 20, und die Kupfermünze von 1694 galt 50.\footnote{\label{fn:17}\hyperref[fn:1]{Sommer}, S.~15–18.} Auf den Märkten im Landesinneren waren die Waren nach dem Bericht des Abbé Proyart von 1776 in kleine, gleiche Portionen geteilt, von denen jede eine Makute kostete, und wer einkaufte, nahm so viele, wie er Makuten ausgeben wollte. Den Handel mit den Fremden an der Küste unterschied Proyart davon ausdrücklich, er folge anderen Regeln.\footnote{\label{fn:18}Proyart, \emph{Histoire de Loango, Kakongo, et autres royaumes d’Afrique}, Paris und Lyon 1776, S.~159~f., nach \hyperref[fn:1]{Sommer}, S.~18.} Das wird noch wichtig, denn von der Küste hatte Montesquieu gesprochen.
+
+Auf die Quelle Montesquieus stieß Sommer erst, als der Aufsatz schon fertig war, und trug sie nach. Es handelt sich höchstwahrscheinlich um das Handelslexikon von Savary aus den 1720er Jahren.\footnote{\label{fn:19}Jacques Savary des Brûlons, \emph{Dictionnaire universel de commerce}, Paris 1723–1730, Art. „Macoute“, zit. nach \hyperref[fn:1]{Sommer}, S.~31~f.} Unter dem Stichwort „Macoute“ wird dort eine Rechnungsweise beschrieben, die an der Küste von Loango üblich sei, und im Unterschied zu Montesquieu gibt Savary auch die Preise an. Zwei flämische Messer zählen eine Makute, ein Kupferbecken drei, ein Gewehr dreißig, ein Fass Pulver ebenso viel. Zusammengestellt werden diese Waren, bis sie den Preis eines Menschen ergeben, den Savary mit 3500 ansetzt, wobei zehn auf eine Makute gehen.\footnote{\label{fn:20}Das ergäbe 350 Makuten. Bei Sommer steht zweimal 305, vermutlich ein Zahlendreher.} Die Einheit, an der sich die Gelehrten als dem Inbegriff reinen Rechnens erfreuten, stammt also aus der Buchführung des Sklavenhandels. Der Abbé Galiani, der es wusste, fand daran nichts auszusetzen. Er hielt den Preis eines Sklaven sogar für das am wenigsten veränderliche Wertmaß, das sich finden lasse.\footnote{\label{fn:21}Ferdinando Galiani, \emph{Della Moneta} (1751), nach \hyperref[fn:1]{Sommer}, S.~2~f.}
+
+Erledigt ist Montesquieu damit allerdings nicht. Savarys Eintrag spricht ausdrücklich von einer Art zu rechnen und bestätigt insofern gerade das, was der Aufsatz bestreitet. Nach den Forschungen der Historikerin Phyllis Martin bezeichnete die Makute zunächst einen Streifen aus zehn zusammengenähten Tüchern, im Küstenhandel von Loango wurde daraus jedoch mit der Zeit eine abstrakte Rechnungseinheit, während tatsächlich Stoffe, Messer und Gewehre den Besitzer wechselten.\footnote{\label{fn:22}Phyllis M. Martin, „Power, Cloth and Currency on the Loango Coast“, \emph{African Economic History} 15, 1986, S.~1–12, hier S.~4 und 7~f.} Dass ein Wort einmal ein Tuch bezeichnet hat, besagt eben wenig darüber, wie später damit gerechnet wurde, so wie auch beim Pfund Sterling niemand mehr an ein Pfund Silber denkt. Montesquieu hatte bloß die Liste weggelassen, auf der stand, wie viele Makuten ein Messer und wie viele ein Gewehr zählt. Steht auf ihr auch der Goldstaub, so ist Raus Frage beantwortet, und eine Unze kostet nicht beliebig 2 oder 200.
+
+Sommer räumt überdies selbst ein, dass die Stelle als bewusste Fiktion gemeint sein könnte, und legt sie dann doch wörtlich aus, weil sich das Gegenteil nicht nachweisen lasse.\footnote{\label{fn:23}\hyperref[fn:1]{Sommer}, S.~24~f.} Liest man sie als Gedankenexperiment, so geht eine Widerlegung aus Reiseberichten an ihr vorbei. Übrig bleibt von seiner Kritik der Hinweis, dass eine Einheit in ihrer Definition an irgendetwas Konkretes geknüpft sein muss, auch wenn dieses beim Bezahlen nie auftaucht.\footnote{\label{fn:24}\hyperref[fn:1]{Sommer}, S.~29. Ähnlich argumentiert Alan A. Rabin, \emph{Monetary Theory}, Cheltenham 2004, ebenfalls am Beispiel der Makute.}
+
+\section{New Monetary Economics}
+
+Die New Monetary Economics besteht aus einer Handvoll Aufsätzen, deren Autoren sich keineswegs in allem einig waren. Cowen und Kroszner haben den gemeinsamen Kern in sieben Thesen gefasst, die sich auf drei Gedanken zusammenziehen lassen. Geld, wie wir es kennen, ist erstens ein Erzeugnis der Regulierung; ohne sie gäbe es in einer entwickelten Wirtschaft zwar Zahlungsdienste, aber nichts, was man gesondert Geld nennen müsste. Zweitens gehören Recheneinheit und Zahlungsmittel nicht notwendig zusammen. Drittens gilt die Quantitätstheorie deshalb nur unter besonderen institutionellen Bedingungen, und ein sich selbst überlassenes Bankwesen hätte keine besondere Macht über Preise und Produktion.\footnote{\label{fn:25}\hyperref[fn:3]{Cowen und Kroszner} (1987), S.~569~f.} Der zweite Gedanke war weniger neu, als er klingt. In Europa rechnete man bis zur Französischen Revolution vielfach in einer Einheit und bezahlte mit Münzen, deren Preis in dieser Einheit schwankte.\footnote{\label{fn:26}\hyperref[fn:3]{Cowen und Kroszner} (1987), S.~574, nach Luigi Einaudi, der von „imaginärem Geld“ sprach.}
+
+\subsection{Vorläufer}
+
+Deutschsprachige Ökonomen kamen Anfang des 20. Jahrhunderts auf einem anderen Weg zu Montesquieus Gedanken, nämlich über den Giroverkehr. Georg Simmel hielt in der „Philosophie des Geldes“ ein Geld ohne Eigenwert für das beste Tauschmittel einer idealen Gesellschaft. Robert Liefmann beschrieb 1916 in „Geld und Gold“, wie das Geld durch Überweisung und Verrechnung allmählich zur abstrakten Recheneinheit wird, und Alfred Amonn konnte sich Preise vorstellen, die in Weizen angegeben und über Girokonten beglichen werden.\footnote{\label{fn:27}Alle drei zitiert nach Tyler Cowen und Randall Kroszner, „German-Language Precursors of the New Monetary Economics“, \emph{Journal of Institutional and Theoretical Economics} 148, 1992, S.~387–410, hier S.~394 (Simmel), 395–397 (Liefmann) und 402 (Amonn). Zu Liefmanns Schicksal und Nachwirkung ebd., S.~406.} Cowen und Kroszner sehen in ihnen Vorläufer der New Monetary Economics. Der Ökonom Manfred Neldner widersprach zumindest bei Liefmann und hielt die Deutung für ein Missverständnis des damaligen Zahlungsverkehrs.\footnote{\label{fn:28}Manfred Neldner, Rezension zu Cowen und Kroszner, \emph{Explorations in the New Monetary Economics}, \emph{Weltwirtschaftliches Archiv} 131, 1995, S.~796–799, hier S.~798.} Eine Schule ist daraus jedenfalls nicht geworden. Liefmann wurde als Jude von den Nationalsozialisten verfolgt und starb 1941, seine Schriften zum Geld gerieten in Vergessenheit, und der Gedanke musste in Amerika ein zweites Mal gefunden werden.
+
+Unmittelbar auf die Makute berief sich der englische Geldreformer Arthur Kitson. Er wollte eine rein abstrakte Recheneinheit neben Zahlungsmitteln, die durch Vermögen aller Art gedeckt sind, und bekam 1895 von Hugo Bilgram zu hören, was Rau schon gegen Montesquieu vorgebracht hatte: Was Werte vergleicht, müsse selbst einen Wert haben. Kitson erwiderte, es genüge, irgendeine Ware an einem bestimmten Tag gleich eins zu setzen und alle übrigen Preise daraus abzuleiten.\footnote{\label{fn:29}\hyperref[fn:3]{Cowen und Kroszner} (1987), S.~579~f. Auf die Makute als „ideal unit“ kommt Kitson in \emph{A Fraudulent Standard}, London 1917, S.~108, zu sprechen, zit. nach \hyperref[fn:1]{Sommer}, S.~13.}
+
+In England hatte Henry Meulen noch 1934 erwartet, dass freier Wettbewerb das Gold aus den Banken verdrängt und die Recheneinheit sich von ihm löst. Ob man sie „Pfund, Einheit, Makute, Gefühl oder Krampf“ nenne, sei gleich, sie bleibe unveränderlich.\footnote{\label{fn:30}„pound, unit, macute, feeling, or spasm“, Henry Meulen, \emph{Free Banking}, London 1934, S.~273, zitiert nach Scott Sumner, „The Forerunners of ‚New Monetary Economics‘ Proposals to Stabilize the Unit of Account“, \emph{Journal of Money, Credit and Banking} 22, 1990, S.~109–118, hier S.~110. Für \hyperref[fn:3]{Cowen und Kroszner} (1987, S.~582) ist Meulen der interessanteste frühe Vertreter der Idee.} Scott Sumner wandte 1990 ein, dass dieser Einheit der Anker fehlt. Nach Meulens eigenem Beispiel könnten sich alle Preise verdreifachen, ohne dass sich an ihr etwas geändert hätte.\footnote{\label{fn:31}\hyperref[fn:30]{Sumner}, S.~111 und 114. Näher an Black, Hall, Greenfield und Yeager liegt für Sumner Irving Fishers „kompensierter Dollar“ von 1920 (S.~114–117).}
+
+\subsection{Black, Fama und das Rohöl}
+
+Wie weit die New Monetary Economics von Anfang an neben der herrschenden Lehre stand, zeigt eine Anekdote. Anfang der siebziger Jahre trug Fischer Black in Milton Friedmans Workshop in Chicago vor, dass Banken gar nicht inflationär zu viel Geld in Umlauf bringen können, weil der Überschuss zu ihnen zurückfließt. Friedman soll ihn mit den Worten eingeführt haben, man wisse ja, dass das Papier falsch sei, und habe nun zwei Stunden Zeit, um herauszufinden, warum.\footnote{\label{fn:32}Perry Mehrling, \emph{Fischer Black and the Revolutionary Idea of Finance}, Hoboken 2005, S.~159~f., zit. nach David Glasner, \href{https://uneasymoney.com/2017/09/11/milton-friedman-and-the-chicago-school-of-debating/}{„Milton Friedman and the Chicago School of Debating“}, 11. September 2017. Das Papier handelte von Geld in einem Zwei-Sektoren-Modell, den Rückfluss nennt Mehrling „law of reflux“.}
+
+Dass ausgerechnet Friedman das für falsch hielt, versteht sich. Der Monetarismus beruht auf der Überzeugung, dass die Zentralbank eine Geldmenge steuert und mit ihr auf Dauer die Preise. Richtet sich die Geldmenge dagegen nach dem Bedarf, so gibt es wenig zu steuern. Black war sogar schon weiter gegangen und hatte bestritten, dass es diese Größe überhaupt gibt, und zwar in dem Aufsatz, mit dem die Schule beginnt, nämlich in „Banking and Interest Rates in a World Without Money“ von 1970.
+
+Man kommt seinem Gedanken am leichtesten von einem heutigen Depot aus bei. Angenommen, niemand hält mehr Bargeld, und auch auf dem Girokonto liegt nichts Unverzinstes mehr. Alles Vermögen steckt in Anleihen, Aktien und Fondsanteilen, und wer einkauft, lässt im Hintergrund den passenden Betrag davon verkaufen und dem Händler gutschreiben, der ihn sofort wieder anlegt. In einer solchen Wirtschaft wird unentwegt bezahlt, nur lässt sich nichts mehr benennen, was als Geld von den übrigen Vermögenswerten zu unterscheiden wäre. Kauft die Zentralbank Anleihen und gibt dafür verzinste Guthaben aus, so hat sie ein Wertpapier gegen ein sehr ähnliches getauscht, und es ist nicht ohne Weiteres einzusehen, warum deshalb das Brot teurer werden sollte.
+
+Black selbst, der drei Jahre später mit Myron Scholes die Optionspreisformel veröffentlichte, denkt bereits 1970 ganz vom Portfolio her. Ein Guthaben ist bei ihm ein risikoloses Wertpapier und ein Kredit dieselbe Position mit negativem Vorzeichen. Er geht der Reihe nach durch, was in einer Welt des reinen Scheckverkehrs die Geldmenge sein könnte. Die Summe der positiven Salden wäre eine willkürliche Abgrenzung, die Summe aller Salden bloß das Eigenkapital der Banken, und nähme man die Kreditlinien hinzu, so landete man im Grenzfall beim Gesamtvermögen der Volkswirtschaft.\footnote{\label{fn:33}Fischer Black, „Banking and Interest Rates in a World Without Money“, \emph{Journal of Bank Research}, Herbst 1970, S.~9–20, zit. nach dem Wiederabdruck in ders., \emph{Business Cycles and Equilibrium}, Hoboken 2010, S.~8~f.} Seine Absage an den Monetarismus ist deshalb grundsätzlicher als der übliche Streit über die Stabilität der Umlaufgeschwindigkeit, denn der Quantitätstheorie fehlt bei ihm schon die Quantität. Eine Notenbank, die sie steuern soll, wird folgerichtig nicht mehr gebraucht.\footnote{\label{fn:34}\hyperref[fn:33]{Black}, S.~9.}
+
+Er zahlt dafür mit einem unbestimmten Preisniveau und sagt das auch offen.\footnote{\label{fn:35}\hyperref[fn:33]{Black}, S.~4. Er beruft sich dafür unter anderem auf Patinkin sowie Gurley und Shaw.} Merkwürdiger ist, dass er weiterhin in Dollar rechnet, ohne angeben zu können, was in dieser Welt ein Dollar ist. An einer Stelle verlangt er eine Recheneinheit, deren Wert nicht allzu sehr schwankt, und lässt es dabei bewenden.\footnote{\label{fn:36}\hyperref[fn:33]{Black}, S.~11.} Der Gründungstext der Schule steht Montesquieu damit erstaunlich nahe, denn Blacks Dollar ist genau besehen eine Makute.
+
+Fama hat die Lücke zehn Jahre später in „Banking in the Theory of Finance“ geschlossen, dem wohl wichtigsten Aufsatz der Schule, und zwar mit einem Satz aus der Unternehmensfinanzierung. Franco Modigliani und Merton Miller hatten 1958 gezeigt, dass der Marktwert eines Unternehmens nicht davon abhängt, wie es finanziert ist. Bezeichnet man mit $S$ den Wert der Aktien, mit $D$ den der Schulden, mit $X$ den erwarteten Gewinn vor Zinsen und mit $\rho $ den Abzinsungssatz, der dem Geschäftsrisiko entspricht, so gilt $V = S + D = X/\rho $. Auf der rechten Seite kommt das Verhältnis von Aktien und Schulden nicht vor. Vorausgesetzt sind vollkommene Kapitalmärkte, sichere Schulden, die Abwesenheit von Steuern und vor allem, dass private Anleger zum selben Zinssatz $r$ borgen können wie das Unternehmen.\footnote{\label{fn:37}Franco Modigliani und Merton H. Miller, \href{https://www.aeaweb.org/aer/top20/48.3.261-297.pdf}{„The Cost of Capital, Corporation Finance and the Theory of Investment“}, \emph{American Economic Review} 48, 1958, S.~261–297, hier S.~265–268 (Proposition I). Steuern behandeln sie ab S.~272.}
+
+Der Beweis beruht auf Arbitrage. Angenommen, zwei Unternehmen erwirtschaften denselben Gewinn $X$, das erste ohne Schulden, das zweite mit Schulden in Höhe von $D$. Wer einen Anteil $\alpha $ am zweiten hält, bekommt nach Zinsen $\alpha (X - rD)$. Genau diesen Ertrag kann er sich auch selbst zusammenstellen, indem er den Betrag $\alpha D$ privat borgt und damit den Anteil $\alpha $ am schuldenfreien Unternehmen kauft. Wäre das verschuldete Unternehmen an der Börse mehr wert, so käme ihn der selbst gebaute Hebel billiger, und er würde umsteigen, bis der Unterschied verschwunden ist. Wäre es weniger wert, so kaufte er dessen Aktien und Schulden im passenden Verhältnis und machte die Verschuldung damit für sich rückgängig. Was der Anleger ohne Kosten selbst herstellen oder aufheben kann, dafür zahlt der Markt keinen Aufpreis.\footnote{\label{fn:38}\hyperref[fn:37]{Modigliani und Miller}, S.~269–271. Dort setzt der Anleger in beiden Fällen gleich viel ein und vergleicht die Erträge; hier ist der Ertrag gleich, und verglichen wird der Einsatz.}
+
+Fama sieht, dass das für Banken ebenso gilt. Auch ein Kredit ist nur der Kauf eines Wertpapiers, und eine Einlage ist ein Anspruch auf das Portfolio, das die Bank damit aufbaut. Welche Papiere sie hält und wie sie die Ansprüche darauf in sichere und riskante aufteilt, ist also eine reine Finanzierungsentscheidung. Haben alle denselben Zugang zum Kapitalmarkt, können die Anleger jede dieser Entscheidungen durch eigene Umschichtungen ausgleichen. Fama kommt aber auch mit weniger aus. Es genügt, dass die Banken untereinander im Wettbewerb stehen, denn wenn eine von ihnen ihr Angebot an Einlagen verändert, stellen die anderen das ursprüngliche Gleichgewicht wieder her. Welche Anlagemöglichkeiten es insgesamt gibt, bestimmen Produktion und Investitionen der Unternehmen, und der Bankensektor verhält sich dazu passiv. Reibungslose Umschichtungen muss freilich auch Fama voraussetzen.\footnote{\label{fn:39}Eugene F. Fama, „Banking in the Theory of Finance“, \emph{Journal of Monetary Economics} 6, 1980, S.~39–57, hier S.~44–47.}
+
+Die Banken haben demnach keine besondere Macht über das Preisniveau. Unbestimmt erscheint es nur, weil man die Einlagen für Geld hält und dieses Geld dann auch noch zur Recheneinheit machen will. Ansprüche auf beliebig zusammengesetzte Portfolios taugen jedoch als Maßstab so wenig wie „Wertpapiere“ im Allgemeinen.\footnote{\label{fn:40}\hyperref[fn:39]{Fama}, S.~43~f.}
+
+Damit antwortet Fama auch auf Harry Johnson, der 1968 gewarnt hatte, ein freies Bankwesen werde die Geldmenge ständig ausdehnen und so die Preise treiben. In einer Welt, in der jede Form von Vermögen über Konten übertragbar ist, sind Einlagen nur in dem Sinn Zahlungsmittel, in dem es alles andere auch ist.\footnote{\label{fn:41}\hyperref[fn:39]{Fama}, S.~43~f.}
+
+Der Numeraire, also das Gut, in dem alle anderen Preise ausgedrückt werden, muss folglich von außerhalb des Bankensystems kommen, und weil bei einer Buchung nichts übergeben wird, darf er denkbar unpraktisch sein. Fama nennt frisches Rindfleisch, tonnenweise, und Rohöl in Fässern.\footnote{\label{fn:42}\hyperref[fn:39]{Fama}, S.~43.} Ein Auto kostet dann vielleicht vierhundert Fass, und wer es kauft, überträgt Fondsanteile, die am selben Tag vierhundert Fass wert sind. Das Preisniveau bestimmt sich auf dem Ölmarkt wie jeder andere relative Preis, und für eine eigene Geldtheorie bleibt kein Gegenstand übrig. Kevin Hoover hat das Verfahren treffend beschrieben: Fama löse das alte Problem, Geld- und Werttheorie zu verbinden, indem er die Geldtheorie abschaffe.\footnote{\label{fn:43}Kevin D. Hoover, „Money, Prices and Finance in the New Monetary Economics“, \emph{Oxford Economic Papers} 40, 1988, S.~150–167, hier S.~151: „he simply abolishes monetary theory“.}
+
+Bemerkenswert ist, dass Fama am Ende selbst den umgekehrten Weg geht. Sein Aufsatz schließt mit einer Parabel aus der Zukunft, in der eine Gesellschaft seit jeher in Stahlbarren rechnet, bis die Regierung aus ästhetischen Gründen eine rein nominale „Unit“ an deren Stelle setzen möchte. Ihre Ökonomen wissen, dass ein Dekret dafür nicht genügt, weil die Unit erst durch Angebot und Nachfrage einen Preis bekommt. Das Angebot ist kein Problem. Um eine Nachfrage zu schaffen, verpflichtet man die Eigentümer von Raumschiffen, Reserven in Units zu halten, und legt deren Menge und Verzinsung fest.\footnote{\label{fn:44}\hyperref[fn:39]{Fama}, S.~55~f.} Die Raumschiffe sind ein guter Scherz, sie tragen aber auch das Argument. Es liegt nicht am Wesen der Bankeinlage, dass gerade sie mit einer Reservepflicht belegt wird. Jedes Gut, auf das die Leute ungern verzichten, täte denselben Dienst.
+
+Für die Frage nach der Makute ist damit einiges gewonnen. Neben die Einheit, die an einem Gut hängt, tritt eine zweite Art, die an einem Emittenten hängt, und auch sie ist keine bloße Zahl, solange dieser Emittent seine Verbindlichkeit knapp hält und jemand sie braucht. Der Euro ist eine Einheit dieser zweiten Art, und Famas Behörde lässt sich, wenn man von den Raumschiffen absieht, ohne große Mühe als Europäische Zentralbank lesen.
+
+\subsection{Geld als Folge von Vorschriften}
+
+Black und Fama zeigen, wie eine Wirtschaft ohne Geld auskäme. Neil Wallace stellte die umgekehrte Frage, warum es dann überhaupt welches gibt. Sein Aufsatz „A Legal Restrictions Theory of the Demand for ‚Money‘“ von 1983 beginnt mit einem Rätsel, an dem man täglich vorbeigeht. Ein Geldschein bringt keine Zinsen, eine kurzfristige Staatsanleihe schon, obwohl beide als sicher gelten. Warum hält jemand den Schein?
+
+Wallace antwortet, dass man daran gehindert wird, das eine in das andere zu verwandeln. Die Staatspapiere sind groß gestückelt oder nicht übertragbar, und private Banken dürfen keine kleinen Inhabernoten ausgeben. Ohne diese Vorschriften könnte jedes Institut Staatspapiere kaufen und darauf eigene Noten in handlicher Größe ausgeben. Der Wettbewerb drückte die Spanne auf die Kosten des Geschäfts, die Wallace auf höchstens etwa ein Prozent schätzt. Dann sinkt entweder der Nominalzins nahezu auf null, oder das staatliche Bargeld wird wertlos.\footnote{\label{fn:45}Neil Wallace, \href{https://www.minneapolisfed.org/research/quarterly-review/a-legal-restrictions-theory-of-the-demand-for-money-and-the-role-of-monetary-policy}{„A Legal Restrictions Theory of the Demand for ‚Money‘ and the Role of Monetary Policy“}, \emph{Federal Reserve Bank of Minneapolis Quarterly Review} 7, Winter 1983, S.~1–7, hier S.~1–4.}
+
+Für die Geldpolitik ergibt sich dasselbe wie bei Black, nur auf anderem Weg. Kauft die Zentralbank Anleihen gegen Noten, so ziehen sich die privaten Notenausgeber im selben Umfang zurück, und weder Zinsen noch Preisniveau bewegen sich.\footnote{\label{fn:46}\hyperref[fn:45]{Wallace} (1983), S.~5.} Wenn Offenmarktgeschäfte heute etwas bewirken, dann nach dieser Lesart deshalb, weil den anderen verboten ist, was die Zentralbank darf.
+
+Cowen und Kroszner unterscheiden deshalb zwei Richtungen. Wallace und seine Kollegen in Minnesota untersuchen, was geschieht, sobald der Staat seine Beschränkungen aufhebt, und sehen im Geld vor allem einen Wertspeicher. Den Entwürfen in der Nachfolge von Black, Fama und Hall liegt mehr an einer stabilen Recheneinheit, und dafür brauchen sie einen einmaligen Eingriff des Staates, der die Einheit neu bestimmt.\footnote{\label{fn:47}\hyperref[fn:3]{Cowen und Kroszner} (1987), S.~573~f.}
+
+\subsection{Der Dollar aus Sperrholz}
+
+Black und Fama hatten beschrieben, was geschehen würde. Robert Hall und Leland Yeager wollten, dass es geschieht. Ihr Anlass war die Inflation der siebziger Jahre, und ihr Vorwurf an das bestehende Geld lautete, dass es zwei Aufgaben erfüllen muss, die sich schlecht vertragen. Als Zahlungsmittel soll es in wechselnder Menge zur Verfügung stehen, als Maßstab soll es sich nicht rühren.
+
+Hall, von dem auch der Name der Schule stammt, schlug 1982 in „Explorations in the Gold Standard“ vor, den Dollar durch ein Bündel von Waren zu definieren, nämlich durch festgelegte Mengen Ammoniumnitrat, Kupfer, Aluminium und Sperrholz.\footnote{\label{fn:48}Robert E. Hall, „Explorations in the Gold Standard and Related Policies for Stabilizing the Dollar“, in: ders. (Hg.), \emph{Inflation: Causes and Effects}, Chicago 1982, S.~111–122, hier S.~115. Den Ausdruck „new monetary economics“ verwendet er im selben Jahr im \emph{Journal of Economic Literature} 20, S.~1552–1556, vgl. David Cronin, „The New Monetary Economics Revisited“, \emph{Cato Journal} 32, 2012, S.~581–594, hier S.~581.} Die Auswahl wirkt wie der Inhalt eines Baumarkts nach einem Einbruch, ist aber gut überlegt, denn der Preis dieses Bündels war den Lebenshaltungskosten in der gesamten Nachkriegszeit recht genau gefolgt. Robert Greenfield und Yeager dachten im Jahr darauf in „A Laissez-Faire Approach to Monetary Stability“ an einen möglichst breiten Korb und zogen die institutionelle Konsequenz. Der Staat definiert die Einheit, wie er den Meter definiert, zwingt aber niemanden, in ihr zu rechnen, und hält sich vom Zahlungsverkehr fern. Banken und Fonds geben Zahlungsmittel aus, die auf diese Einheit lauten, und stehen im Wettbewerb dafür gerade.\footnote{\label{fn:49}Robert L. Greenfield und Leland B. Yeager, „A Laissez-Faire Approach to Monetary Stability“, \emph{Journal of Money, Credit and Banking} 15, 1983, S.~302–315, hier S.~303, 305 und 307. Der Vergleich mit dem Meter steht auf S.~303 und 305, ähnlich Yeager in „Stable Money and Free-Market Currencies“, \emph{Cato Journal} 3, 1983, S.~324.} Nach Black, Fama und Hall nannten sie den Entwurf BFH-System.
+
+Vom Goldstandard, an den man dabei unwillkürlich denkt, unterscheidet er sich in einem wesentlichen Punkt. Auch der Golddollar war über ein Gut definiert, doch konnte man ihn gegen dieses Gut eintauschen, und eben deshalb hing das Preisniveau an den Zufällen des Goldbergbaus und der Goldhortung. Im BFH-System löst niemand etwas in Sperrholz ein. Wer eine Verbindlichkeit über hundert Einheiten begleicht, übergibt Vermögenswerte, die gerade so viel wert sind wie hundert Körbe.\footnote{\label{fn:50}\hyperref[fn:49]{Greenfield und Yeager}, S.~305–307.} Die Trennung von Recheneinheit und Zahlungsmittel, die Montesquieu in Afrika beschrieb und die Fama für ein Ergebnis des Wettbewerbs hielt, wird hier zum Programm.
+
+Im Alltag sähe das so aus: Man hält sein Vermögen in Fonds, die halb Bank und halb Investmentfonds sind, und zahlt mit Schecks auf die eigenen Anteile. Untereinander gleichen die Fonds ihre Salden in Wertpapieren aus, auf die sie sich geeinigt haben.\footnote{\label{fn:51}\hyperref[fn:49]{Greenfield und Yeager}, S.~307. Für die Unterscheidung zwischen Systemen, die Recheneinheit und Tauschmittel vereinen, und solchen, die sie trennen, berufen sie sich auf Walter Eucken und Heinrich Rittershausen (S.~303).} James Buchanan sprach von indirekter Einlösbarkeit. Man bekommt den Korb nicht, aber Werte, für die man ihn kaufen könnte.\footnote{\label{fn:52}Der Ausdruck in der Danksagung bei \hyperref[fn:49]{Greenfield und Yeager}, S.~302.} Eine Menge hat die Einheit dabei so wenig wie der Meter, und die Menge der Zahlungsmittel richtet sich nach der Nachfrage. Heute hat das Geld keinen eigenen Markt, auf dem sich sein Preis anpassen könnte, weshalb jedes Zuviel oder Zuwenig sich durch alle anderen Preise arbeiten muss. Diese Störung entfiele.\footnote{\label{fn:53}\hyperref[fn:49]{Greenfield und Yeager}, S.~306 und 309–313.}
+
+Was aber hält die Einheit an ihrem Platz, wenn niemand sie einlöst? Greenfield und Yeager antworten mit einem Korb aus einem Apfel, einer Banane und einer Kirsche. Befällt ein Pilz die Äpfel, so werden sie teurer, und der ganze Korb ist schwerer zu beschaffen. Für alles andere werden deshalb weniger Körbe geboten, auch für Bananen und Kirschen, bis deren Preise so weit gefallen sind, dass der Korb wieder genau eins kostet. Je mehr Güter er enthält, desto weniger spürt die übrige Wirtschaft davon. Greenfield und Yeager wollten ihn deshalb breit und ein für alle Mal festgelegt, während Hall mit wenigen Gütern auskam, deren Mengen von Zeit zu Zeit an einen Preisindex angepasst werden.\footnote{\label{fn:54}\hyperref[fn:49]{Greenfield und Yeager}, S.~313~f., zu Hall S.~302, Anm.~1.} Vorausgesetzt ist freilich, dass die Leute die vorgeschlagene Einheit auch annehmen.
+
+Sommers Forderung, dass eine Einheit an etwas Konkretes geknüpft sein muss, erfüllen Rohöl und Sperrholz ohne Weiteres. Savarys Preisliste liest sich sogar wie eine entfernte Vorläuferin des Entwurfs von Greenfield und Yeager. Auch dort war eine Einheit durch ein Sortiment von Waren bestimmt, auch dort wurde in Vermögenswerten bezahlt, deren Gegenwert man der Liste entnahm. Der Unterschied besteht darin, wer die Liste schreibt. An der Küste von Loango war sie das Ergebnis eines Handels zwischen Leuten, die einander nicht trauten. Bei Greenfield und Yeager schlägt der Staat sie vor.
+
+\subsection{Warum ist die Trennung nicht allgegenwärtig?}
+
+Wenn sich Recheneinheit und Zahlungsmittel so leicht trennen lassen, fragt man sich, warum sie fast überall beisammen sind. Lawrence White hat darauf 1984 in „Competitive Payments Systems and the Unit of Account“ mit Carl Menger geantwortet. Geld ist aus dem Tausch entstanden, als sich die absatzfähigste Ware als allgemeines Zahlungsmittel durchsetzte, und die Verkäufer nannten ihre Preise von selbst in dem, was sie ohnehin einnahmen.\footnote{\label{fn:55}Lawrence H. White, „Competitive Payments Systems and the Unit of Account“, \emph{American Economic Review} 74, 1984, S.~699–712, dargestellt nach \hyperref[fn:48]{Cronin}, S.~585.} Wer davon abweicht, muss bei jedem Geschäft umrechnen und erklären. Bennett McCallum kam zu einem ähnlichen Ergebnis und hielt eine Wirtschaft ohne eigentliches Zahlungsmittel für äußerst zerbrechlich, weil sich irgendeine private Währung bald als solches durchsetzen und dann auch die Preise an sich ziehen würde.\footnote{\label{fn:56}Bennett T. McCallum, „Bank Deregulation, Accounting Systems of Exchange, and the Unit of Account: A Critical Review“, \emph{Carnegie-Rochester Conference Series on Public Policy} 23, 1985, S.~13–45, nach der Vorabfassung NBER Working Paper 1572, S.~6 und 29.}
+
+Tiefer geht der Einwand, den Hoover 1988 in „Money, Prices and Finance in the New Monetary Economics“ erhoben hat. Fama tut so, als sei es jedem gleichgültig, in welcher Form er sein Vermögen erhält, solange nur der Betrag stimmt. Auf einem idealen Markt, auf dem alles jederzeit zum Gleichgewichtspreis verkäuflich ist, trifft das zu. Außerhalb davon möchte man eine Schuld irgendwann endgültig beglichen haben, und zwar in etwas, das man nicht erst wieder loswerden muss. Auch Banken, die ihre Zahlungen untereinander verrechnen, behalten am Abend Salden übrig und brauchen etwas, womit sie sie ausgleichen.\footnote{\label{fn:57}\hyperref[fn:43]{Hoover}, S.~152~f., 160–162 und 165.} In den heutigen Systemen ist das Zentralbankgeld. Es mag im Vergleich zu allen Forderungen, die darauf lauten, noch so klein sein, am Ende der Kette wird es verlangt.
+
+Ich halte diesen Einwand für richtig. Er zeigt allerdings nur, dass es irgendein letztes Gut geben muss, und lässt offen, ob die Preise darauf lauten müssen. Whites Argument wiederum ist eines der Bequemlichkeit, und Bequemlichkeit ist eine Frage der Umstände. Sobald das Zahlungsmittel schlecht genug wird, kehrt sie sich um.
+
+Chile lebt seit 1967 mit der Trennung. Die Unidad de Fomento folgt den Verbraucherpreisen, bezahlt wird in Pesos.\footnote{\label{fn:58}Katrin Assenmacher und Signe Krogstrup, \emph{Monetary Policy with Negative Interest Rates: Decoupling Cash from Electronic Money}, IMF Working Paper 18/191, 2018, S.~18, Anm.~18.} Das ist, sieht man von der staatlichen Notenbank im Hintergrund ab, recht genau die Einheit, die Greenfield und Yeager vorschwebte.
+
+\section{Die (Un)macht der Zentralbanken}
+
+Die Welt, die Black beschrieb, sieht der unseren inzwischen recht ähnlich. Bargeld wird seltener, Guthaben werden verzinst, und die Geldmenge ist in der Praxis der Notenbanken vom Ziel zum Nebenprodukt geworden.\footnote{\label{fn:59}Renee Haltom, „Does Money Still Matter for Monetary Policy?“, Federal Reserve Bank of Richmond, \emph{Economic Brief} 13-05, Mai 2013, S.~1.} Vor allem steuern sie heute mit dem Instrument, das Black ihnen gelassen hatte. Eine Zentralbank, schrieb er 1970, könne den Zins auf die Reserven der Banken festlegen, nicht aber deren Menge knapp halten, ohne sich absurde Folgen einzuhandeln.\footnote{\label{fn:60}\hyperref[fn:33]{Black}, S.~17~f.}
+
+Black folgerte daraus, dass die Notenbank für Konjunktur und Preise bedeutungslos sei. Das klingt übertrieben, ist aber erstaunlich schwer zu widerlegen. Kauft die Notenbank Anleihen und gibt dafür verzinste Reserven aus, so wechselt in den Portfolios der Banken ein sicheres Papier gegen ein anderes. Neil Wallace hat den Satz von Modigliani und Miller 1981 auf solche Offenmarktgeschäfte übertragen und gezeigt, dass sie unter entsprechenden Annahmen am Preisniveau nichts ändern, solange die Budgetpolitik dieselbe bleibt.\footnote{\label{fn:61}Neil Wallace, \href{https://ideas.repec.org/a/aea/aecrev/v71y1981i3p267-74.html}{„A Modigliani-Miller Theorem for Open-Market Operations“}, \emph{American Economic Review} 71, 1981, S.~267–274, hier nicht im Original gelesen, sondern wiedergegeben nach Pierpaolo Benigno, \href{https://archive.riksbank.se/Documents/Rapporter/POV/2016/2016_3/pv_2016_3\%20The\%20relevance\%20or\%20irrelevance\%20of\%20asset\%20purchase\%20programs\%20av\%20Pierpaolo\%20Benigno.pdf}{„The Relevance or Irrelevance of Asset Purchase Programs“}, \emph{Penning- och valutapolitik} 2016:3, S.~79.}
+
+Das stärkste Gegenargument stammt von Michael Woodford, und es setzt dort an, wo Black eine Lücke gelassen hatte, nämlich bei der Frage, was ein Dollar überhaupt ist. Ein Dollar bezeichnet heute nichts anderes als eine Verbindlichkeit der Federal Reserve.\footnote{\label{fn:62}Michael Woodford, „Financial Market Efficiency and the Effectiveness of Monetary Policy“, \emph{FRBNY Economic Policy Review} 8, Nr.~1, 2002, S.~85–94, hier S.~86.} Die hundert Euro auf meinem Konto sind dementsprechend ein Versprechen meiner Bank auf hundert Einheiten von etwas, das nur die Zentralbank schaffen kann, und dasselbe gilt für nahezu jeden Lohn, jede Miete und jeden Kredit im Euroraum. Wer für dieses Etwas den Zins festsetzt, legt fest, zu welchen Bedingungen heutige Euro gegen künftige getauscht werden, und damit berührt er sämtliche Verträge, die auf Euro lauten. Wie viel Zentralbankgeld umläuft, ist dafür zweitrangig. Trifft das zu, so überlebt die Macht der Zentralbank das Verschwinden der Geldmenge, weil sie an der Recheneinheit hängt und das Zahlungsmittel nur als Hebel braucht.
+
+Daraus ergeben sich auch die Grenzen dieser Macht. Per Dekret lässt sich eine Einheit einführen, wie Famas Ökonomen wussten, aber nicht durchsetzen. Sie gilt, solange die Leute in ihr rechnen, und wo eine Notenbank ihre Verbindlichkeit gründlich genug entwertet, wechseln sie zu einer anderen. Gegen den Verlust des Zahlungsmittels kann sich eine Zentralbank mit Vorschriften wehren. Gegen eine Bevölkerung, die im Kopf längst in Dollar rechnet, hilft das nicht.
+
+Haben die Zentralbanken also weniger Macht, als wir denken? Folgt man der New Monetary Economics, so würde ich das bejahen. Die Geldmenge, mit der sie die Preise lenken sollen, gibt es bei Black gar nicht, und wenn sie Anleihen kaufen, tauschen sie weitgehend ein Wertpapier gegen ein anderes. Was ihnen bleibt, ist die Verfügung über die Einheit, und auch diese steht unter dem Vorbehalt, dass die Leute weiter in ihr rechnen. Unbedeutend ist das nicht. Black hat demnach übertrieben, aber in die richtige Richtung.
+
+Von den Händlern an der Küste von Loango unterscheidet uns beim Rechnen weniger, als man meinen möchte. Auch wir sagen drei, sechs, zehn und kommen damit zurecht. Sie hätten allerdings auf Nachfrage angeben können, wie viele Messer das sind.\footnote{\label{fn:63}Wer weiterlesen möchte, findet die wichtigsten Texte zur New Monetary Economics in der Übersicht „\hyperref[weiterlesen]{Vertiefende Literatur für Interessierte}“ gleich unter diesem Absatz.}
+
+\section{Vertiefende Literatur für Interessierte}\label{weiterlesen}
+
+\subsection{Grundtexte}
+
+\literatur{Fischer Black, „Banking and Interest Rates in a World Without Money“, \emph{Journal of Bank Research}, Herbst 1970, S.~9–20.}
+
+\literatur{Eugene F. Fama, „Banking in the Theory of Finance“, \emph{Journal of Monetary Economics} 6, 1980, S.~39–57.}
+
+\literatur{Robert E. Hall, „Explorations in the Gold Standard and Related Policies for Stabilizing the Dollar“, in: ders. (Hg.), \emph{Inflation: Causes and Effects}, Chicago 1982, S.~111–122.}
+
+\literatur{Robert E. Hall, „Monetary Trends in the United States and the United Kingdom: A Review from the Perspective of New Developments in Monetary Economics“, \emph{Journal of Economic Literature} 20, 1982, S.~1552–1556.}
+
+\literatur{Neil Wallace, \href{https://www.minneapolisfed.org/research/quarterly-review/a-legal-restrictions-theory-of-the-demand-for-money-and-the-role-of-monetary-policy}{„A Legal Restrictions Theory of the Demand for ‚Money‘ and the Role of Monetary Policy“}, \emph{Federal Reserve Bank of Minneapolis Quarterly Review} 7, Winter 1983, S.~1–7.}
+
+\literatur{Robert L. Greenfield und Leland B. Yeager, \href{http://www.jstor.org/stable/1992481}{„A Laissez-Faire Approach to Monetary Stability“}, \emph{Journal of Money, Credit and Banking} 15, 1983, S.~302–315.}
+
+\subsection{Tyler Cowen und Randall Kroszner}
+
+\literatur{\href{http://www.jstor.org/stable/1831978}{„The Development of the New Monetary Economics“}, \emph{Journal of Political Economy} 95, 1987, S.~567–590.}
+
+\literatur{\href{https://www.degruyterbrill.com/document/doi/10.1515/zfwp-1987-0114/html}{„Neue Entwicklungen in den ‚New Monetary Economics‘“}, \emph{Zeitschrift für Wirtschaftspolitik} 36, 1987, S.~207–220.}
+
+\literatur{„Empirical Predictions of the New Monetary Economics: Perspectives on Velocity“, \emph{Journal of Policy Modeling} 12, 1990, S.~265–279.}
+
+\literatur{\href{http://www.jstor.org/stable/40752897}{„German-Language Precursors of the New Monetary Economics“}, \emph{Journal of Institutional and Theoretical Economics} 148, 1992, S.~387–410.}
+
+\literatur{„The New Monetary Economics“, in: Peter J. Boettke (Hg.), \emph{The Elgar Companion to Austrian Economics}, 1994, S.~593–598.}
+
+\literatur{\emph{Explorations in the New Monetary Economics}, Oxford 1994.}
+
+\subsection{Kritik und Rückblick}
+
+\literatur{Lawrence H. White, „Competitive Payments Systems and the Unit of Account“, \emph{American Economic Review} 74, 1984, S.~699–712.}
+
+\literatur{Bennett T. McCallum, „Bank Deregulation, Accounting Systems of Exchange, and the Unit of Account: A Critical Review“, \emph{Carnegie-Rochester Conference Series on Public Policy} 23, 1985, S.~13–45.}
+
+\literatur{Kevin D. Hoover, „Money, Prices and Finance in the New Monetary Economics“, \emph{Oxford Economic Papers} 40, 1988, S.~150–167.}
+
+\literatur{Scott Sumner, \href{http://www.jstor.org/stable/1992131}{„The Forerunners of ‚New Monetary Economics‘ Proposals to Stabilize the Unit of Account“}, \emph{Journal of Money, Credit and Banking} 22, 1990, S.~109–118.}
+
+\literatur{David Cronin, „The New Monetary Economics Revisited“, \emph{Cato Journal} 32, 2012, S.~581–594.}
+
+\clearpage
+\section{Abbildungen}\label{abbildungen}
+\vspace{0.6em}
+
+\noindent
+\begin{minipage}[b]{0.38\textwidth}
+\centering
+\begin{tikzpicture}
+\clip (0,0) ellipse [x radius=2.45cm, y radius=3.14cm];
+\node[inner sep=0pt] {\includegraphics[width=4.92cm]{montesquieu-gross.jpg}};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.56\textwidth}
+\centering
+\includegraphics[width=\linewidth]{makute-1814.jpg}
+\vspace{0.9cm}
+\end{minipage}
+
+\vspace{0.3em}
+\noindent
+\begin{minipage}[t]{0.38\textwidth}
+\bildtext{1}{Montesquieu. Kupferstich, Stecher unbekannt, aus: \emph{Library of the World’s Best Literature}, Bd.~18, New York 1902, via \href{https://commons.wikimedia.org/wiki/File:Library_of_the_world\%27s_best_literature,_ancient_and_modern_(1902)_(14577640650).jpg}{Wikimedia Commons}.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\textwidth}
+\bildtext{2}{Eine Macuta aus Kupfer, Portugiesisch-Angola, 1814. Foto: \href{https://commons.wikimedia.org/wiki/File:Portuguese_Angola,_1_makuta_1814.jpg}{{\kyrillisch Петров Эдуард}}, \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC~BY-SA~4.0}.}
+\end{minipage}
+
+\vspace{1.6em}
+\noindent\adjustbox{trim={.0292\width} {.0495\height} {.0317\width} {.0276\height}, clip, width=\textwidth}{\includegraphics{loango-gross.jpg}}
+
+\bildtext{3}{Loango, um 1745. Stich von G.~Child nach Dapper. Koninklijke Bibliotheek, Den Haag, über \href{https://commons.wikimedia.org/wiki/File:AMH-7871-KB_Bird\%27s_eye_view_of_Loango.jpg}{Wikimedia Commons}, gemeinfrei.}
+
+\clearpage
+\begin{center}
+\includegraphics[width=13.9cm]{geldtuecher-gross.jpg}
+\end{center}
+
+\bildtext{4}{Geldtücher aus Pflanzenfasern vom Nordufer des unteren Kongo. Aus: Harry Johnston, \emph{George Grenfell and the Congo}, Bd.~2, London 1908, S.~792.}
+
+\clearpage
+\noindent\adjustbox{trim={.0136\width} {.0170\height} {.0177\width} {.0199\height}, clip, width=\textwidth}{\includegraphics{audienz-gross.jpg}}
+
+\bildtext{5}{Der König von Loango hält Audienz. Stich aus Olfert Dapper, \emph{Description de l’Afrique}, Amsterdam 1686. \href{https://commons.wikimedia.org/wiki/File:Untitled_Image_\%28King_of_Loango\%29.tif}{Wikimedia Commons}, CC0.}
+
+
+\end{document}
