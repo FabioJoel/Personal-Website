@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Inchtuthil, Rekonstruktion – joel</title>
+<meta name="description" content="Das römische Legionslager Inchtuthil um 85 n. Chr., Rekonstruktion" />
+<meta name="author" content="Fabio Joel Lindner" />
+<meta name="robots" content="noindex" />
+<style>
+@font-face { font-family: "EB Garamond Web"; src: url(fonts/EBGaramond-Regular.woff) format("woff"); font-display: swap; }
+@font-face { font-family: "EB Garamond Web"; src: url(fonts/EBGaramond-Italic.woff) format("woff"); font-style: italic; font-display: swap; }
+:root { color-scheme: dark; --bg:#061a16; --bg2:#0d2c25; --text:#e8e6dc; --dim:#9dcab9; --line:#1c443a; --accent:#a9e9d4; --panel:#0b221d;
+  --platte:#6f4a2e; --sockel:#4a2f1b; --strasse:#a37f55; --boden:#c4a273; --wand:#f6e9cf; --pfosten:#efdcb8; --dach:#e6c08c; --stein:#ddd6c8; --wall:#8d6640; --hort:#c4481f; --grube:#5d3f26; --wasser:#6fa8b8;
+  --linie:#d8b98c; --kante:#8fe0c8; --wahl:#eafff6; --stufe1:#2f8f78; --stufe2:#e2b04a; --stufe3:#d9654a; --himmel:1.25; --sonne:3.6; }
+:root[data-theme=dark] { --bg:#000; --bg2:#141414; --text:#e5e5e5; --dim:#9ca3af; --line:#262626; --accent:#e5e5e5; --panel:#0c0c0c; }
+:root[data-theme=light] { color-scheme: light; --bg:#f4f1ea; --bg2:#fffdf8; --text:#2c2c2c; --dim:#6b675f; --line:#d9d3c6; --accent:#1b5e4b; --panel:#fbf9f5; --wahl:#0d4f3e; --himmel:1.45; --sonne:3.6; }
+:root { --seite: var(--bg); }
+* { box-sizing: border-box; }
+.modell { position: relative; isolation: isolate; overflow: hidden; height: calc(100vh - 66px); height: calc(100svh - 66px); min-height: 440px; background: radial-gradient(ellipse at 50% 42%, var(--bg2), var(--bg) 72%); }
+.modell::after { content: ""; position: absolute; inset: auto 0 0; height: 46px; pointer-events: none; background: linear-gradient(transparent, var(--seite) 92%); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 19px/1.45 "EB Garamond Web", Garamond, Georgia, serif; font-feature-settings: "onum", "pnum", "liga", "kern"; }
+a { color: inherit; text-decoration-color: var(--dim); text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.modell::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: #04100f; opacity: 0; transition: opacity 2s; z-index: -1; } .abend .modell::before { opacity: .6; } .abend .modell::after { height: 22px; }
+/* abends helle Schrift, auch im hellen Farbschema */
+.abend .modell { --bg:#061a16; --bg2:#0d2c25; --text:#e8e6dc; --dim:#9dcab9; --line:#1c443a; --accent:#a9e9d4; --panel:#0b221d; color: var(--text); }
+nav { position: absolute; z-index: 3; inset: 0 0 auto; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font: 13px/1 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; pointer-events: none; }
+nav::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--bg), transparent); opacity: 0; transition: opacity .3s; } .nah nav::before { opacity: .92; } nav > * { pointer-events: auto; } nav a { text-decoration: none; color: var(--dim); } nav a:hover, nav a[aria-current] { color: var(--text); } nav div { display: flex; gap: 16px; } .nah nav div a { color: var(--text); }
+.leiste { position: absolute; z-index: 1; right: 28px; bottom: 24px; display: flex; gap: 8px; }
+.fassung { display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--bg) 42%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.fassung a { font-size: 17px; text-decoration: none; text-align: center; white-space: nowrap; padding: 8px 17px 10px; border-radius: 99px; color: color-mix(in srgb, var(--text) 74%, transparent); transition: background .2s, color .2s; } .fassung a:hover { color: var(--text); } .fassung a[aria-current] { background: color-mix(in srgb, var(--text) 15%, transparent); color: var(--text); cursor: default; }
+#theme { font-size: 16px; font-weight: 700; letter-spacing: -.02em; padding: 8px 0; }
+#buehne { position: absolute; inset: 0 0 2px; } #buehne canvas { position: absolute; inset: 0; display: block; cursor: grab; touch-action: pan-y; animation: auf .9s ease both; } @keyframes auf { from { opacity: 0; } }
+#lade { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 30px; font-style: italic; color: var(--dim); }
+header { position: absolute; z-index: 1; left: 28px; bottom: 24px; pointer-events: none; max-width: 420px; } .titel { isolation: isolate; position: relative; } .titel::before { content: ""; position: absolute; z-index: -1; inset: -130px -130px -40px -40px; background: radial-gradient(ellipse at 22% 72%, color-mix(in srgb, var(--bg) 88%, transparent), transparent 70%); transition: opacity .3s; } .nah .titel::before { opacity: 0; }
+.titel > h1, .titel > p { transition: opacity .3s; } .nah .titel > h1, .nah .titel > p { opacity: 0; } .nah .geraet { background: color-mix(in srgb, var(--bg) 42%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 14px; padding: 10px 14px; margin: 0; width: max-content; }
+h1 { font-weight: 400; font-size: 46px; line-height: 1; margin: 0 0 6px; } header p { margin: 0; font-style: italic; color: var(--dim); line-height: 1.3; }
+.geraet { display: flex; align-items: flex-end; gap: 18px; font-size: 15px; line-height: 1.2; margin-bottom: 20px; }
+.lupe { display: flex; margin: 0 -8px -5px -6px; pointer-events: auto; } .lupe button { width: 36px; height: 36px; font-size: 25px; line-height: 1; border-radius: 50%; } .lupe button:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+#stab i { display: block; height: 6px; border: solid var(--text); border-width: 0 1.5px 1.5px; margin-top: 4px; } #nord { width: 24px; height: 37px; fill: var(--text); overflow: visible; }
+.knoepfe { display: flex; gap: 2px; padding: 3px; background: color-mix(in srgb, var(--bg) 42%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 99px; font-size: 17px; }
+.knoepfe button { padding: 8px 17px 10px; border-radius: 99px; color: var(--text); transition: background .2s, color .2s; white-space: nowrap; } .knoepfe button:hover, .knoepfe button[aria-pressed=true] { color: var(--text); } .knoepfe button[aria-pressed=true] { background: color-mix(in srgb, var(--text) 15%, transparent); }
+#name { position: absolute; left: 0; top: 0; pointer-events: none; background: color-mix(in srgb, var(--bg) 62%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 99px; padding: 3px 10px 4px; font-size: 16px; white-space: nowrap; }
+.tafel { position: absolute; z-index: 2; right: 28px; top: 76px; width: 370px; max-height: calc(100% - 175px); overflow-y: auto; background: color-mix(in srgb, var(--bg) 74%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 14px; padding: 20px 24px 22px; hyphens: auto; -webkit-hyphens: auto; }
+.tafel h2 { font-weight: 400; font-size: 29px; line-height: 1.1; margin: 0 34px 4px 0; hyphens: manual; -webkit-hyphens: manual; } .tafel .mass { font-style: italic; color: var(--dim); margin: 0 0 12px; } .tafel p { margin: 0 0 .65em; }
+.tafel .zu { position: sticky; float: right; top: -12px; margin: -12px -16px 0 0; width: 40px; height: 40px; font-size: 25px; color: var(--dim); }
+.tafel .art { font-style: italic; color: var(--accent); margin: 14px 0 2px; border-top: 1px solid var(--line); padding-top: 11px; } .tafel .art + p { margin-top: 0; }
+.tafel h3 { font-weight: 400; font-style: italic; font-size: 19px; margin: 1.1em 0 .3em; }
+#quellen { max-width: 680px; margin: 0 auto; padding: 14px 28px 96px; hyphens: auto; -webkit-hyphens: auto; } #quellen h2 { font-weight: 400; font-size: 34px; line-height: 1.1; margin: 0 0 14px; } #quellen h3 { font-weight: 400; font-style: italic; font-size: 22px; margin: 1.5em 0 .3em; } #quellen p { margin: 0 0 .7em; }
+.orte { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 12px; font-size: 17px; pointer-events: auto; } .orte button { color: var(--accent); padding: 3px 0; } .orte button:hover { color: var(--text); } .nah .orte { background: color-mix(in srgb, var(--bg) 42%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 14px; padding: 6px 14px; width: max-content; }
+[hidden] { display: none !important; } [lang=la] { font-feature-settings: "locl" 0, "onum"; }
+@media (min-width: 860px) { .titel > p { max-width: 240px; color: var(--text); } .geraet { flex-wrap: wrap; gap: 8px 18px; max-width: 205px; } #stab:not([hidden]) + .lupe { order: -1; flex-basis: 100%; } }
+nav::before { opacity: .72; } nav div a { color: var(--text); }
+@media (max-width: 859px) {
+  nav { height: 56px; padding: 0 18px; } header { inset: 0; max-width: none; } .titel { position: absolute; left: 18px; right: 18px; top: 52px; } h1 { font-size: 32px; margin: 0 0 2px; } header p { font-size: 15.5px; }
+  .geraet { position: absolute; left: 18px; bottom: 76px; margin: 0; } #quellen { padding: 14px 18px 72px; }
+  .leiste { left: 14px; right: 14px; bottom: 14px; justify-content: space-between; } .knoepfe { font-size: 16px; } 
+  .tafel { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 56%; border-radius: 16px 16px 0 0; padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); z-index: 4; } .titel::before { inset: -52px -18px -26px; background: linear-gradient(color-mix(in srgb, var(--bg) 92%, transparent) 55%, transparent); } .orte { margin-top: 5px; font-size: 16.5px; } .nah .orte { display: none; }
+}
+@media (max-width: 559px) {
+  .leiste { flex-direction: column; gap: 6px; } .knoepfe button, .fassung a { flex: 1; padding: 9px 5px 11px; } .geraet { bottom: 122px; }
+}
+@media (prefers-reduced-motion: reduce) { #buehne canvas { animation: none; } }
+</style>
+<script>try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<div class="modell">
+<nav><button id="theme" aria-label="Farbschema wechseln">joel</button><div><a href="/#/">home</a><a href="/#/writings" aria-current="page">writings</a><a href="/#/about">about</a><a href="/#/projects">fun projects</a></div></nav>
+<main id="buehne" aria-label="Rekonstruiertes Modell des Legionslagers Inchtuthil"><div id="lade">Das Lager wird aufgebaut …</div></main>
+<header>
+  <div class="geraet"><svg id="nord" viewBox="0 0 26 40" role="img" aria-label="Nordpfeil"><path d="M13 14 20 39 13 33 6 39Z"/><text x="13" y="10" text-anchor="middle" font-size="13" font-family="inherit">N</text></svg><div id="stab"><span></span><i></i></div><div class="lupe"><button id="rein" aria-label="Vergrößern">+</button><button id="raus" aria-label="Verkleinern">−</button></div></div>
+  <div class="titel">
+  <h1>Inchtuthil</h1><p>Das Legionslager um 85 n. Chr., Rekonstruktion</p>
+  <div class="orte"><button data-ort="hospital">Hospital</button><button data-ort="fabrica">Fabrica</button><button data-ort="principia">Principia</button><button data-ort="k23">Kaserne</button><button data-ort="tor:S">Tor</button></div>
+  </div>
+</header>
+<div class="leiste"><div class="knoepfe"><button id="dach" aria-pressed="false">Dächer abheben</button><button id="kipp" aria-pressed="false">Von oben</button><button id="abend" aria-pressed="false">Abend</button></div><div class="fassung" role="group" aria-label="Fassung"><a href="../inchtuthil-test/">Befund</a><a href="../inchtuthil-lebendig-test/" aria-current="true">Rekonstruktion</a></div></div>
+<div id="name" hidden></div>
+<section class="tafel" id="tafel" hidden aria-live="polite"></section>
+</div>
+<section id="quellen">
+  <h2>Rekonstruktion</h2>
+  <p>Das farbige Modell ist eine Rekonstruktion. Es steht auf den ergrabenen Grundrissen und ergänzt, was im Boden nicht erhalten ist.</p>
+  <h3>Befund</h3>
+  <p>Lage und Umriss aller Gebäude, Straßen, Mauer und Graben. Die Innenwände der Principia, der Fabrica, des Hospitals, der Offiziershäuser und zweier Kopfbauten. Die leeren Bauplätze.</p>
+  <p>Der Plan ist zum Teil erschlossen, denn das Lager wurde vor allem mit Suchgräben erforscht. Eine <a href="https://www.trove.scot/activities/608740">Magnetik-Messung von 2009</a> bestätigte ihn in den Grundzügen, zeigte aber weniger regelmäßige Gebäude und im Nordwesten einen weiteren großen Bau. Er fehlt hier, denn genaue Lage, Umriss und Zweck nennt der Bericht nicht. Mehr dazu steht bei den Quellen zum <a href="../inchtuthil-test/#quellen">Befund</a>.</p>
+  <h3>Ergänzt</h3>
+  <p>Höhen, Dächer, Fenster, Putz und Farben. Alle Möbel, Vorräte und Geräte. Die Menschen, Pferde und Wagen und was sie tun. Bäume, Beete, Flusslauf und Wege vor den Toren. Auch wer welchen Raum wofür nutzte, ist meist eine Annahme.</p>
+  <p>Fest aufgestellte Fackeln, wie man sie aus Filmen kennt, gibt es hier nicht. Aus Legionslagern sind Öllampen bekannt, unterwegs trug man Laternen bei sich. Wo am Abend Lampen und Wachfeuer brannten, ist eine Annahme.</p>
+  <p>Vorbild ist das allgemeine Bild von Legionslagern dieser Zeit, nicht ein Fund aus Inchtuthil. Im Modell sind rund 2.000 Menschen, die meisten unter den Dächern. Eine volle Legion hatte etwa 5.000 Mann.</p>
+  <p>Das Modell ohne diese Ergänzungen: <a href="../inchtuthil-test/">Inchtuthil nach Befund</a>. Dort stehen auch alle Widersprüche der Quellen.</p>
+  <h3>Pläne</h3>
+  <p><a href="https://commons.wikimedia.org/wiki/File:Inchtuthil_LL.png">Gesamtplan</a> und <a href="https://commons.wikimedia.org/wiki/Category:Inchtuthil">Befundskizzen</a> von Veleius, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a>, <a href="https://creativecommons.org/licenses/by/3.0/deed.de">CC BY 3.0</a> und <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.de">CC BY-SA 3.0</a>, nachgezeichnet und eingepasst. Die Plandaten (<a href="plan.json">plan.json</a>) stehen unter CC BY-SA 4.0. Maße: <a href="https://de.wikipedia.org/wiki/Legionslager_Inchtuthil">Wikipedia</a>, nach Pitts und St Joseph 1985.</p>
+</section>
+<script type="module">
+import { start } from './leben3d.js';
+const $ = s => document.querySelector(s), wurzel = document.documentElement, rad = Math.PI / 180, LA = s => `<span lang="la">${s}</span>`;
+// n = Name, m = Maß, b = Befund, e = Rekonstruktion
+const tor = (n, m, b) => ({ n, m, b, e: 'Dächer, Brüstungen, Fahnen und Geschütze. Dass Wachen vor den Durchfahrten standen, ist sehr wahrscheinlich, wo genau, weiß niemand.' });
+const haus = (n, m, b) => ({ n, m, b, e: 'Welcher Raum Küche, Schlafzimmer oder Speisezimmer war, dazu Möbel, Hausaltar und die Pflanzen im Hof.' });
+const ko = n => ({ n, m: 'Baracken mit Veranda', b: 'Lage und Umriss der Baracken. Vierzehn Stuben zu je zwei Kammern, eine für die Ausrüstung, eine zum Schlafen.', e: 'Die Stockbetten: vier je Stube, also Platz für acht Mann. Ob Legionäre in Stockbetten schliefen, ist umstritten. Auch Herd, Schilde und Pilen an der Wand sind ergänzt.' });
+const leer = (m, b, e) => ({ n: 'Leerer Bauplatz', m, b, e });
+const B = {
+  principia: { n: 'Principia', m: 'Stabsgebäude', b: 'Pfosten, Wände und Kolonnaden. Unter dem Heiligtum in der Mitte lag eine mit Holz verschalte Grube, wohl für die Truppenkasse, darin sechs Denare und zwei Asse.', e: 'Legionsadler, Feldzeichen und Kaiserstatue im Heiligtum, die Schreiber in den Stuben daneben und die Versammlung in der Querhalle. So ähnlich dürfte es ausgesehen haben, gefunden wurde davon nichts.' },
+  fabrica: { n: 'Fabrica', m: 'Werkstatt', b: 'Alle Pfostenreihen, eine Esse und eine Schlackengrube. In der dunklen Grube links vom Eingang vergrub die Legion beim Abzug mindestens 875.428 Nägel.', e: 'Fünf Essen statt der einen gefundenen, Werkbänke, Wagen, Geschütze und die Verteilung der Handwerker auf die Hallen.' },
+  hospital: { n: 'Hospital', m: 'Valetudinarium, 91,4 × 58,5 Meter', b: 'Der ganze Grundriss: zwei Ringe von Krankenstuben um einen Hof, dazwischen ein breiter Korridor. Auch die drei getrennten Dächer lassen sich aus dem Befund erschließen.', e: 'Alle Betten, drei bis vier je Stube, die Kranken, Ärzte und Pfleger. Ebenso der Behandlungsraum im großen Saal, die Arzneiregale, der Kräutergarten und der Brunnen im Hof.' },
+  haus1: haus('Tribunenhaus I', '42,1 × 29 Meter', 'Der Grundriss: links Wohnräume um einen Säulenhof, rechts Amtsstuben an einem Korridor.'),
+  haus2: haus('Tribunenhaus II', '42,1 × 29 Meter', 'Der Grundriss mit zwei Höfen und das mit Holz ausgekleidete Wasserbecken im rechten.'),
+  haus3: haus('Tribunenhaus III', '50,3 × 29 Meter', 'Der Grundriss. Es ist das größte der vier Häuser.'),
+  haus4: haus('Tribunenhaus IV', '42,1 × 29 Meter', 'Der Grundriss, fast derselbe wie bei Haus I.'),
+  zent1: haus('Haus des ersten Zenturios', 'Primus pilus', 'Der Grundriss und eine Fußbodenheizung in einem kleinen Raum rechts. Dass hier der ranghöchste Zenturio wohnte, ist eine Vermutung.'),
+  zent: haus('Haus eines Zenturios', 'Erste Kohorte', 'Der Grundriss.'), zent45: haus('Haus eines Zenturios', 'Erste Kohorte', 'Umriss und grober Grundriss.'),
+  halle: { n: 'Hallenbau', m: 'Deutung offen', b: 'Der Grundriss. Richmond dachte an eine Exerzierhalle, andere an eine Werkstatt, ein Offiziershaus oder eine Markthalle.', e: 'Hier ist es eine Waffenwerkstatt. Das ist nur eine der Möglichkeiten.' },
+  west: { n: 'Kleine Werkstätten', m: '', b: 'Sechs kleine Bauten mit Gruben, verbogenen Nägeln und Eisenluppen.', e: 'Amboss, Werkbank und Schmied. Der offene Bau dient hier als Holzlager.' },
+  ost: { n: 'Kleine Bauten', m: '', b: 'Fünf Grundrisse, einer nur in Resten.', e: 'Die Einrichtung als Werkstätten und das Heu.' },
+  k1: ko('Kasernen der ersten Kohorte'), k23: ko('Kasernen der Kohorten II und III'), k45: ko('Kasernen der Kohorten IV und V'), k6: ko('Kasernen der Kohorte VI'), k78: ko('Kasernen der Kohorten VII und VIII'), k910: ko('Kasernen der Kohorten IX und X'),
+  k1x: { n: 'Bauten neben der ersten Kohorte', m: 'Nutzung unklar', b: 'Lage und Umriss.', e: 'Die Nutzung als Lager und Werkstatt und die ganze Einrichtung.' },
+  kopf: { n: 'Wohnung eines Zenturios', m: 'Am Kopf der Baracke', b: 'Der Umriss. Nur bei zwei dieser Bauten sind Innenwände ergraben.', e: 'Bei allen anderen auch die Aufteilung: vorne Wohnräume, hinten Küche und Kammern, dazwischen ein Gang.' },
+  tab: { n: 'Tabernae', m: 'Kammern an der Hauptstraße', b: 'Offene Kammern hinter einem Säulengang, nur in einzelnen Schnitten ergraben und danach ergänzt.', e: 'Was darin geschah. Hier wechseln Vorratslager, Schreibstuben, Waffenkammern und Werkstätten nach Zufall.' },
+  fabtab: { n: 'Kammern bei der Fabrica', m: '', b: 'Lage und Umriss.', e: 'Die ganze Einrichtung.' },
+  rest: { n: 'Unvollständige Mauerzüge', m: '', b: 'Eine Rückwand oder eine Ecke, mehr zeigt der Plan nicht.', e: 'Hier steht es als halb fertiger Bau.' },
+  mauer: { n: 'Mauer, Wall und Graben', m: 'Rund 461 × 479 Meter', b: 'Ein Wall aus Rasensoden, davor eine Steinmauer und ein Graben, sechs Meter breit und zwei tief. Am Wall lagen Backöfen.', e: 'Zinnen, Treppen, Wachen und Geschütze. Im Norden ist ein Teil der Mauer mit dem Hang verloren, hier steht sie wieder ganz.' },
+  'tor:S': tor(LA('Porta praetoria'), 'Südwesttor', 'Zwei Durchfahrten von je 4,2 Metern zwischen zwei Holztürmen auf je neun Pfosten.'), 'tor:O': tor(LA('Porta principalis sinistra'), 'Südosttor', 'Die Pfostenstellung und die Lage gegenüber einer natürlichen Rampe vom Tay herauf.'),
+  'tor:W': tor(LA('Porta principalis dextra'), 'Nordwesttor', 'Die Lage. Gebaut ist es nach dem Muster der beiden ergrabenen Tore.'), 'tor:N': tor(LA('Porta decumana'), 'Nordosttor', 'Nichts mehr. Der Boden darunter ist verloren, das Tor ist ganz ergänzt.'),
+  leerPraet: leer('Wohl für den Legaten und das Bad', 'Die Fläche war eingeebnet und entwässert, aber unbebaut.', 'Dass hier inzwischen exerziert und mit Holzschwertern geübt wurde.'), leerTrib: leer('Wohl für ein Tribunenhaus', 'Hier standen keine Fundamente.', 'Baustelle und Materiallager.'), leerSp: leer('Wohl für einen Speicher', 'Hier standen keine Fundamente.', 'Das bereitliegende Baumaterial.'), leerReiter: leer('Vielleicht für Reiter freigehalten', 'Die Fläche blieb frei.', 'Die Pferde, die Tränke und die Reitbahn.')
+};
+const speicher = nr => ({ n: 'Speicher ' + nr, m: 'Horreum, 41,5 × 12,8 Meter', b: 'Der erhöhte Boden auf 29 Reihen niedriger Pfosten und die Laderampen an beiden Enden.', e: 'Säcke statt loser Schüttung und die Träger auf den Rampen. Wie das Getreide lag, ist nicht bekannt.' });
+const info = id => id?.startsWith('speicher:') ? speicher(id.slice(9)) : B[id];
+
+let m, jetzt = null; const breit = () => innerWidth > 859, druck = (k, v) => k.setAttribute('aria-pressed', v); let schraeg = true;
+$('#theme').onclick = () => { const F = ['', 'dark', 'light'], t = F[(F.indexOf(wurzel.dataset.theme || '') + 1) % 3]; if (t) wurzel.dataset.theme = t; else delete wurzel.dataset.theme; try { t ? localStorage.setItem('theme', t) : localStorage.removeItem('theme'); } catch {} };
+function melde({ nah, kippung, drehung, meterProPixel }) {
+  $('#nord').style.transform = `rotate(${drehung / rad - 23}deg)`; const flach = kippung < .06; $('#stab').hidden = !flach; document.body.classList.toggle('nah', nah);
+  if (schraeg === flach) { schraeg = !flach; $('#kipp').textContent = flach ? 'Schräg' : 'Von oben'; }
+  if (flach) { const l = [10, 20, 50, 100, 200, 500].findLast(x => x / meterProPixel < 130) || 10; $('#stab span').textContent = l + ' m'; $('#stab i').style.width = l / meterProPixel + 'px'; }
+}
+const GANZ = () => ({ kippung: 52 * rad, drehung: -28 * rad }), OBEN = () => ({}), raender = sofort => breit() ? m.rand(18, 18, sofort) : m.rand(130, innerWidth < 560 ? 118 : 74, sofort);
+const ziel = (p, kippung = 47 * rad) => ({ x: (p.k[0] + p.k[2]) / 2, z: (p.k[1] + p.k[3]) / 2, y: 1, r: Math.max(p.id.startsWith('tor') ? 13 : 9, Math.hypot(p.k[2] - p.k[0], p.k[3] - p.k[1]) * (breit() ? .4 : .5)), kippung, drehung: p.id === 'tor:S' ? 24 * rad : -24 * rad });
+function waehle(id, p) {
+  const i = info(id); const t = $('#tafel'), war = !t.hidden; jetzt = i ? p : null; t.hidden = !i; m.seite(i && breit() ? 150 : 0); m.oeffne(i ? p.nr : 0);
+  if (!i) { if (war && !breit()) raender(); if (war) m.fahre(GANZ()); return; }
+  t.innerHTML = `<button class="zu" aria-label="Schließen">×</button><h2>${i.n}</h2>${i.m ? `<p class="mass">${i.m}</p>` : ''}<p class="art">Befund</p><p>${i.b}</p><p class="art">Rekonstruktion</p><p>${i.e}</p>`; t.scrollTop = 0;
+  if (!breit()) m.rand(56, t.offsetHeight); if (id !== 'mauer') m.fahre(ziel(p));
+}
+// Wechsel zwischen den Fassungen: Blick, Auswahl und Dächer kommen über die Adresse mit. h = halbe Bildhöhe in Metern
+const TAN = .28675, NAMEN = {};
+document.querySelectorAll('.fassung a').forEach(a => a.addEventListener('click', e => { if (a.hasAttribute('aria-current')) return e.preventDefault(); if (!m) return; const l = m.lage(), id = jetzt?.id; a.href = a.getAttribute('href').split('#')[0] + '#' + new URLSearchParams({ x: l.x.toFixed(1), y: l.y.toFixed(1), z: l.z.toFixed(1), h: (l.r * TAN).toFixed(2), p: l.phi.toFixed(3), t: l.th.toFixed(3), ...(id && { ort: NAMEN[id] || id }), ...($('#dach').getAttribute('aria-pressed') === 'true' && { offen: 1 }) }); }));
+function uebernimm() {
+  const q = new URLSearchParams(location.hash.slice(1)), w = ['x', 'y', 'z', 'h', 'p', 't'].map(k => parseFloat(q.get(k))); if (!w.every(Number.isFinite)) return; history.replaceState(null, '', location.pathname);
+  const [x, y, z, h, p, t] = w, ort = q.get('ort'); if (q.get('offen')) $('#dach').click(); if (info(ort)) { const l = m.pick.filter(p => p.id === ort).sort((a, b) => Math.hypot((a.k[0] + a.k[2]) / 2 - x, (a.k[1] + a.k[3]) / 2 - z) - Math.hypot((b.k[0] + b.k[2]) / 2 - x, (b.k[1] + b.k[3]) / 2 - z)); if (l[0]) waehle(ort, l[0]); }; m.stelle({ x, y, z, r: h / TAN, phi: p, th: t });
+}
+const zeigeName = (id, x, y) => { const n = $('#name'), i = info(id); n.hidden = !i; if (i) { n.innerHTML = i.n; n.style.transform = `translate(${Math.min(x + 14, innerWidth - n.offsetWidth - 8)}px, ${y + 18 - $('#buehne').getBoundingClientRect().top}px)`; } };
+document.addEventListener('click', e => { const o = e.target.closest('[data-ort]'); if (o && m) waehle(o.dataset.ort, m.pick.find(p => p.id === o.dataset.ort)); else if (e.target.closest('.zu')) { waehle(null); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && m) waehle(null); });
+let mass = ''; const masse = () => innerWidth + 'x' + $('#buehne').clientHeight;
+addEventListener('resize', () => { if (!m || mass === masse()) return; mass = masse(); if (breit() || !jetzt) raender(true); });
+$('#dach').onclick = e => { const an = e.currentTarget.getAttribute('aria-pressed') !== 'true'; druck(e.currentTarget, an); e.currentTarget.textContent = an ? 'Dächer aufsetzen' : 'Dächer abheben'; m.daecher(an); };
+$('#kipp').onclick = () => m.fahre(jetzt && jetzt.id !== 'mauer' ? ziel(jetzt, schraeg ? 0 : undefined) : schraeg ? OBEN() : GANZ());
+$('#abend').onclick = e => { const an = e.currentTarget.getAttribute('aria-pressed') !== 'true'; druck(e.currentTarget, an); e.currentTarget.textContent = an ? 'Tag' : 'Abend'; m.nacht(an); document.body.classList.toggle('abend', an); };
+$('#rein').onclick = () => m?.zoom(1 / 1.6); $('#raus').onclick = () => m?.zoom(1.6);
+addEventListener('scroll', () => { $('#name').hidden = true; }, { passive: true });
+try {
+  const t0 = performance.now(), plan = await (await fetch('plan.json')).json(); await document.fonts?.ready; await new Promise(r => setTimeout(r, 30));
+  m = start($('#buehne'), plan, { melde, waehle, zeigeName }); $('#lade').remove(); mass = masse(); raender(true); m.fahre(GANZ(), true); uebernimm(); window.lager = m; window.dauer = Math.round(performance.now() - t0); window.lagerInfo = info;
+} catch (e) { console.error(e); $('#lade').textContent = 'Das Modell lässt sich hier nicht anzeigen. Es braucht einen Browser mit WebGL.'; }
+</script>
+</body>
+</html>
